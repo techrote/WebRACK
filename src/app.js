@@ -3,6 +3,7 @@ import {RackAudio} from './audio.js';
 import {detectCapabilities, backendSupport} from './capabilities.js';
 import {OutputMonitor} from './visualizer.js';
 import {factoryProject} from './factories.js';
+import {validateSendRoutes} from './runtime/send-routing.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -33,7 +34,7 @@ const heldKeys = new Map(), history = [], future = [];
 let recoveryMessage = '', saveTimer;
 try {
   const stored = localStorage.getItem('webrack-project-v2') || localStorage.getItem('webrack-v1');
-  if (stored) { p = importProject(stored); recoveryMessage = 'Your last session has been restored.'; }
+  if (stored) { const recovered = importProject(stored); validateSendRoutes(recovered); p = recovered; recoveryMessage = 'Your last session has been restored.'; }
 } catch (error) { recoveryMessage = `Stored session could not be restored: ${error.message}. The factory session is open.`; }
 
 function status(message, error = false) { $('status').textContent = message; $('status').classList.toggle('toast-error', error); }
@@ -55,7 +56,7 @@ function executionLabel(n) {
   if (binding?.state === 'failed' || external?.state === 'failed') return 'FAILED · OUTPUT MUTED';
   const physical = hardware?.stateFor(n); if (physical) return physical;
   if (binding?.state === 'active') return n.type === 'audio-input' ? 'ACTIVE INPUT · LATENCY UNMEASURED' : 'ACTIVE GUEST DSP · BUFFERED';
-  if (external?.state === 'initializing') return 'INITIALIZING · OUTPUT SILENT';
+  if (external?.state === 'initializing' || binding?.state === 'initializing') return 'INITIALIZING · OUTPUT SILENT';
   return `UNAVAILABLE · ${n.backend.toUpperCase()}`;
 }
 function retainParameters(id, values) {
@@ -121,9 +122,9 @@ function meterUpdate(data) {
 async function ensureAudio(transport = false) {
   if (engine) { if (transport && !engine.playing) engine.setTransport(true); return engine; }
   if (busy) return null; busy = true; updateButtons();
-  const next = new RackAudio(p, displayStep, meterUpdate);
-  next.onError = message => status(message, true);
   try {
+    const next = new RackAudio(p, displayStep, meterUpdate);
+    next.onError = message => status(message, true);
     await next.start({transport, reference: $('engine-mode').value === 'reference'}); engine = next;
     status(`${next.mode} active at ${next.ctx.sampleRate / 1000} kHz. ${transport ? 'Factory sequence playing.' : 'Live keyboard ready.'}`);
     return next;
@@ -154,7 +155,7 @@ async function edit(change, message = 'Rack updated.', {audio = true} = {}) {
   const candidate = clone(p);
   editing = true;
   try {
-    change(candidate); validateProject(candidate);
+    change(candidate); validateProject(candidate); validateSendRoutes(candidate);
     if (audio && engine) await engine.replaceProject(candidate);
     remember(); p = candidate;
     persist(); renderAll(); status(message); return true;
@@ -165,7 +166,7 @@ async function replace(project, message = 'Project loaded.', addHistory = true) 
   if (busy || editing) { status('A rack change is already being prepared.'); return false; }
   editing = true;
   try {
-    validateProject(project);
+    validateProject(project); validateSendRoutes(project);
     if (engine) await engine.replaceProject(project);
     if (addHistory) remember(); p = project;
     selectedCable = -1; patchStart = null;

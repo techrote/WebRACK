@@ -1,5 +1,12 @@
 import {portSpecs} from '../graph.js';
 
+export function validateSendRoutes(project) {
+  for (const node of project.nodes) if (node.type === 'audio-send') {
+    for (const edge of project.edges) if (edge.to === node.id && edge.kind === 'audio') validateSendTap(project, edge.from);
+  }
+  return project;
+}
+
 /** A captured physical return may never feed the selected physical send. */
 export function validateSendTap(project, id) {
   if(id==null)return null;

@@ -1,14 +1,9 @@
 import {validateProject, compileProject, waves, noteHz} from './graph.js';
 import {LOCAL_TYPES} from './dsp/core.js';
-import {validateSendTap} from './runtime/send-routing.js';
+import {validateSendTap, validateSendRoutes} from './runtime/send-routing.js';
 
 const canRun = n => n.enabled !== false && ['audio-worklet', 'web-audio'].includes(n.backend) && LOCAL_TYPES.has(n.type);
 const MAX_EXTERNAL_EVENTS = 256;
-const validateSendRoutes = project => {
-  for (const node of project.nodes.filter(n => n.type === 'audio-send')) {
-    for (const edge of project.edges.filter(e => e.to === node.id && e.kind === 'audio')) validateSendTap(project, edge.from);
-  }
-};
 const deadline = (promise, ms, message) => {
   let timer;
   return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Error(message)), ms); })]).finally(() => clearTimeout(timer));
@@ -206,7 +201,12 @@ export class RackAudio {
     binding.disposePromise = deadline(Promise.resolve().then(() => binding.dispose?.()), 2000, 'External adapter cleanup timed out'); return binding.disposePromise;
   }
   currentBinding(binding) { return !!binding && !binding.disposed && binding.epoch === this.epoch && this.external.get(binding.id) === binding; }
-  externalStatus(id) { const b = this.external.get(id); return b ? {state: b.state, latencySamples: b.latencySamples, generation: b.serial} : null; }
+  externalStatus(id) {
+    const b = this.external.get(id); if (!b) return null;
+    const selected = !!this.stage?.acceptEvents && !!this.stage?.bindings?.some(entry => entry.serial === b.serial);
+    const state = b.state === 'active' && !selected ? (this.project.nodes.find(n => n.id === id)?.enabled === false ? 'disabled' : 'initializing') : b.state;
+    return {state, attached: selected, latencySamples: b.latencySamples, generation: b.serial};
+  }
   failBinding(binding, error) {
     if (!this.currentBinding(binding)) return;
     binding.state = 'failed'; binding.eventGeneration++; binding.events.length = 0; binding.pendingParameters = null; this.disconnectBinding(binding); this.externalMetrics.faults++;

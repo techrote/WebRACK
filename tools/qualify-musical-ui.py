@@ -28,12 +28,15 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
+    global ROOT
     parser = argparse.ArgumentParser()
+    parser.add_argument('--root', type=Path, default=ROOT, help='Checkout to serve and qualify')
     parser.add_argument('--browser', choices=['chromium', 'firefox'], default='chromium')
     parser.add_argument('--executable')
     parser.add_argument('--output', default='evidence/rack/musical-ui.json')
     parser.add_argument('--offline-only', action='store_true', help='Qualify actual OfflineAudioContext/AudioWorklet and editing; explicitly omit live output')
     args = parser.parse_args()
+    ROOT = args.root.resolve()
     output = ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=ROOT))
@@ -206,6 +209,31 @@ def main():
                 page.locator('#stop').click()
                 page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
                 record('audio context shutdown', diagnostics()['engine']['state'] == 'closed')
+            before_unsafe = project()
+            unsafe = json.loads(json.dumps(before_unsafe))
+            unsafe['name'] = 'Rejected physical-send fixture'
+            unsafe['nodes'].extend([
+                {'id': 'return_fixture', 'type': 'audio-input', 'backend': 'usb-audio', 'params': {}, 'ports': {'inputs': [], 'outputs': [{'id': 'out', 'kind': 'audio', 'channels': 2}]}},
+                {'id': 'send_fixture', 'type': 'audio-send', 'backend': 'usb-audio', 'params': {}, 'ports': {'inputs': [{'id': 'in', 'kind': 'audio', 'channels': 2}], 'outputs': []}},
+            ])
+            unsafe['edges'].append({'from': 'return_fixture', 'output': 'out', 'to': 'send_fixture', 'input': 'in', 'kind': 'audio'})
+            unsafe_path = Path(temp) / 'unsafe-send.json'
+            unsafe_path.write_text(json.dumps(unsafe))
+            page.locator('#file').set_input_files(unsafe_path)
+            page.wait_for_function("document.querySelector('#status').textContent.includes('physical audio return')")
+            record('unsafe send import preserves the stopped project and controls', project() == before_unsafe and not page.locator('#play').is_disabled() and page.locator('#stop').is_disabled())
+            # Inject in the new document: the old document deliberately saves its
+            # current project in beforeunload, so a pre-reload write is overwritten.
+            page.add_init_script("localStorage.setItem('webrack-project-v2', " + json.dumps(json.dumps(unsafe)) + ");")
+            page.reload()
+            page.wait_for_function("typeof window.__webrackDiagnostics === 'function'")
+            record('unsafe local recovery opens an operable factory', not any(n['id'] == 'return_fixture' for n in project()['nodes']) and not page.locator('#play').is_disabled() and 'could not be restored' in page.locator('#status').inner_text())
+            if not args.offline_only:
+                page.locator('#play').click()
+                page.wait_for_function("window.__webrackDiagnostics().engine.stats.frames > 4096")
+                page.locator('#stop').click()
+                page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
+                record('recovered factory starts and stops actual audio', not page.locator('#play').is_disabled())
             record('no uncaught page errors', not report['pageErrors'], report['pageErrors'])
             page.screenshot(path=str(output.with_suffix('.png')), full_page=True)
         except Exception as error:

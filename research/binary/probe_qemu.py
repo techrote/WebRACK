@@ -52,10 +52,10 @@ async def main():
    if sent and 'WR_NO_WINE' in text and text.count('WR-QEMU-END')>1:break
    if i%10==0:print(json.dumps({'elapsed':round(time.perf_counter()-start,1),'tail':text[-1000:],'errors':errors}),flush=True)
   transcript=result.get('transcript','')
-  result.update({'timestampUTC':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'recoveryRerun':True,'wallSeconds':time.perf_counter()-start,'browser':browser.version,'pageErrors':errors,'guestLoginObserved':logged,'probeCommandSent':sent,'wineQualified':False,'wineVersionObserved':'wine-9.17' in transcript,'wineConsoleQualified':'WR-WINE-COMMAND-STATUS=0' in transcript,'vstQualified':False,'imageCommit':manifest['commit'],'identities':identities,'wineReceipt':wine_receipt,'chromiumAllocationPolicy':'Playwright default --disable-dev-shm-usage removed; actual WASM heap backing was not measured'})
+  result.update({'timestampUTC':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'recoveryRerun':True,'wallSeconds':time.perf_counter()-start,'browser':browser.version,'pageErrors':errors,'guestLoginObserved':logged,'probeCommandSent':sent,'wineQualified':False,'wineVersionObserved':'wine-9.17' in transcript,'wineConsoleQualified':'WR-WINE-COMMAND-STATUS=0' in transcript,'peSmokeQualified':'WR-X64-PE-SMOKE: Windows kernel32 imports executed' in transcript and 'WR-PE-SMOKE-STATUS=42' in transcript,'vstQualified':False,'imageCommit':manifest['commit'],'identities':identities,'wineReceipt':wine_receipt,'chromiumAllocationPolicy':'Playwright default --disable-dev-shm-usage removed; actual WASM heap backing was not measured'})
   name='qemu-wine-console' if args.wine else 'qemu-preflight'
   try:await page.screenshot(path=str(args.out/(name+'.png')),full_page=True)
   except Exception as error:result['screenshotError']=str(error)
-  (args.out/(name+'.json')).write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result),flush=True);await ctx.close();await browser.close()
+  (args.out/(name+'.json')).write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k not in ('transcript','identities','wineReceipt')}),flush=True);await ctx.close();await browser.close()
  server.shutdown()
 if __name__=='__main__':asyncio.run(main())

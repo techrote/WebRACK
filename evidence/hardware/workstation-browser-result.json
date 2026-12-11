@@ -1,0 +1,44 @@
+{
+  "schema": "webrack-hardware-workstation-browser/1",
+  "generatedAt": "2026-12-11T17:28:56.509118+00:00",
+  "status": "PASS",
+  "scope": "Actual Chromium DOM with deterministic control simulator; no physical device, audio rendering or acoustic qualification",
+  "sourceCommit": "bedcb8203f550bde1a7a6b83f3928841034367b6",
+  "sourceTrackedModifications": [
+    "src/app.js",
+    "src/hardware/audio-devices.js",
+    "src/hardware/panel.js"
+  ],
+  "sourceFiles": {
+    "src/app.js": "fb75ba2286e294ff76e7817a82e3eb44f131290cfe88b9db5a6fc361df424ec0",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/runtime/hardware-rack-panel.js": "ef99ee947f7375c0456320324c5db2af56e4287796451d52d7febd798406aca8",
+    "src/hardware/panel.js": "2330c5d9d06032423acb9e2c57b357431eba477368c0ac275cd3a9e2f23fb319",
+    "src/hardware/controller.js": "0bb1d676b7a81304c08fb389fcd0bf0d47144061ea601df03d06abde5ddf032b",
+    "src/hardware/audio-devices.js": "b912afdd1b003124a7404a412113e6d824a15584a37591ba7ba5d4d9ac8954cf"
+  },
+  "testSha256": "db5f7404c640a65b999f91de47609736179f422a576e344778df67209346e5cd",
+  "checks": [
+    "Connecting the simulator creates a preserved hardware rack node with an explicit simulated backend",
+    "Acknowledged drawer controls update the common front-rack control",
+    "Keyboard editing in the front rack reaches the acknowledged hardware parameter",
+    "Telemetry readback during pointer editing cannot overwrite the active knob; release commits the selected value",
+    "Project export preserves acknowledged parameters and the hardware identity manifest",
+    "Simulated unplug records failure while preserving the rack node and its controls",
+    "Import restores portable hardware state without reconnecting or changing the actual disconnected session",
+    "Reload recovers the project while the optional hardware backend and audio remain inactive",
+    "All nine simulator UI scenarios complete without physical permission calls or page errors"
+  ],
+  "pageErrors": [],
+  "physicalHardware": "NOT-RUN",
+  "browser": "159.0.8154.59",
+  "acknowledgedToneHz": 3900,
+  "exportSha256": "06d4f76bf74e5cee71cb09b92f636f3e0944678e4fd170b6072f2b7c386e8bba",
+  "permissionCalls": {
+    "serial": 0,
+    "hid": 0,
+    "midi": 0,
+    "capture": 0
+  },
+  "sourceChangedDuringRun": []
+}

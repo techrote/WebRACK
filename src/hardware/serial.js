@@ -44,6 +44,7 @@ export class ManifestDevice {
   constructor(transport,options={}) {
     this.transport=transport;this.manifest=null;this.values=null;this.status="disconnected";
     this.session=new ControlSession(transport,options);this.simulated=options.simulated===true;
+    this.mutationRevision=0;this.valueRevisions=new Map();
   }
   async connect() {
     if(this.session.closed)throw Error("Create a new device session after disconnect");
@@ -62,11 +63,20 @@ export class ManifestDevice {
     }catch(error){this.status="failed";await this.session.close();throw error;}
   }
   check(){if(!this.manifest||!["simulated","connected-unqualified"].includes(this.status)||this.session.closed)throw Error("Device is not connected");}
+  applyAcknowledged(values,revision){
+    // Replies may arrive out of order. Retain the latest acknowledged write per
+    // parameter, including overlapping whole-state writes. The map is bounded
+    // by the validated manifest; neither telemetry nor HID semantics change.
+    for(const [id,value]of Object.entries(values))if(revision>=(this.valueRevisions.get(id)||0)){
+      this.valueRevisions.set(id,revision);this.values[id]=value;
+    }
+  }
   async setParameter(id,value) {
     this.check();validateParameter(this.manifest,id,value);
+    const revision=++this.mutationRevision;
     const reply=await this.session.request("parameter/set",{id,value});
     if(!reply||reply.id!==id||reply.value!==value)throw Error("Device did not acknowledge the requested parameter");
-    this.values[id]=value; return value;
+    this.applyAcknowledged({[id]:value},revision);return value;
   }
   async note(note,velocity=100,on=true) {
     this.check();if(!this.manifest.capabilities.notes)throw Error("Device does not accept notes");
@@ -74,7 +84,7 @@ export class ManifestDevice {
     return this.session.request("note",{note,velocity,on:!!on});
   }
   async getState() {this.check();if(!this.manifest.capabilities.state)throw Error("State transfer unsupported");return validateState(this.manifest,await this.session.request("state/get"));}
-  async setState(state) {this.check();if(!this.manifest.capabilities.state)throw Error("State transfer unsupported");const valid=validateState(this.manifest,state);await this.session.request("state/set",valid);this.values=valid;return valid;}
+  async setState(state) {this.check();if(!this.manifest.capabilities.state)throw Error("State transfer unsupported");const valid=validateState(this.manifest,state),revision=++this.mutationRevision;await this.session.request("state/set",valid);this.applyAcknowledged(valid,revision);return valid;}
   async telemetry() {this.check();if(!this.manifest.capabilities.telemetry)throw Error("Telemetry unsupported");return this.session.request("telemetry/get");}
   async disconnect() {this.status="disconnected";await this.session.close();}
 }

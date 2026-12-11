@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import threading
+import traceback
 from datetime import datetime, timezone
 from playwright.sync_api import sync_playwright
 
@@ -95,7 +96,15 @@ try:
         assert any(edge["from"] == "audio_return" and edge["to"] == "out" for edge in captured["edges"])
         report["measurements"]["captureMuted"] = page.evaluate("window.__measureHardwareFixture('master')")
         assert report["measurements"]["captureMuted"]["peak"] < 1e-7
-        report["checks"].append("Open input preserves a labelled return node and visible cable, with captured audio initially muted")
+        input_details = page.locator("#hardware-panel details").filter(has_text="Actual input settings")
+        input_details.locator("summary").click()
+        page.get_by_role("button", name="Read input settings", exact=True).click()
+        report["inputSettings"] = json.loads(input_details.locator("pre").inner_text())
+        assert report["inputSettings"]["active"] is True and report["inputSettings"]["route"] == "shared rack"
+        actual = page.evaluate("window.__generatedCaptureFixtures.at(-1).track.getSettings()")
+        for name in ["sampleRate", "channelCount", "echoCancellation", "noiseSuppression", "autoGainControl"]:
+            assert report["inputSettings"]["actual"][name] == actual.get(name, "not reported")
+        report["checks"].append("Open input preserves a labelled, muted return and visible cable; the diagnostic reports actual track settings without inferring missing flags")
 
         page.locator("#close-drawer").click()
         front = page.locator('input[data-node="audio_return"][data-param="level"]')
@@ -110,6 +119,7 @@ try:
         report["checks"].append("The common front-rack gain reaches generated PCM and acknowledges the same value in the hardware drawer")
 
         page.locator('[data-view="rear"]').click()
+        page.get_by_role("button", name="Select cable audio_return to out", exact=True).wait_for(state="visible")
         assert page.get_by_role("button", name="Select cable audio_return to out", exact=True).count() == 1
         page.get_by_label("Select cable", exact=True).select_option("0")
         page.get_by_role("button", name="Remove cable", exact=True).click()
@@ -120,6 +130,11 @@ try:
 
         page.locator("#stop").click()
         page.wait_for_function("window.__webrackDiagnostics().engine.state==='closed'&&window.__generatedCaptureFixtures.every(fixture=>fixture.track.readyState==='ended')")
+        page.locator('[data-drawer="hardware"]').click()
+        page.get_by_role("button", name="Read input settings", exact=True).click()
+        released_settings = json.loads(input_details.locator("pre").inner_text())
+        assert released_settings["active"] is False and released_settings["actual"] is None
+        page.locator("#close-drawer").click()
         report["checks"].append("Stop closes the rack and releases every generated input track")
 
         page.evaluate("""async()=>{
@@ -203,6 +218,8 @@ try:
         browser.close()
 except Exception as error:
     report["error"] = str(error)
+    report["errorType"] = type(error).__name__
+    report["traceback"] = traceback.format_exc()
 finally:
     server.shutdown()
     report["sourceChangedDuringRun"] = [name for name, digest in report["sourceFiles"].items() if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest]

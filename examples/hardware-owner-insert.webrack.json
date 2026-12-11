@@ -1,0 +1,102 @@
+{
+  "version": 2,
+  "name": "Hardware insert owner evaluator",
+  "tempo": 120,
+  "steps": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "nodes": [
+    {
+      "id": "seq",
+      "type": "sequencer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 30,
+        "y": 120
+      },
+      "params": {
+        "gate": 0.3,
+        "velocity": 0.6,
+        "transpose": 0
+      },
+      "pattern": [
+        57,
+        null,
+        null,
+        null,
+        57,
+        null,
+        null,
+        null,
+        57,
+        null,
+        null,
+        null,
+        57,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "s1",
+      "type": "synth",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 330,
+        "y": 120
+      },
+      "params": {
+        "level": 0.08,
+        "attack": 0.004,
+        "decay": 0.08,
+        "release": 0.04,
+        "wave": 0,
+        "detune": 0
+      }
+    },
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 720,
+        "y": 120
+      },
+      "params": {
+        "level": 0.3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "seq",
+      "output": "notes",
+      "to": "s1",
+      "input": "notes",
+      "kind": "midi"
+    }
+  ],
+  "automation": []
+}

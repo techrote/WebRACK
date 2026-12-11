@@ -10,6 +10,8 @@ Frames are UTF-8 JSON plus LF; CRLF is accepted. The maximum is 16,384 bytes bef
 
 Requests contain `version:1`, a positive increasing `id`, `type` and `payload`. Replies contain matching version/id, `ok:true` with payload or `ok:false` with a bounded error string. Duplicate, stale and unknown reply IDs are counted and ignored. Unsolicited telemetry uses id zero and type `telemetry`.
 
+Compatible firmware applies control mutations in receive order. Replies may arrive out of order: the client records the latest acknowledged mutation revision separately for each parameter, so an older `parameter/set` or overlapping `state/set` reply cannot roll back a newer acknowledged value. This bounded bookkeeping describes client readback; it cannot correct firmware that executes mutations in a different order. HID status remains a separate live-report contract.
+
 ```json
 {"version":1,"id":1,"type":"hello","payload":{"protocol":"webrack-control","versions":[1]}}
 {"version":1,"id":1,"ok":true,"payload":{"protocol":"webrack-control","version":1}}

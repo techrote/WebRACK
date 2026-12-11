@@ -6,6 +6,7 @@ Requires Playwright only for qualification, never for running WebRACK.
 import argparse
 import contextlib
 import importlib.util
+import hashlib
 import json
 import pathlib
 import struct
@@ -37,6 +38,8 @@ def main():
               "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "browser": args.browser,
               "physicalAudio": "NOT-RUN: headless browser processing is not an audible hardware test",
               "checks": [], "pageErrors": [], "result": "FAIL"}
+    report["sourceFilesSHA256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted((ROOT / "src").rglob("*.js"))}
+    report["workingTreeChanges"] = subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True)
     def passed(name, evidence=None):
         report["checks"].append({"name": name, "result": "PASS", "evidence": evidence})
     def diagnostics(page):
@@ -176,9 +179,11 @@ def main():
             passed("Explicit Web Audio reference mode runs and reports its own identity", diagnostics(page)["engine"])
             page.locator("#stop").click()
             page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
+            recovered_project = diagnostics(page)["project"]
+            page.wait_for_timeout(200)
             page.reload()
             page.wait_for_function("typeof window.__webrackDiagnostics === 'function'")
-            assert diagnostics(page)["project"] == exported
+            assert diagnostics(page)["project"] == recovered_project
             assert diagnostics(page)["engine"]["state"] == "closed"
             passed("Reload recovers the project and keeps audio off")
 

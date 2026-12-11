@@ -109,6 +109,15 @@ export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange
   const audioActions=el("div",{class:"hw-actions"});audioActions.append(capture,releaseInput,list);
   const outActions=el("div",{class:"hw-actions"});outActions.append(chooseOutput,applyOutput);
   audioSide.append(el("h4",{},"02 / USB AUDIO ROUTING"),el("p",{class:"hw-help"},"Select an OS audio endpoint for a synth, effect or WiDAC device. Serial/HID control does not create an audio connection."),field("Input endpoint",inputSelect),audioActions,field("Monitor gain (starts at zero)",monitor),field("Rack output endpoint",outputSelect),outActions,audioStatus,el("p",{class:"hw-help"},caps.audioContextSink?"Routing uses this browser's actual AudioContext output support.":"Output selection is unavailable in this browser; choose the output in system sound settings. Independent device clocks and duplex latency remain unqualified."));
+  const inputDetails=el("details"),inputSettings=el("pre",{class:"hw-telemetry"},"Open an input, then read its actual browser settings.");
+  const inspectInput=button("Read input settings",()=>{
+    const settings=audio.inputSettings;
+    inputSettings.textContent=JSON.stringify({active:!!audio.captureRecord?.ready,label:settings?audio.inputLabel:null,
+      route:settings?(audio.routedExternally?"shared rack":"standalone monitor"):"inactive",
+      actual:settings?{...settings,sampleRate:settings.sampleRate??"not reported",channelCount:settings.channelCount??"not reported",echoCancellation:settings.echoCancellation??"not reported",noiseSuppression:settings.noiseSuppression??"not reported",autoGainControl:settings.autoGainControl??"not reported"}:null,
+      physicalLatency:"unmeasured"},null,2);
+  });
+  inputDetails.append(el("summary",{},"Actual input settings"),el("p",{class:"hw-help"},"These are the current capture track's reported settings. Missing settings remain unreported; a browser latency value is not a physical loopback measurement."),inspectInput,inputSettings);audioSide.append(inputDetails);
   const sendDetails=el("details"),sendGain=el("input",{type:"range",min:0,max:0.5,step:0.01,value:0,"aria-label":"Hardware send gain"});
   const sendConnect=button("Connect selected send tap",run(async()=>{await audio.attachSend(getAudioSend?.(),{deviceId:outputSelect.value});sendGain.value="0";notify("Separate hardware send opened at zero gain. Route its capture to a return that does not feed this send tap.");}));sendConnect.disabled=!caps.mediaElementSink||!getAudioSend;
   const sendDisconnect=button("Release hardware send",()=>{audio.detachSend();sendGain.value="0";notify("Hardware send released.");});

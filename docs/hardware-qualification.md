@@ -18,7 +18,7 @@ The browser check requires Playwright Python and an installed browser. It starts
 
 | Evidence | Result |
 |---|---|
-| [Unit/fault TAP](../evidence/hardware/unit-test.tap) | 43/43 pass: protocol, state, bounds, stalled I/O, cancellation, HID payloads, capture/send teardown and MIDI ownership |
+| [Unit/fault TAP](../evidence/hardware/unit-test.tap) | 45/45 pass: protocol, state, reordered acknowledgements, bounds, stalled I/O, cancellation, HID payloads, capture/send teardown and MIDI ownership |
 | [Chromium 159 result](../evidence/hardware/browser-chromium-result.json) | Seven actual DOM/runtime scenarios pass, no page errors |
 | [Firefox 153 result](../evidence/hardware/browser-firefox-result.json) | Six DOM scenarios pass; AudioContext resume remains suspended in this headless host, so overall PARTIAL |
 | [Chromium desktop](../evidence/hardware/hardware-evaluator-chromium.png) / [640 px](../evidence/hardware/hardware-evaluator-chromium-mobile.png) | Actual screenshots, no horizontal page overflow |
@@ -26,6 +26,9 @@ The browser check requires Playwright Python and an installed browser. It starts
 | [Numerical receipt](../evidence/hardware/numerical-result.json) | Bounded PCM, clock observation and 3,000 in-process parameter round trips |
 | [Raw timing](../evidence/hardware/timing-raw.csv) | All 30,000 post-warmup ring push/pull observations |
 | [Donor intake](../evidence/hardware/donor-intake.json) | Exact source and file hashes |
+| [Rack capture boundary](../evidence/hardware/rack-audio-browser-result.json) | Seven fresh actual Chromium adapter/AudioWorklet routing and shutdown checks pass |
+| [Common hardware control UI](../evidence/hardware/workstation-browser-result.json) | Nine fresh simulator/front-control/persistence scenarios pass; no physical permissions |
+| [Common capture/send UI](../evidence/hardware/audio-ui-browser-result.json) | Ten fresh generated-input and native-send routing scenarios pass; no OS endpoints |
 
 Firefox's live capabilities were Serial present, HID absent, MIDI/capture present and AudioContext sink selection absent. Its control simulator, manifest controls, state download/import, unplug/reconnect and responsive layout all executed. AudioContext construction succeeded at 48 kHz but resume stayed pending even with an active silent source and explicit autoplay test preferences. No physical-browser or Firefox audio pass is inferred. The standalone evaluator now times out clearly instead of leaving Start indefinitely pending.
 
@@ -34,6 +37,8 @@ The Chromium run exposed an imported-state display bug: a focused slider could r
 Additional lifecycle checks close a cancelled native Serial open before stream locks are acquired, close a cancelled MIDI output open, preserve HID devices already owned by another connection and refuse controls after compatible status becomes stale. The numerical receipt retains the exact source hashes of the preceding `ae3dac5` checkpoint; these later lifecycle changes are covered by the updated unit/fault receipt.
 
 Five focused asynchronous-routing scenarios verify that graph acceptance is awaited, a rejected route never opens the standalone path, explicit refusal creates only a muted fallback, late acceptance cannot release a newer capture, and context shutdown releases tracks while graph cleanup is still pending.
+
+An adversarial control fixture delayed an older JSON acknowledgement while a newer write completed. The original client then displayed 2000 Hz although the simulator held the newer 3000 Hz value. Per-parameter mutation revisions now prevent that stale acknowledgement from rolling back local readback. Two regression checks cover parameter writes and overlapping whole-state writes in both orders; they use the actual control client and deterministic transport. This correction does not change the donor HID protocol or imply physical serial qualification.
 
 ### Cumulative rack boundary evaluators
 
@@ -45,7 +50,7 @@ The three additional browser scripts require the cumulative application. Set `WR
 
 `hardware-audio-ui-browser.py` opens a generated capture fixture through the actual hardware drawer in a master-only project. It checks the labelled, muted return node and cable; front-rack gain acknowledgement; generated PCM reaching the master; cable removal causing silence; and Stop releasing tracks. A factory rack then supplies the actual native send tap. An added zero-gain observation branch checks that the tap follows visible cable rewiring, becomes silent after cable deletion, and refuses a physical return-to-send loop. No OS playback endpoint is opened. These ten scenarios qualify UI-to-engine ownership and routing, not a physical effect insert. Its receipt is `evidence/hardware/audio-ui-browser-result.json`.
 
-The recovered evaluators must be rerun against the recovered integration checkpoint before their receipt status is used. The FX-05 native and direct Chromium AudioWorklet comparison have separate fresh receipts and documented scope in [hardware-fx05.md](hardware-fx05.md).
+All three cumulative scripts were rerun after recovery and passed against source whose hashes remained unchanged throughout each execution. The earlier capture-boundary and control-UI receipts identify the integration commit and its then-uncommitted implementation changes by exact file SHA-256, rather than attributing those edits to the earlier commit. The capture/send UI was then rerun on clean integration commit `c3d96f0a5c9284309d17ec8db35d2e99bd3fa5cd`, including the owner-facing actual-settings diagnostic and its cleared state after Stop. Its generated stream reported stereo 48 kHz; absent speech-processing flags were correctly displayed as **not reported**. The capture/send UI harness initially asserted cable visibility before the asynchronous SVG draw; awaiting the actual cable element fixed that harness race without weakening its routing assertion. The FX-05 native and direct Chromium AudioWorklet comparison have separate fresh receipts and documented scope in [hardware-fx05.md](hardware-fx05.md).
 
 ## Measurement scope
 
@@ -62,8 +67,8 @@ The deterministic transport completes 1,000 acknowledged parameter writes at eac
 1. Launch WebRACK and verify the native factory rack first. Run simulator state save/load and unplug/reconnect without any physical device.
 2. Record board model/label, installed image commit and application SHA-256 from its existing receipt, browser/OS versions, endpoint names and audio formats. WebRACK does not flash or back up images.
 3. With an identified existing FX-05 image, choose the exact profile and USB device. Controls must wait for a valid live status frame. Change preset/bypass and confirm subsequent reported state. Retain counters and any timeout/mismatch.
-4. Separately test an installed Copperline MIDI profile. Select its MIDI output, send C3, then open its UAC capture endpoint. Monitor begins at zero. Confirm actual sample rate/channels and disabled speech processing before raising it.
-5. For an effect insert, choose a tap that excludes the return, the effect's playback sink and its capture endpoint. Start gains at zero and test bypass first. Retain impulse, mono and stereo references. Measure p50/p99 round-trip latency from actual loopback; record resampling/OS-route settings and justified comparison tolerances.
+4. Separately test an installed Copperline MIDI profile. Open the included [capture-only owner project](../examples/hardware-owner-capture.webrack.json), start the engine and select its UAC capture endpoint. Monitor begins at zero. Read **Actual input settings**; retain sample rate/channels and speech-processing flags, treating absent fields as unreported. Raise the monitor deliberately, then select its MIDI output and send C3 while capture is already active. A UAC-only image has a demo but no MIDI destination; Copperline's selected MIDI profile uses PID `80B1`, whereas UAC-only uses `80A1`.
+5. For an effect insert, use the [isolated-send owner project](../examples/hardware-owner-insert.webrack.json) and the exact [FX-05 walkthrough](hardware.md#evaluate-one-fx-05-insert). Choose `s1` as the tap, select the effect playback endpoint for **Connect selected send tap**, and keep the whole-rack output on the ordinary listening endpoint. Open the effect capture separately. Start gains at zero and test bypass first. Retain impulse, mono and stereo references. Measure p50/p99 round-trip latency from actual loopback; record resampling/OS-route settings and justified comparison tolerances.
 6. For WiDAC, use existing authorised images/endpoints. Observe HID counters without changing radio settings. Keep the donor's startup/lifecycle gates unchanged and compare with its existing evaluator.
 7. Run the useful finalist for 30 minutes with moderate control activity. Retain raw audio where practical, counters, browser errors, settings and a listening timeline. Exercise Stop, context suspension, USB unplug, reconnect and chooser cancellation. The native rack must survive optional-device failure.
 8. Release inputs, sends, MIDI and controls. Confirm browser permission indicators and owned tracks end. Preserve the exact WebRACK source/package identity with all evidence.

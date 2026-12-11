@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "name": "Hardware capture owner evaluator",
+  "tempo": 120,
+  "steps": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "nodes": [
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 720,
+        "y": 120
+      },
+      "params": {
+        "level": 0.3
+      }
+    }
+  ],
+  "edges": [],
+  "automation": []
+}

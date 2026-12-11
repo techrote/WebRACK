@@ -52,6 +52,30 @@ test("real control client negotiates simulator, persists parameters and transfer
   await device.setParameter("tone",700);assert.equal((await device.getState()).tone,700);await device.setState({level:0.2,tone:1200,preset:1});assert.equal((await device.getState()).preset,1);
   await device.note(48,100,true);assert.equal((await device.telemetry()).activeNotes,1);await device.note(48,0,false);assert.equal((await device.telemetry()).activeNotes,0);await device.disconnect();assert.equal(transport.closed,true);
 });
+test("delayed old parameter acknowledgement cannot overwrite newer acknowledged device state",async()=>{
+  const transport=new SimulatedTransport({chunkSize:4096}),device=new ManifestDevice(transport,{simulated:true});
+  await device.connect();const deliver=transport.onData;let held;
+  transport.onData=bytes=>{const frame=JSON.parse(new TextDecoder().decode(bytes));if(frame.payload?.id==="tone"&&frame.payload.value===2000)held=bytes;else deliver(bytes);};
+  try{
+    const older=device.setParameter("tone",2000),newer=device.setParameter("tone",3000);await newer;
+    assert.equal(device.values.tone,3000);assert.ok(held);deliver(held);await older;
+    assert.equal(device.values.tone,3000);assert.equal(transport.values.tone,3000);assert.equal(device.session.pending.size,0);
+  }finally{await device.disconnect();}
+});
+test("state and parameter acknowledgements preserve receive-order intent independently per key",async()=>{
+  for(const olderState of [true,false]){
+    const transport=new SimulatedTransport({chunkSize:4096}),device=new ManifestDevice(transport,{simulated:true});
+    await device.connect();const deliver=transport.onData;let held;
+    transport.onData=bytes=>{const frame=JSON.parse(new TextDecoder().decode(bytes));const hold=olderState?frame.payload?.accepted===true:frame.payload?.id==="tone"&&frame.payload.value===2000;if(hold)held=bytes;else deliver(bytes);};
+    try{
+      const older=olderState?device.setState({level:.2,tone:2000,preset:1}):device.setParameter("tone",2000);
+      const newer=olderState?device.setParameter("tone",3000):device.setState({level:.2,tone:3000,preset:1});
+      await newer;assert.ok(held);deliver(held);await older;
+      assert.deepEqual({...device.values},{level:.2,tone:3000,preset:1});assert.deepEqual({...device.values},{...transport.values});
+      assert.ok(device.valueRevisions.size<=device.manifest.parameters.length);
+    }finally{await device.disconnect();}
+  }
+});
 test("control client never silently accepts an incompatible handshake",async()=>{
   const transport={onData:null,onClose:null,closed:false,async open(){},async close(){this.closed=true;},async write(bytes){const req=JSON.parse(new TextDecoder().decode(bytes));this.onData(encode(JSON.stringify({version:1,id:req.id,ok:true,payload:{protocol:"another-protocol",version:1}})+"\n"));}};
   const device=new ManifestDevice(transport);await assert.rejects(device.connect(),/does not implement/);assert.equal(transport.closed,true);assert.equal(device.manifest,null);

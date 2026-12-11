@@ -118,6 +118,15 @@ test('compensated replacement keeps the old graph selected until its actual audi
   const attachment = engine.attachExternal('external_a', new AudioNodeFixture(context), {latencySamples: 5120}); await turn(); assert.equal(engine.stage, old); assert.equal(old.acceptEvents, true); assert.equal(engine.preparing.size, 1); assert.equal(engine.preparing.values().next().value.gain.gain.value, 0);
   context.currentTime = .15; await attachment; assert.notEqual(engine.stage, old); assert.equal(engine.stage.latencySamples, 5120); assert.equal(engine.stage.gain.gain.value, 1); await engine.stop();
 });
+test('external status stays initializing through prewarm and becomes active only on the selected stage', async () => {
+  const {engine, context, project} = setup(); await engine.replaceProject(project); const old = engine.stage;
+  const pending = engine.attachExternal('external_a', new AudioNodeFixture(context), {latencySamples: 5120});
+  await turn(); assert.equal(engine.stage, old); assert.equal(engine.externalStatus('external_a').state, 'initializing');
+  context.currentTime = .15; await pending; assert.equal(engine.externalStatus('external_a').state, 'active');
+  const muted = structuredClone(project); muted.nodes.find(node => node.id === 'external_a').enabled = false;
+  const replacing = engine.replaceProject(muted); await turn(); context.currentTime = .3; await replacing;
+  assert.equal(engine.externalStatus('external_a').state, 'disabled'); await engine.stop();
+});
 test('detach cancels scheduled notes even when the adapter retains source ownership', async () => {
   const {engine, context, project} = setup(); await engine.replaceProject(project); let panics = 0, disposals = 0; const source = new AudioNodeFixture(context);
   await engine.attachExternal('external_a', source, {onNote: () => {}, onPanic: () => { panics++; }, dispose: () => { disposals++; }}); const before = panics;

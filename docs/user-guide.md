@@ -57,7 +57,7 @@ The rack scrolls independently of the composer, keeping the musical phrase acces
 
 ## Play and shape an instrument
 
-The on-screen keyboard starts the audio engine when needed. You can play notes while the sequencer is paused. Select an instrument in the composer track menu to choose the live target. Selecting a PULSE sequencer routes live keys to its first connected instrument. The **Global notes** selection targets the first enabled local instrument.
+The on-screen keyboard starts the audio engine when needed. You can play notes while the sequencer is paused. Select an instrument in the composer track menu to choose the live target. Selecting a PULSE sequencer routes live keys to its first connected instrument. The **Global notes** selection targets the first enabled local instrument or active Windows instrument in rack order.
 
 The computer-key row is:
 
@@ -117,7 +117,7 @@ Each connected CV input is shown separately. A selector exposes additional uncon
 
 ## Write notes and chords
 
-The track selector contains **Global notes**, PULSE devices and local instruments. A PULSE device owns its sixteen-step pattern and sends it to its note-connected instruments. An instrument with a saved independent pattern can play a separate phrase when it has no incoming note cable. Instruments without an incoming note cable or an independent pattern use Global notes. This fallback is explicit: unplugging a note cable returns that instrument to its own/global pattern.
+The track selector contains **Global notes**, PULSE devices, local instruments and the available Windows VST instrument descriptions. A PULSE device owns its sixteen-step pattern and sends it through its violet note cables. A local instrument with a saved independent pattern can play a separate phrase when it has no incoming note cable; other unpatched local instruments use Global notes. External instruments do not inherit Global notes. They sequence from a connected PULSE device or an explicitly edited independent pattern; without either, they receive no sequenced notes. Choose the external instrument as the live keyboard target to play it directly. Removing its note cable exposes its independent pattern if one was saved, otherwise it stops sequenced events while retaining the device and audio routing.
 
 In **Steps**, click a pad to turn a note on or off. Edit the MIDI number underneath to change its pitch. C4 is MIDI 60. A `+` beside the note name indicates a chord; use Piano roll to inspect or change its individual notes. The phrase is sixteen sixteenth-notes, one bar in 4/4, and repeats with the transport.
 
@@ -187,11 +187,15 @@ No connection action automatically resets or flashes hardware. Connecting a spec
 
 ## Try the legacy-plugin lab
 
-Open **Plugin lab** to inspect the optional runtime state and enter its evaluator. This mission's genuine execution proof is specifically **32-bit Windows VST2/VST3 fixtures inside Wine/Boxedwine in the browser**. It does not establish modern 64-bit VST3 coverage or arbitrary commercial-plugin compatibility.
+Open **Plugin lab** in the bottom bar. The instrument bay loads an optional Windows instrument into the same rack, with normal faceplate controls, violet note cables and audio cables. The qualified execution path is specifically **32-bit Windows VST2/VST3 fixtures inside Wine/Boxedwine in the browser**. It does not establish modern 64-bit VST3 coverage or arbitrary commercial-plugin compatibility.
 
-The separate installer downloads a pinned, hash-checked upstream runtime. The ordinary workstation remains usable without it. Follow [binary-research.md](binary-research.md) for the exact installer, fixture identities, startup procedure, state handling and measurements. The lab uses its own explicit Start and Stop actions and exposes buffering and underrun observations.
+Run **`research/binary/000INSTALL-VST-RUNTIME.bat`** once to download the pinned, hash-checked upstream runtime, then reopen the instrument bay. The ordinary workstation works without this download. Choose PoCSynth VST3, PoCSynth VST2 or Dexed VST2, select render-ahead and click **Start Windows instrument**. Cold startup takes time; the bay remains **INITIALIZING** while the guest boots, the graph prepares and saved controls are restored. An **ACTIVE** device is connected to the current rack. Failed and stopped devices keep their saved identity and cables with explicit labels.
 
-Cold startup is substantial and render-ahead adds latency. The retained campaign includes underruns as well as successful offline rendering; an offline throughput result is not a low-latency guarantee. No proprietary plugin binaries are included, and the evaluator does not execute an arbitrary uploaded DLL.
+Starting the instrument adds a note cable from the first PULSE sequencer and an audio cable to the mixer. Edit these cables in Patchbay or Graph. To play it live, choose its track and use the keyboard. An external instrument without a note cable receives no implicit Global notes; its own explicitly edited pattern can still sequence it. The generated parameter controls are also available in the bay; parameter changes update the saved project and the running guest. **Capture plugin state** saves the processor's opaque state alongside those parameter values. Save project to export the result. Importing or recovering that file retains the device, mute state and routing, and requires an explicit Start before guest execution resumes.
+
+**Stop Windows instrument** releases the guest and its connection while preserving its rack description. The main **Stop** button also shuts down running audio and the guest. The bay exposes observed underrun and dropped-event counters. Its **Open independent binary experiment** link opens the separate lab, which also supports the effect fixture. See [binary-research.md](binary-research.md) for exact identities, state behavior and retained measurements.
+
+Cold startup is substantial and render-ahead adds latency. The declared graph compensation includes render-ahead and a 20 ms control allowance; it is not measured speaker latency. The retained campaign includes underruns as well as successful offline rendering, and an offline throughput result is not a low-latency guarantee. No proprietary plugin binaries are included, and the evaluator does not execute an arbitrary uploaded DLL.
 
 ## Evaluate on Windows
 
@@ -214,7 +218,7 @@ Save the project that reproduced a failure and include the Diagnostics values, b
 |---|---|
 | No sound after Play | AudioContext state, OS output selection and volume, master gain, device power, note pattern and a complete audio route to OUTPUT |
 | Sound stops when an effect is muted | Power mutes the effect output; bypass routing is a separate patch |
-| Instrument still sequences after removing its note cable | It has returned to its own pattern or Global notes; clear that pattern or pause transport for live-only playing |
+| A local instrument still sequences after removing its note cable | It has returned to its own pattern or Global notes; clear that pattern or pause transport for live-only playing. External instruments have no global-note fallback. |
 | A device was added but is silent | New devices are unpatched; connect their audio output, and check their note source |
 | A patch is rejected | Inspect signal type, direction, input connection limit and cycles; the previous project remains selected |
 | Imported external device is silent | Its state is retained, but its backend is unavailable or inactive; no implicit software fallback is claimed |

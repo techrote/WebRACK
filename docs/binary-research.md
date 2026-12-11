@@ -57,6 +57,8 @@ A separate real **QEMU/WebAssembly x86-64 Linux guest** booted in Chromium and e
 
 The initial guest boot panicked at IO-APIC timer initialization; adding the Linux `noapic` parameter removed that panic. A subsequent console stall required the upstream-style nonblocking TTY poll adapter. Both failures are preserved in [APIC failure](../research/binary/evidence/qemu-apic-failure.json) and [console stall](../research/binary/evidence/qemu-noapic-stall.json); the [successful preflight](../research/binary/evidence/qemu/qemu-preflight.json) and [actual screenshot](../research/binary/evidence/qemu/QEMU-x64-preflight.png) distinguish the final observation. The guest had no network adapter and the browser driver blocked all nonlocal requests.
 
+The reconstructed minimal Wine image progressed further: the actual x86-64 Wine loader printed `wine-9.17` and exited successfully, then loaded x64 PE system components while attempting `cmd /c ver`. The console command **did not complete**. Its 90-second guest deadline terminated with status 143 after **124.785 seconds of browser wall time**, with repeated null-call faults returning through `win32u!NtUserInitializeClientPfnArrays`, desktop initialization errors and repeated Explorer starts. The reduced image includes API-set metadata, the X11 PE driver and FreeType dependencies, but remains incomplete; the exact cause is unresolved and cannot yet be assigned to Wine, omitted dependencies or QEMU translation. The [fresh failure transcript](../research/binary/evidence/qemu-recovery/qemu-wine-console.json) embeds all package and image identities. Loader execution and PE module loading are useful milestones; neither qualifies a Windows console, x64 VST instantiation, audio processing or playback.
+
 ## Sustained streaming evidence and retained failures
 
 Host: cloud Linux executor, Google Chrome for Testing **159.0.8154.59**, headless. This is software execution evidence with no listening session, physical audio output timing or hardware loopback. Other mission work could contend for executor resources. Processing distributions must not be projected onto the owner's Windows machine.
@@ -73,6 +75,19 @@ All rows use 48 kHz and **2048 render-ahead frames = 42.667 ms**, plus any devic
 All observed rows had zero dropped note events; the WebRACK run had zero non-finite outputs. The one zero-underrun run is useful evidence, but does not qualify glitch-free operation across configurations. This candidate is therefore suitable for experimental play and further measurement, **not a mature low-latency VST host**. Increasing render-ahead trades responsiveness for scheduling margin; measure the resulting behavior rather than asserting a cure.
 
 Raw upstream records: [`realtime-128.json`](../research/binary/evidence/realtime-128.json), [`realtime-256.json`](../research/binary/evidence/realtime-256.json), [`realtime-512.json`](../research/binary/evidence/realtime-512.json). The independent worklet's final stats are inside `adapter-qualification.json`.
+
+### A more substantial plugin: Dexed 0.9.3
+
+Fresh post-recovery measurements also ran the pinned, existing **32-bit Windows Dexed 0.9.3 DLL**, an FM synthesizer with 155 exposed parameters, through the WebRACK worklet. These tests use a larger **4096-frame render-ahead = 85.333 ms at 48 kHz**, B256 guest processing and the same Chromium 159.0.8154.59 executor. Their numerical comparison authority is finite-output and control/state behavior; no equivalent native Dexed audio render was performed.
+
+| Experiment | Stream duration | Underrun blocks / frames | p50 / p99 service | Maximum service | State observation |
+|---|---:|---:|---:|---:|---|
+| Steady playback | 60 s | **0 / 0** | 650 / 3550 µs | 33,550 µs | No state editing |
+| Capture, edit and restore during playback | 31 s | **1 / 256** | 650 / 4100 µs | 58,310 µs | 5986 opaque bytes captured; all 155 explicit parameters restored with zero error |
+
+Both runs produced peak 0.1258465946, zero non-finite samples and zero dropped events. Cold boot/load took 28.322/10.193 seconds in the steady run and 29.077/9.989 seconds in the state run. Stop released the node and iframe and closed the AudioContext in 62 ms and 100 ms respectively. The state test passed its declared restoration and cleanup criteria while retaining the single underrun as a reliability limitation. Successful opaque byte transfer does not establish restoration of every hidden internal state field.
+
+The complete [steady record](../research/binary/evidence/recovery/lab-chromium-Dexed-dll-B256-L4096-steady.json), [state record](../research/binary/evidence/recovery/lab-chromium-Dexed-dll-B256-L4096-state.json) and [actual Dexed parameter panel](../research/binary/evidence/recovery/lab-chromium-Dexed-dll-B256-L4096-state.png) retain measurements and Stop receipts. This broadens evidence beyond a minimal test synth, without establishing compatibility with other versions or x64 builds of Dexed.
 
 ## Adapter contract and containment
 
@@ -102,6 +117,8 @@ The AudioWorklet does not execute emulator/guest code. It copies bounded PCM, wr
 The trusted upstream runtime can share the app origin and memory; this is an opt-in trusted-runtime boundary. WASM and the guest filesystem isolate the inspected Windows fixtures from native host execution. This evaluator does not claim that a browser is a universal sandbox for every malicious emulator or plugin.
 
 Timestamped notes use absolute AudioContext seconds in the optional fourth argument. The worklet submits them to the guest `latencyFrames` before their intended audible position. Applications must allow this render-ahead plus control-message margin; late arrivals are applied immediately and exposed as `lateEventCount` and `maxLateFrames`. The bounded queue sorts timestamped events so that a future note-off submitted first cannot block an earlier note-on. `cancelEvents()` clears queued controls; `allNotesOff()` additionally sends all-sound-off and all-notes-off on all sixteen MIDI channels and temporarily mutes buffered audio. These guarantees concern the browser's render timeline, not physical output latency or arbitrary nonzero plugin latency.
+
+An independent capture AudioWorklet freshly measured actual PoCSynth VST3 output at 48 kHz and guest blocks 128, 256 and 512. Each requested onset deliberately fell outside a guest block boundary; the later note-off was submitted before the earlier note-on. All three first nonzero samples landed at **exactly the requested AudioContext frame**, with zero early samples, late events, dropped events, non-finite values or underruns during the short one-second captures. The [raw timing record](../research/binary/evidence/timing.json) includes the target and observed frames and complete service metrics. This qualifies the tested internal timestamp mapping, not physical audio latency or sustained glitch-free behavior.
 
 Parameter snapshots contain at most 256 normalized values. Restoration sends at most 32 parameters per guest block and resolves only after the guest reports completion of the final block. This prevents a 155-parameter Dexed snapshot from overflowing the 120-event request ABI. Processor failure disconnects and closes its stream, rejects pending restoration, and ignores late messages after disposal. Binary Lab bounds AudioContext resume at eight seconds and close at two seconds, preserving a usable Stop/retry path when an audio device cannot start.
 
@@ -157,6 +174,8 @@ Firefox offline reproduction uses the same driver with `--engine firefox --brows
 
 ```sh
 python research/binary/probe_lab.py --runtime optional/vstloader --browser /path/to/chromium --plugin PoCSynth.vst3 --block 256 --latency 4096 --seconds 120
+python research/binary/probe_lab.py --runtime optional/vstloader --browser /path/to/chromium --plugin Dexed.dll --block 256 --latency 4096 --seconds 31 --state-edit
+python research/binary/probe_timing.py --runtime optional/vstloader --browser /path/to/chromium
 ```
 
 The separate x64 Linux preflight downloads approximately 140 MB of pinned image assets, verifies their identities, boots without a network adapter and records the console. It executes no Windows plugin:
@@ -164,5 +183,14 @@ The separate x64 Linux preflight downloads approximately 140 MB of pinned image 
 ```sh
 python research/binary/probe_qemu.py --download --browser /path/to/chromium
 ```
+
+The separate minimal Wine ramdisk builder uses the pinned QEMU initramfs, checks exact package hashes, verifies Alpine RSA signatures against the keys in that image, and verifies signed payload hashes. It only extracts files; it never executes Windows or Wine binaries natively. Python's `cryptography` package is required for signature verification. A built image's receipt records the exact selected modules, source commits and component licenses. This reduced image is an investigation aid, not a complete Wine installation:
+
+```sh
+python research/binary/build_qemu_wine_probe.py --assets optional/qemu-alpine --download
+python research/binary/probe_qemu.py --assets optional/qemu-alpine --wine --browser /path/to/chromium
+```
+
+The browser guest has no network adapter and the driver blocks nonlocal requests. The compiled QEMU Wasm import fixes its memory minimum and maximum at 36,800 pages (2300 MiB); choosing a smaller guest RAM size does not remove that reservation. Chromium's `--disable-dev-shm-usage` default is removed in the research driver as an allocation-policy setting. Actual Wasm heap backing and the cause of earlier renderer failures were not established, so successful reruns do not prove a `/dev/shm` memory-placement explanation.
 
 A GCC compiler is needed only for the native-source comparison; the browser evaluator itself needs neither a compiler nor Wine installed on the user's operating system. Measurements are experimental and should be repeated on the owner's hardware with actual listening and latency loopback before admission.
