@@ -206,6 +206,11 @@ def main():
                 page.wait_for_timeout(1200)
                 state = diagnostics()['engine']
                 record('explicit Web Audio reference playback', state['mode'] == 'Web Audio reference' and state['state'] == 'running' and state['stats'].get('peak', 0) > 0, state)
+                page.locator('#factory').select_option('relay')
+                page.locator('#load-factory').click()
+                page.wait_for_function("window.__webrackDiagnostics().project.name === 'The relay room'")
+                fx = next(n for n in project()['nodes'] if n['type'] == 'fx05')
+                record('AudioWorklet-only FX05 is explicitly unavailable in the reference UI', page.locator(f'[data-node-id="{fx["id"]}"] .backend-badge').inner_text() == 'REQUIRES AUDIOWORKLET · SILENT')
                 page.locator('#stop').click()
                 page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
                 record('audio context shutdown', diagnostics()['engine']['state'] == 'closed')

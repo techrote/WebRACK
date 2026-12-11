@@ -12,6 +12,7 @@ $rackCommit = 'e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82'
 $rackArchiveHash = 'f8f3646c62c9ae4ca34b2ffcb0d05055f3d22325aced37955d4713f47d52aed4'
 $rackServer = $null
 $rackFailed = $false
+$rackChecksPassed = $false
 $rackReport = [ordered]@{
     timestampUTC = [DateTime]::UtcNow.ToString('o')
     sourceCommit = (& git -C $rackRepo rev-parse HEAD).Trim()
@@ -22,8 +23,16 @@ $rackReport = [ordered]@{
     passed = $false
 }
 $rackClock = [Diagnostics.Stopwatch]::StartNew()
+function Write-RackPhase([string]$Phase) {
+    $rackReport['phase'] = $Phase
+    $rackReport['wallSeconds'] = $rackClock.Elapsed.TotalSeconds
+    $rackUtf8 = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText((Join-Path $rackOutput 'windows-optional-runtime.json'), ($rackReport | ConvertTo-Json -Depth 15), $rackUtf8)
+    Write-Host ('Windows optional gate: ' + $Phase + ' at ' + [Math]::Round($rackClock.Elapsed.TotalSeconds, 2) + ' s')
+}
 try {
     if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or $PSVersionTable.PSEdition -ne 'Desktop') { throw 'Use Windows PowerShell 5.1 powershell.exe, not pwsh.' }
+    Write-RackPhase 'installing-runtime'
     $rackInstaller = Join-Path $rackRepo 'research\binary\fetch-runtime.ps1'
     $rackInstallClock = [Diagnostics.Stopwatch]::StartNew()
     & $rackPowerShell -NoLogo -NoProfile -ExecutionPolicy Bypass -File $rackInstaller 2>&1 | Out-File -FilePath (Join-Path $rackOutput 'installer-output.txt') -Encoding utf8
@@ -55,6 +64,7 @@ try {
     $rackRepeatHash = (Get-FileHash $rackReceiptPath -Algorithm SHA256).Hash
     if ($rackRepeatCode -ne 0 -or $rackRepeatHash -ne $rackReceiptHash) { throw 'Repeat installation did not preserve the selected receipt' }
     $rackReport['repeatInstall'] = [ordered]@{ exitCode = $rackRepeatCode; receiptUnchanged = $true }
+    Write-RackPhase 'starting-server'
     $rackServerPath = Join-Path $PSScriptRoot 'serve.ps1'
     $rackStdout = Join-Path $rackOutput 'server-output.txt'
     $rackStderr = Join-Path $rackOutput 'server-error.txt'
@@ -78,8 +88,18 @@ try {
     if (($rackHttpReceipt.Content | ConvertFrom-Json).archiveSha256 -ne $rackArchiveHash) { throw 'Served receipt differs from installed identity' }
     $rackReport['server'] = [ordered]@{ url = $rackUrl; isolated = $true; wasmMime = $rackWasm.Headers['Content-Type']; scriptSha256 = (Get-FileHash $rackServerPath -Algorithm SHA256).Hash.ToLowerInvariant() }
     $rackProbe = Join-Path $rackRepo 'research\binary\probe_lab.py'
-    & python $rackProbe --base-url $rackUrl --engine chromium --plugin PoCSynth.vst3 --block 256 --latency 4096 --seconds $PlaybackSeconds --startup-timeout 240 --out $rackOutput
+    $rackPython = (Get-Command python -ErrorAction Stop).Source
+    $rackProcessRunner = Join-Path $PSScriptRoot 'run-captured-process.py'
+    $rackProbeStdout = Join-Path $rackOutput 'probe-output.txt'
+    $rackProbeStderr = Join-Path $rackOutput 'probe-error.txt'
+    $rackProcessResult = Join-Path $rackOutput 'probe-process.json'
+    Write-RackPhase 'running-browser-probe'
+    # Do not leave browser descendants holding PowerShell native-command pipes.
+    # The separate runner captures to real files and bounds the entire process.
+    & $rackPython $rackProcessRunner --stdout $rackProbeStdout --stderr $rackProbeStderr --result $rackProcessResult --timeout 330 -- $rackPython $rackProbe --base-url $rackUrl --engine chromium --plugin PoCSynth.vst3 --block 256 --latency 4096 --seconds $PlaybackSeconds --startup-timeout 240 --out $rackOutput
     $rackProbeCode = $LASTEXITCODE
+    if (Test-Path -LiteralPath $rackProcessResult) { $rackReport['probeProcess'] = Get-Content -LiteralPath $rackProcessResult -Raw | ConvertFrom-Json }
+    Write-RackPhase 'browser-process-returned'
     $rackProbePath = Join-Path $rackOutput 'lab-chromium-PoCSynth-vst3-B256-L4096-steady.json'
     if (Test-Path -LiteralPath $rackProbePath) {
         $rackProbeResult = Get-Content -LiteralPath $rackProbePath -Raw | ConvertFrom-Json
@@ -87,20 +107,24 @@ try {
         if (-not $rackProbeResult.passed -or $rackProbeResult.final.plugin -ne 'PoCSynth.vst3' -or $rackProbeResult.final.candidate.architecture -ne 'x86-32' -or -not $rackProbeResult.stop.passed) { throw 'Actual Windows-hosted playback or Stop did not pass; see the retained browser report' }
     } else { throw 'Browser probe did not produce a result report' }
     if ($rackProbeCode -ne 0) { throw ('Browser probe failed with exit code ' + $rackProbeCode) }
-    $rackReport['passed'] = $true
+    $rackChecksPassed = $true
 } catch {
     $rackFailed = $true
     $rackReport['error'] = $_.Exception.Message
     Write-Host ('FAIL: ' + $_.Exception.Message)
 } finally {
+    Write-RackPhase 'stopping-server'
     if ($null -ne $rackServer) {
-        if (-not $rackServer.HasExited) { Stop-Process -Id $rackServer.Id -Force -ErrorAction SilentlyContinue }
-        [void]$rackServer.WaitForExit(5000)
-        $rackReport['serverStopped'] = $rackServer.HasExited
+        try {
+            if (-not $rackServer.HasExited) { Stop-Process -Id $rackServer.Id -Force -ErrorAction Stop }
+            [void]$rackServer.WaitForExit(5000)
+            $rackReport['serverStopped'] = $rackServer.HasExited
+            if (-not $rackServer.HasExited) { throw 'Owned PowerShell server did not stop within five seconds' }
+        } catch { $rackFailed = $true; $rackReport['cleanupError'] = $_.Exception.Message }
     }
     # Preserve short diagnostics, never the downloaded runtime or guest files.
     $rackLogs = [ordered]@{}
-    foreach ($rackLogName in @('installer-output.txt','installer-repeat-output.txt','server-output.txt','server-error.txt')) {
+    foreach ($rackLogName in @('installer-output.txt','installer-repeat-output.txt','server-output.txt','server-error.txt','probe-output.txt','probe-error.txt')) {
         $rackLogPath = Join-Path $rackOutput $rackLogName
         if (Test-Path -LiteralPath $rackLogPath) {
             $rackText = [string](Get-Content -LiteralPath $rackLogPath -Raw)
@@ -109,9 +133,8 @@ try {
         }
     }
     $rackReport['logs'] = $rackLogs
-    $rackReport['wallSeconds'] = $rackClock.Elapsed.TotalSeconds
-    $rackUtf8 = New-Object System.Text.UTF8Encoding($false)
-    [IO.File]::WriteAllText((Join-Path $rackOutput 'windows-optional-runtime.json'), ($rackReport | ConvertTo-Json -Depth 15), $rackUtf8)
+    $rackReport['passed'] = $rackChecksPassed -and -not $rackFailed
+    Write-RackPhase 'completed'
 }
 if ($rackFailed) { exit 1 }
 Write-Host 'PASS: Windows PowerShell installer, isolated server, actual x86-32 VST3 playback and observable Stop'

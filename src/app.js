@@ -38,6 +38,10 @@ try {
 } catch (error) { recoveryMessage = `Stored session could not be restored: ${error.message}. The factory session is open.`; }
 
 function status(message, error = false) { $('status').textContent = message; $('status').classList.toggle('toast-error', error); }
+function rejectWhilePreparing(restore) {
+  if (!busy && !editing) return false;
+  restore?.(); status('A rack change is still preparing. This edit was not applied; try it again in a moment.'); return true;
+}
 function remember(snapshot = JSON.stringify(p)) { if (history.at(-1) !== snapshot) { history.push(snapshot); if (history.length > 50) history.shift(); } future.length = 0; updateButtons(); }
 function persist() {
   $('save-state').textContent = 'Saving…'; clearTimeout(saveTimer);
@@ -145,10 +149,11 @@ $('play').onclick = async () => {
 $('stop').onclick = stopAudio;
 $('panic').onclick = () => { engine?.panic(); heldKeys.clear(); sustainNotes.clear(); midiHeld.clear(); sustain = false; document.querySelectorAll('.piano-key.held').forEach(n => n.classList.remove('held')); status('All voices released.'); };
 $('tempo').onchange = () => {
+  if (rejectWhilePreparing(() => { $('tempo').value = p.tempo; })) return;
   const tempo = Number($('tempo').value); if (!Number.isFinite(tempo) || tempo < 40 || tempo > 220) { $('tempo').value = p.tempo; return; }
   remember(); p.tempo = tempo; engine?.updateSequence(p); persist();
 };
-$('project-name').onchange = () => { remember(); p.name = $('project-name').value.trim().slice(0, 160) || 'Untitled rack'; persist(); };
+$('project-name').onchange = () => { if (rejectWhilePreparing(() => { $('project-name').value = p.name; })) return; remember(); p.name = $('project-name').value.trim().slice(0, 160) || 'Untitled rack'; persist(); };
 
 async function edit(change, message = 'Rack updated.', {audio = true} = {}) {
   if (busy || editing) { status('Audio is preparing this rack. Try this edit again in a moment.'); return false; }
@@ -232,7 +237,7 @@ function control(n, key, def) {
   const updateView = () => { input.value = n.params[key]; out.textContent = format(key, n.params[key], def); face.style.setProperty('--rotation', `${-137 + (n.params[key] - def.min) / (def.max - def.min) * 274}deg`); input.setAttribute('aria-valuetext', out.textContent); };
   const identity = `${n.id}|${key}`; controlViews.set(identity, updateView);
   let snapshot = null, token = null;
-  const begin = () => { if (!snapshot) { snapshot = JSON.stringify(p); token = {}; activeParameters.set(identity, token); deferredReadback.delete(identity); } };
+  const begin = () => { if (rejectWhilePreparing(updateView)) return false; if (!snapshot) { snapshot = JSON.stringify(p); token = {}; activeParameters.set(identity, token); deferredReadback.delete(identity); } return true; };
   const finish = async () => {
     if (!snapshot) return; const mine = token;
     if (snapshot !== JSON.stringify(p)) remember(snapshot); snapshot = null; persist();
@@ -241,20 +246,20 @@ function control(n, key, def) {
     finally { if (activeParameters.get(identity) === mine) { activeParameters.delete(identity); if (deferredReadback.has(identity)) { const value = deferredReadback.get(identity); deferredReadback.delete(identity); retainParameters(n.id, {[key]: value}); } } }
   };
   const set = value => {
-    if (busy || editing) return;
+    if (rejectWhilePreparing(updateView)) return;
     const snapped = Math.round((value - def.min) / (def.step || .01)) * (def.step || .01) + def.min;
     n.params[key] = Number(clamp(snapped, def.min, def.max).toFixed(6));
     if (!['hardware', 'audio-input', 'audio-send'].includes(n.type)) engine?.update(n); updateView(); persist();
   };
-  input.onpointerdown = begin; input.onkeydown = begin; input.oninput = () => { begin(); set(Number(input.value)); }; input.onchange = finish; input.onblur = finish;
+  input.onpointerdown = begin; input.onkeydown = begin; input.oninput = () => { if (begin()) set(Number(input.value)); }; input.onchange = finish; input.onblur = finish;
   dial.onpointerdown = event => {
-    if (event.button !== 0) return; event.preventDefault(); begin(); const y = event.clientY, start = n.params[key], factor = event.shiftKey ? .15 : 1;
+    if (event.button !== 0) return; event.preventDefault(); if (!begin()) return; const y = event.clientY, start = n.params[key], factor = event.shiftKey ? .15 : 1;
     dial.setPointerCapture(event.pointerId);
     const move = e => set(start + (y - e.clientY) / 170 * (def.max - def.min) * factor);
     const end = () => { dial.removeEventListener('pointermove', move); dial.removeEventListener('pointerup', end); dial.removeEventListener('pointercancel', end); finish(); };
     dial.addEventListener('pointermove', move); dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
   };
-  dial.ondblclick = () => { begin(); set(def.initial ?? def.min); finish(); };
+  dial.ondblclick = () => { if (!begin()) return; set(def.initial ?? def.min); finish(); };
   dial.append(face); label.append(title, dial, out, input); updateView(); return label;
 }
 function renderFront() {
@@ -277,7 +282,7 @@ function renderFront() {
     }
     const side = el('div', undefined, 'module-side'), actions = el('div', undefined, 'module-actions');
     const act = (symbol, title, fn, disabled = false) => { const b = button(symbol, fn); b.title = title; b.setAttribute('aria-label', `${title} ${titleParts[0]}`); b.disabled = disabled; actions.append(b); };
-    act(n.collapsed ? '▸' : '▾', 'Collapse or expand', () => { remember(); n.collapsed = !n.collapsed; persist(); renderRack(); });
+    act(n.collapsed ? '▸' : '▾', 'Collapse or expand', () => { if (rejectWhilePreparing()) return; remember(); n.collapsed = !n.collapsed; persist(); renderRack(); });
     act('↑', 'Move up', () => edit(q => { [q.nodes[index - 1], q.nodes[index]] = [q.nodes[index], q.nodes[index - 1]]; }, 'Device moved.', {audio: false}), index === 0);
     act('↓', 'Move down', () => edit(q => { [q.nodes[index + 1], q.nodes[index]] = [q.nodes[index], q.nodes[index + 1]]; }, 'Device moved.', {audio: false}), index === p.nodes.length - 1);
     if (n.type !== 'master') {
@@ -290,7 +295,7 @@ function renderFront() {
     if (presets[n.type]) {
       const select = el('select', undefined, 'module-preset'); select.setAttribute('aria-label', `${titleParts[0]} preset`); select.append(option('', 'DEVICE PRESET'));
       presets[n.type].forEach(([label], i) => select.append(option(String(i), label)));
-      select.onchange = () => { if (select.value === '') return; remember(); Object.assign(n.params, presets[n.type][Number(select.value)][1]); engine?.update(n); persist(); renderRack(); status(`${titleParts[0]} preset applied.`); }; side.append(select);
+      select.onchange = () => { if (select.value === '' || rejectWhilePreparing(() => { select.value = ''; })) return; remember(); Object.assign(n.params, presets[n.type][Number(select.value)][1]); engine?.update(n); persist(); renderRack(); status(`${titleParts[0]} preset applied.`); }; side.append(select);
     }
     const meter = el('span', undefined, 'module-meter'), fill = el('i'); fill.dataset.meter = n.id; meter.append(fill); side.append(meter);
     const screws = el('span', undefined, 'right-screws'); screws.setAttribute('aria-hidden', 'true'); screws.append(el('span', '⊖'), el('span', '⊖'));
@@ -382,17 +387,17 @@ function renderGraph() {
     let keyboardSnapshot;
     header.onkeydown = event => {
       const delta = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key]; if (!delta) return;
-      event.preventDefault(); keyboardSnapshot ||= JSON.stringify(p); const step = event.shiftKey ? 50 : 10;
+      event.preventDefault(); if (rejectWhilePreparing()) return; keyboardSnapshot ||= JSON.stringify(p); const step = event.shiftKey ? 50 : 10;
       n.position = {x: clamp(parseFloat(node.style.left) + delta[0] * step, 0, 9500), y: clamp(parseFloat(node.style.top) + delta[1] * step, 0, 9500)};
       node.style.left = `${n.position.x}px`; node.style.top = `${n.position.y}px`; drawCables();
     };
     header.onkeyup = () => { if (keyboardSnapshot) { remember(keyboardSnapshot); keyboardSnapshot = null; persist(); } };
     header.onblur = header.onkeyup;
     header.onpointerdown = event => {
-      if (event.button !== 0) return; event.preventDefault(); selectedNode = n.id; document.querySelectorAll('.graph-node').forEach(x => x.classList.toggle('selected', x === node));
+      if (event.button !== 0) return; event.preventDefault(); if (rejectWhilePreparing()) return; selectedNode = n.id; document.querySelectorAll('.graph-node').forEach(x => x.classList.toggle('selected', x === node));
       const snapshot = JSON.stringify(p), x = event.clientX, y = event.clientY, initial = {x: parseFloat(node.style.left), y: parseFloat(node.style.top)};
       header.setPointerCapture(event.pointerId);
-      const move = e => { n.position = {x: clamp(initial.x + (e.clientX - x) / zoom, 0, 9500), y: clamp(initial.y + (e.clientY - y) / zoom, 0, 9500)}; node.style.left = `${n.position.x}px`; node.style.top = `${n.position.y}px`; drawCables(); };
+      const move = e => { if (rejectWhilePreparing()) return; n.position = {x: clamp(initial.x + (e.clientX - x) / zoom, 0, 9500), y: clamp(initial.y + (e.clientY - y) / zoom, 0, 9500)}; node.style.left = `${n.position.x}px`; node.style.top = `${n.position.y}px`; drawCables(); };
       const end = () => { header.removeEventListener('pointermove', move); header.removeEventListener('pointerup', end); header.removeEventListener('pointercancel', end); if (snapshot !== JSON.stringify(p)) remember(snapshot); persist(); };
       header.addEventListener('pointermove', move); header.addEventListener('pointerup', end); header.addEventListener('pointercancel', end);
     };
@@ -457,6 +462,7 @@ window.addEventListener('resize', () => { drawCables(); });
 function selectedTrack() { return p.nodes.find(n => n.id === trackId); }
 function pattern() { const n = selectedTrack(); return n?.pattern || p.steps; }
 function changePattern(change, message) {
+  if (rejectWhilePreparing(renderEditor)) return false;
   remember(); const n = selectedTrack(), notes = clone(pattern()); change(notes);
   if (n) n.pattern = notes; else p.steps = notes;
   engine?.updateSequence(p); persist(); renderEditor(); if (message) status(message);
@@ -505,12 +511,13 @@ function renderAutomation(root) {
   let lane = p.automation?.find(a => a.nodeId === nodeId && a.param === param);
   toolbar.append(select);
   toolbar.append(button(lane ? lane.enabled === false ? 'Enable lane' : 'Disable lane' : 'Add lane', () => {
+    if (rejectWhilePreparing(renderEditor) || !def) return;
     remember(); p.automation ||= [];
     if (lane) lane.enabled = lane.enabled === false;
     else { p.automation.push({id: `auto_${nodeId}_${param}`, nodeId, param, enabled: true, values: new Array(16).fill(n.params[param])}); }
     engine?.updateSequence(p); persist(); renderEditor();
   }));
-  if (lane) toolbar.append(button('Remove', () => { remember(); p.automation = p.automation.filter(a => a !== lane); engine?.updateSequence(p); persist(); renderEditor(); }));
+  if (lane) toolbar.append(button('Remove', () => { if (rejectWhilePreparing(renderEditor)) return; remember(); p.automation = p.automation.filter(a => a !== lane); engine?.updateSequence(p); persist(); renderEditor(); }));
   root.append(toolbar);
   if (!lane || !def) { root.append(el('p', 'Choose a control, add a lane, then draw its value across sixteen steps.', 'empty-editor')); return; }
   const grid = el('div', undefined, 'automation-grid');
@@ -518,9 +525,11 @@ function renderAutomation(root) {
     const box = el('label', undefined, 'automation-step'), out = el('output', format(param, value, def)), input = el('input');
     input.type = 'range'; input.min = def.min; input.max = def.max; input.step = def.step; input.value = value; input.disabled = lane.enabled === false; input.setAttribute('aria-label', `${nodeId} ${param} automation step ${step + 1}`);
     let snapshot;
-    input.onpointerdown = () => { snapshot = JSON.stringify(p); }; input.onkeydown = () => { snapshot ||= JSON.stringify(p); };
-    input.oninput = () => { lane.values[step] = Number(input.value); out.textContent = format(param, lane.values[step], def); engine?.updateSequence(p); persist(); };
-    input.onchange = () => { if (snapshot) remember(snapshot); snapshot = null; };
+    const restore = () => { input.value = lane.values[step]; out.textContent = format(param, lane.values[step], def); };
+    const begin = () => { if (rejectWhilePreparing(restore)) return false; snapshot ||= JSON.stringify(p); return true; };
+    input.onpointerdown = begin; input.onkeydown = begin;
+    input.oninput = () => { if (!begin()) return; lane.values[step] = Number(input.value); out.textContent = format(param, lane.values[step], def); engine?.updateSequence(p); persist(); };
+    input.onchange = () => { if (snapshot && snapshot !== JSON.stringify(p)) remember(snapshot); snapshot = null; };
     box.append(out, input, el('small', String(step + 1).padStart(2, '0'))); grid.append(box);
   }); root.append(grid);
 }
@@ -677,7 +686,7 @@ async function openDrawer(name) {
   if (name === 'binary' && !binaryPanel) {
     try { const {mountPluginRackPanel} = await import('./runtime/plugin-rack-panel.js');
       binaryPanel = mountPluginRackPanel($('binary-panel'), {getEngine:()=>engine,ensureAudio,getProject:()=>p,upsertDevice:upsertExternalDevice,retainState,
-        onParameterChange:(id,key,value)=>{const n=p.nodes.find(n=>n.id===id);if(!n||!Object.hasOwn(n.params,key))return;n.params[key]=value;engine?.update(n);controlViews.get(id+'|'+key)?.();persist();},
+        onParameterChange:(id,key,value)=>{if(rejectWhilePreparing())return false;const n=p.nodes.find(n=>n.id===id);if(!n||!Object.hasOwn(n.params,key))return false;n.params[key]=value;engine?.update(n);controlViews.get(id+'|'+key)?.();persist();return true;},
         onState:(id,state)=>{externalStates.set(id,state);updateButtons();}});
     } catch (error) { $('binary-panel').replaceChildren(el('h3','Binary experiment unavailable'),el('p',error.message)); }
   }

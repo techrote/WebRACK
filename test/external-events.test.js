@@ -35,3 +35,13 @@ test('independent send output excludes a return routed only to master',()=>{
   const dsp=new RackDSP(p,48000,{externalInputs:['return'],transport:false,taps:['mix']}),input=new Float32Array(128).fill(.2),l=new Float32Array(128),r=new Float32Array(128),tl=new Float32Array(128),tr=new Float32Array(128);
   dsp.render(l,r,128,0,[[input,input]],[tl,tr]);assert.ok(l.some(x=>x!==0));assert.ok(tl.every(x=>x===0));assert.ok(tr.every(x=>x===0));
 });
+test('note-only hardware receives exact sequencer events and contributes no PCM',()=>{
+  const seq=makeNode('seq','sequencer');seq.pattern=[60,...Array(15).fill(null)];
+  const midi={id:'physical',type:'midi-output',backend:'web-midi',params:{},enabled:true,ports:{inputs:[{id:'notes',kind:'midi'}],outputs:[]}};
+  const p=project([seq,midi,makeNode('out','master')],[cable('seq','physical','midi','notes','notes')]);
+  const dsp=new RackDSP(p,48000,{externalEventIds:['physical']}),left=new Float32Array(128),right=new Float32Array(128);dsp.render(left,right);
+  assert.deepEqual(dsp.externalEvents.events.slice(0,dsp.externalEvents.count).map(e=>[e.id,e.note,e.on,e.frame]),[['physical',60,true,0],['physical',60,false,3900]]);
+  assert.ok(left.every(v=>v===0)&&right.every(v=>v===0));assert.equal(dsp.nodes[1].externalIndex,-1);
+  midi.enabled=false;const muted=new RackDSP(p,48000,{externalEventIds:['physical']});muted.render(left,right);assert.equal(muted.externalEvents.count,0);
+  assert.throws(()=>new RackDSP(p,48000,{externalEventIds:['missing']}),/identity/);
+});

@@ -24,6 +24,7 @@ export function backendSupport(c=detectCapabilities()){
     {id:"web-audio",name:"Web Audio reference",available:c.audio,stage:"implemented",reason:"Explicit reduced-feature reference path"},
     {id:"boxedwine",name:"Windows VST experiment",available:c.audioWorklet&&c.wasm&&c.sharedMemory,stage:"optional",reason:"Requires separately installed pinned 32-bit runtime and explicit start"},
     {id:"esp32s3",name:"Physical DSP",available:c.serial||c.hid||c.midi,stage:"experimental",reason:"Device permission and matching firmware required; audio transport is separate"},
+    {id:"web-midi",name:"Physical MIDI notes",available:c.midi,stage:"experimental",reason:"Explicitly selected output; event-only device with separate audio capture and unmeasured physical latency"},
     {id:"wam",name:"WAM plugins",available:false,stage:"planned",reason:"No WAM adapter installed"},
     {id:"webclap",name:"WebCLAP plugins",available:false,stage:"planned",reason:"No WebCLAP adapter installed"},
     {id:"native-bridge",name:"Native companion",available:false,stage:"planned",reason:"No companion installed"},

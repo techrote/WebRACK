@@ -109,7 +109,7 @@ def add_parents(entries):
             if str(p)!='.':entries.setdefault(str(p),(stat.S_IFDIR|0o755,b'',0,0))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,default=ROOT/'optional/qemu-alpine');p.add_argument('--cache',type=Path);p.add_argument('--wine-apk',type=Path);p.add_argument('--download',action='store_true');p.add_argument('--skip-wineboot',action='store_true');p.add_argument('--pe-smoke',type=Path);a=p.parse_args();cache=a.cache or a.assets
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,default=ROOT/'optional/qemu-alpine');p.add_argument('--cache',type=Path);p.add_argument('--wine-apk',type=Path);p.add_argument('--download',action='store_true');p.add_argument('--skip-wineboot',action='store_true');p.add_argument('--pe-smoke',type=Path);p.add_argument('--vst-build',type=Path);a=p.parse_args();cache=a.cache or a.assets
     manifest=json.loads((HERE/'qemu-wine-packages.json').read_text());base=a.assets/'load-initramfs.data'
     if digest(base)!=manifest['baseInitramfsSha256']:raise ValueError('Base initramfs differs from selected source')
     entries=parse_cpio(gzip.decompress(base.read_bytes()));keys={Path(name).name:value[1] for name,value in entries.items() if name.startswith('etc/apk/keys/') and name.endswith('.pub')}
@@ -146,21 +146,33 @@ echo WR-WINE-PROBE-BEGIN
 uname -m
 /usr/bin/wine64 --version
 echo WR-WINE-VERSION-STATUS=$?
-timeout 90 /usr/bin/wine64 cmd /c ver
+timeout 90 /usr/bin/wine64 /usr/lib/wine/x86_64-windows/cmd.exe /c ver
 echo WR-WINE-COMMAND-STATUS=$?
 echo WR-WINE-PROBE-END
 exec /bin/sh </dev/console >/dev/console 2>&1
 '''
     if a.skip_wineboot:
         init=init.replace('export WINEDLLOVERRIDES="mscoree,mshtml=d"','export WINEDLLOVERRIDES="wineboot.exe=d;mscoree,mshtml=d"\nexport WINEBOOTSTRAPMODE=1')
+        init=init.replace('timeout 90 /usr/bin/wine64','timeout 20 /usr/bin/wine64')
+    smoke_receipt=None;vst_receipt=None
     if a.pe_smoke:
         receipt=json.loads(a.pe_smoke.with_suffix('.receipt.json').read_text())
         if digest(a.pe_smoke)!=receipt['sha256']:raise ValueError('PE smoke build receipt mismatch')
         entries['webrack-smoke.exe']=(stat.S_IFREG|0o755,a.pe_smoke.read_bytes(),0,0)
+        smoke_receipt=receipt
         init=init.replace('echo WR-WINE-PROBE-END','timeout 30 /usr/bin/wine64 /webrack-smoke.exe\necho WR-PE-SMOKE-STATUS=$?\necho WR-WINE-PROBE-END')
+    if a.vst_build:
+        vst_receipt=json.loads((a.vst_build/'build-receipt.json').read_text())
+        for item in [*vst_receipt['images'],*vst_receipt['nativeReferences']]:
+            name=item['file']
+            if Path(name).name!=name:raise ValueError('Unsafe VST artifact name')
+            artifact=a.vst_build/name
+            if digest(artifact)!=item['sha256'] or artifact.stat().st_size!=item['bytes']:raise ValueError('VST artifact differs from build receipt: '+name)
+            entries[name]=(stat.S_IFREG|0o755,artifact.read_bytes(),0,0)
+        init=init.replace('echo WR-WINE-PROBE-END','echo WR-X64-VST-WALL-BEGIN\ntimeout 120 /usr/bin/wine64 /webrack-host64.exe >/tmp/webrack-vst-output 2>/tmp/webrack-vst-errors\nwebrack_vst_status=$?\necho WR-X64-VST-WALL-END\ncat /tmp/webrack-vst-output\ncat /tmp/webrack-vst-errors\necho WR-VST-HOST-STATUS=$webrack_vst_status\necho WR-WINE-PROBE-END')
     entries['webrack-wine-init']=(stat.S_IFREG|0o755,init.encode(),0,0);add_parents(entries)
     image=a.assets/'webrack-wine-initramfs.gz';image.write_bytes(gzip.compress(pack_cpio(entries),compresslevel=6,mtime=0))
-    result={'scope':'Selected signed Alpine Wine x86-64 console components; no complete Wine installation or VST execution claim','baseInitramfsSha256':manifest['baseInitramfsSha256'],'packages':verified,'initramfsSha256':digest(image),'initramfsBytes':image.stat().st_size,'selectedWindowsModules':sorted(name for name in entries if name.startswith(WINDOWS)),'unresolvedStaticImports':sorted(imports-found),'reconstructedBuilder':True,'winebootDisabled':a.skip_wineboot,'smokeBuild':receipt if a.pe_smoke else None}
+    result={'scope':'Selected signed Alpine Wine x86-64 components; build receipt alone makes no execution claim','baseInitramfsSha256':manifest['baseInitramfsSha256'],'packages':verified,'initramfsSha256':digest(image),'initramfsBytes':image.stat().st_size,'selectedWindowsModules':sorted(name for name in entries if name.startswith(WINDOWS)),'unresolvedStaticImports':sorted(imports-found),'reconstructedBuilder':True,'winebootDisabled':a.skip_wineboot,'commandTimeoutSeconds':20 if a.skip_wineboot else 90,'smokeBuild':smoke_receipt,'vstBuild':vst_receipt}
     (a.assets/'webrack-wine-receipt.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result),flush=True)
 
 if __name__=='__main__':main()

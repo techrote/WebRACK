@@ -4,7 +4,7 @@ class WebRackProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
     const o = options.processorOptions || {};
-    this.dsp = new RackDSP(o.project, sampleRate, {origin: o.origin ?? currentFrame, frame: currentFrame, transport: o.transport, externalInputs: o.externalInputs, compensation: o.compensation, taps:o.taps});
+    this.dsp = new RackDSP(o.project, sampleRate, {origin: o.origin ?? currentFrame, frame: currentFrame, transport: o.transport, externalInputs: o.externalInputs, externalEventIds:o.externalEventIds, compensation: o.compensation, taps:o.taps});
     this.externalNotice={type:'external-events',count:0,events:this.dsp.externalEvents.events};
     this.closed = false;
     this.notice = {type: 'meter', step: -1, peak: 0, rms: 0, frame: 0, frames: 0, blocks: 0, quantum: 0, oversizedBlocks: 0, clipped: 0, voices: 0, nonFinite: 0, eventDrops: 0, nodes: this.dsp.nodes.map(n => ({id: n.id, peak: 0}))};

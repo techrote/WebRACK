@@ -35,6 +35,7 @@ const oldNode = globalThis.AudioWorkletNode; globalThis.AudioWorkletNode = Workl
 test.after(() => { globalThis.AudioWorkletNode = oldNode; });
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const externalNode = id => ({id, type: 'fixture', backend: 'usb-audio', params: {}, ports: {inputs: [], outputs: [{id: 'out', kind: 'audio', channels: 2}]}});
+const eventNode = id => ({id,type:'midi-output',backend:'web-midi',enabled:true,params:{},ports:{inputs:[{id:'notes',kind:'midi',maxConnections:1}],outputs:[]}});
 function setup() {
   WorkletFixture.autoReady = true;
   const project = defaultProject(); project.nodes.push(externalNode('external_a'), externalNode('external_b')); project.edges.push(cable('external_a', 'out'), cable('external_b', 'out'));
@@ -135,4 +136,26 @@ test('detach cancels scheduled notes even when the adapter retains source owners
 test('late prewarm MIDI batches cannot reactivate a pre-commit note or release a new live note', async () => {
   const {engine, context, project} = setup(); await engine.replaceProject(project); const received = []; await engine.attachExternal('external_a', new AudioNodeFixture(context), {onNote: (...args) => received.push(args), onPanic: () => {}});
   const stage = engine.stage; stage.acceptFromFrame = 1000; engine.forwardExternalEvents({count: 2, events: [{id:'external_a',note:60,on:true,velocity:.5,frame:900},{id:'external_a',note:60,on:false,velocity:0,frame:2000}]}, stage); await turn(); assert.equal(received.length, 0); await engine.stop();
+});
+test('physical MIDI attaches as an event-only binding without a fabricated PCM node', async () => {
+  const {engine,project}=setup();project.nodes.push(eventNode('physical'));project.edges.push(cable('seq','physical','midi','notes','notes'));
+  await engine.replaceProject(project);const owner={},notes=[];let panics=0,disposed=0;
+  await engine.attachEventDevice('physical',{owner,onNote:(...args)=>notes.push(args),onPanic:()=>{panics++;},dispose:()=>{disposed++;}});
+  assert.equal(engine.external.get('physical').node,null);assert.equal(engine.stage.node.options.numberOfInputs,0);assert.deepEqual(engine.stage.node.options.processorOptions.externalEventIds,['physical']);
+  assert.equal(engine.externalStatus('physical').state,'active');assert.equal(engine.externalStatus('physical').kind,'events');assert.equal(engine.externalStatus('physical').physicalLatencyMeasured,false);
+  engine.noteOn(60,.7,'physical');await turn();assert.equal(notes.length,1);assert.equal(notes[0][3].frame,192);
+  const muted=structuredClone(project);muted.nodes.find(n=>n.id==='physical').enabled=false;await engine.replaceProject(muted);engine.noteOn(62,.7,'physical');await turn();assert.equal(notes.length,1);assert.equal(engine.externalStatus('physical').state,'disabled');assert.ok(panics>=2);
+  await engine.stop();assert.equal(disposed,1);
+});
+test('stale MIDI ownership cannot detach a subsequently selected physical output', async () => {
+  const {engine,project}=setup();project.nodes.push(eventNode('physical'));await engine.replaceProject(project);const first={},second={};let firstDisposed=0,secondDisposed=0;
+  await engine.attachEventDevice('physical',{owner:first,onNote:()=>{},onPanic:()=>{},dispose:()=>{firstDisposed++;}});
+  await engine.attachEventDevice('physical',{owner:second,onNote:()=>{},onPanic:()=>{},dispose:()=>{secondDisposed++;}});
+  await engine.detachEventDevice('physical',{expectedOwner:first});assert.equal(engine.external.get('physical').owner,second);assert.equal(firstDisposed,1);assert.equal(secondDisposed,0);
+  await engine.detachEventDevice('physical',{expectedOwner:second});assert.equal(engine.external.has('physical'),false);assert.equal(secondDisposed,1);await engine.stop();
+});
+test('event-only attachment rejects audio descriptors and a stopped preparation cannot revive it', async () => {
+  const {engine,project}=setup();project.nodes.push(eventNode('physical'));await engine.replaceProject(project);
+  await assert.rejects(engine.attachEventDevice('external_a',{owner:{},onNote:()=>{},onPanic:()=>{}}),/descriptor/);
+  WorkletFixture.autoReady=false;const pending=engine.attachEventDevice('physical',{owner:{},onNote:()=>{},onPanic:()=>{}});pending.catch(()=>{});await turn();const node=WorkletFixture.created.at(-1);await engine.stop();await assert.rejects(pending,/stopped|cancelled/);node.ready();assert.equal(engine.external.size,0);assert.equal(engine.stage,null);WorkletFixture.autoReady=true;
 });

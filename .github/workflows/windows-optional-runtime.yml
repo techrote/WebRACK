@@ -11,6 +11,8 @@ on:
       - research/binary/fetch-runtime.ps1
       - research/binary/probe_lab.py
       - tools/qualify-windows-optional.ps1
+      - tools/run-captured-process.py
+      - test/test_process_runner.py
   workflow_dispatch:
   workflow_call:
 
@@ -40,6 +42,8 @@ jobs:
       - name: Qualify the owner-facing PowerShell runtime path
         shell: powershell
         run: |
+          python .\test\test_process_runner.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\tools\qualify-windows-optional.ps1 -PlaybackSeconds 5
           exit $LASTEXITCODE
       - name: Retain measurements and screenshots only

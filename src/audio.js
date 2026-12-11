@@ -1,4 +1,4 @@
-import {validateProject, compileProject, waves, noteHz} from './graph.js';
+import {validateProject, compileProject, waves, noteHz, portSpecs} from './graph.js';
 import {LOCAL_TYPES} from './dsp/core.js';
 import {validateSendTap, validateSendRoutes} from './runtime/send-routing.js';
 
@@ -63,21 +63,24 @@ export class RackAudio {
     validateSendRoutes(project);
     const ctx = this.ctx;
     if (!ctx || ctx.state === 'closed') throw Error('Audio context is closed');
-    const externalIds = project.nodes.filter(n => n.enabled !== false && this.external.get(n.id)?.state === 'active' && !this.external.get(n.id)?.disposed).map(n => n.id);
+    const activeIds = project.nodes.filter(n => n.enabled !== false && this.external.get(n.id)?.state === 'active' && !this.external.get(n.id)?.disposed).map(n => n.id);
+    const externalIds = activeIds.filter(id => !this.external.get(id).eventOnly);
+    const externalEventIds = activeIds.filter(id => this.external.get(id).onNote);
     if (externalIds.length > 16) throw Error('At most sixteen live external audio inputs are supported');
+    if (externalEventIds.length > 16) throw Error('At most sixteen live external note devices are supported');
     const plan = compileProject({...project, nodes: project.nodes.map(n => ({...n, latencySamples: externalIds.includes(n.id) ? this.external.get(n.id).latencySamples : 0}))});
     if (plan.compensation.reduce((sum, route) => sum + route.delaySamples, 0) > ctx.sampleRate * 4) throw Error('Latency compensation exceeds this evaluator’s four-second storage budget');
     let node = null, gain = null, tapGain = null, stage = null, disposed = false, readyTimer, readyResolve, readyReject;
-    const bindings = externalIds.map((id, index) => ({...this.external.get(id), index}));
+    const bindings = activeIds.map(id => ({...this.external.get(id), index: externalIds.indexOf(id)}));
     try {
       gain = ctx.createGain(); gain.gain.value = 0; gain.connect(this.analyser);
       tapGain = ctx.createGain(); tapGain.gain.value = 0; tapGain.connect(this.sendTap);
-      node = new AudioWorkletNode(ctx, 'webrack-dsp', {numberOfInputs: externalIds.length, numberOfOutputs: 2, outputChannelCount: [2, 2], channelCount: 2, channelCountMode: 'explicit', processorOptions: {project, origin: this.origin, transport, externalInputs: externalIds, compensation: plan.compensation, taps: tapId ? [tapId] : []}});
+      node = new AudioWorkletNode(ctx, 'webrack-dsp', {numberOfInputs: externalIds.length, numberOfOutputs: 2, outputChannelCount: [2, 2], channelCount: 2, channelCountMode: 'explicit', processorOptions: {project, origin: this.origin, transport, externalInputs: externalIds, externalEventIds, compensation: plan.compensation, taps: tapId ? [tapId] : []}});
       node.connect(gain, 0); node.connect(tapGain, 1);
       const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; readyTimer = setTimeout(() => reject(Error('Audio processor initialization timed out')), 10000); }); ready.catch(() => {});
       stage = {node, gain, tapGain, ready, externalIds, bindings, tapId, epoch, acceptEvents: false, latencySamples: plan.outputLatencySamples, unsupportedTypes: [], dispose: () => {
         if (disposed) return; disposed = true; stage.acceptEvents = false; this.preparing.delete(stage); clearTimeout(readyTimer); readyReject(Error('Audio processor was replaced or stopped'));
-        for (const binding of bindings) { try { binding.node.disconnect(node, binding.output, binding.index); } catch {} }
+        for (const binding of bindings) if (!binding.eventOnly) { try { binding.node.disconnect(node, binding.output, binding.index); } catch {} }
         try { node.port.postMessage({type: 'close'}); } catch {} try { node.port.close(); } catch {}
         node.onprocessorerror = null; node.port.onmessage = null;
         try { node.disconnect(); } catch {} try { gain.disconnect(); } catch {} try { tapGain.disconnect(); } catch {}
@@ -96,7 +99,7 @@ export class RackAudio {
         if (!disposed && epoch === this.epoch && this.stage === stage) { stage.acceptEvents = false; this.panic(); this.onError('Audio processor failed. Its output has been muted; stop and restart to recover.'); }
       };
       // Own the whole partial stage before any external connection can fail.
-      for (const binding of bindings) binding.node.connect(node, binding.output, binding.index);
+      for (const binding of bindings) if (!binding.eventOnly) binding.node.connect(node, binding.output, binding.index);
       return stage;
     } catch (error) {
       if (stage) stage.dispose();
@@ -179,9 +182,27 @@ export class RackAudio {
       }
     });
   }
-  detachExternal(id, {dispose = true, expectedNode} = {}) {
+  attachEventDevice(id, {owner, onNote, onPanic, dispose, state = 'active'} = {}) {
     return this.queueOperation(async epoch => {
-      const binding = this.external.get(id); if (!binding || (expectedNode && binding.node !== expectedNode)) return;
+      if (!this.running || this.mode !== 'AudioWorklet') throw Error('Start the AudioWorklet engine before attaching an external note device');
+      const described = this.project.nodes.find(n => n.id === id);
+      if (!described || LOCAL_TYPES.has(described.type) || !portSpecs(described, 'inputs').some(port => port.kind === 'midi') || portSpecs(described, 'outputs').some(port => port.kind === 'audio')) throw Error('Event-only attachment requires an external MIDI-input descriptor with no audio output');
+      if (!owner || typeof owner !== 'object' || typeof onNote !== 'function' || typeof onPanic !== 'function' || (dispose !== undefined && typeof dispose !== 'function') || state !== 'active') throw Error('External note attachment requires an owner, note handler and Panic handler');
+      const previous = this.external.get(id), binding = {id, serial: ++this.bindingSerial, epoch, owner, eventOnly: true, node: null, latencySamples: 0, latencyMeasured: false, onNote, onPanic, dispose, state, disposed: false, events: [], notes: new Set(), eventGeneration: 0, draining: false, panicBarrier: Promise.resolve(), noteInFlight: null, parameterRunning: false, pendingParameters: null};
+      this.external.set(id, binding);
+      try { await this.replacePrepared(this.project, epoch); }
+      catch (error) { if (epoch === this.epoch && this.external.get(id) === binding) { if (previous) this.external.set(id, previous); else this.external.delete(id); } throw error; }
+      if (previous && previous !== binding) {
+        this.disconnectBinding(previous);
+        if (previous.owner === owner) { previous.disposed = true; previous.events.length = 0; previous.pendingParameters = null; }
+        else await this.disposeBinding(previous).catch(error => this.onError(error.message));
+      }
+    });
+  }
+  detachEventDevice(id, {dispose = true, expectedOwner} = {}) { return this.detachExternal(id, {dispose, expectedOwner, eventOnly: true}); }
+  detachExternal(id, {dispose = true, expectedNode, expectedOwner, eventOnly = false} = {}) {
+    return this.queueOperation(async epoch => {
+      const binding = this.external.get(id); if (!binding || (expectedNode && binding.node !== expectedNode) || (expectedOwner && binding.owner !== expectedOwner) || (eventOnly && !binding.eventOnly)) return;
       this.disconnectBinding(binding); await this.panicBinding(binding);
       if (this.external.get(id) === binding) this.external.delete(id);
       let failure;
@@ -191,6 +212,7 @@ export class RackAudio {
     });
   }
   disconnectBinding(binding) {
+    if (binding.eventOnly) return;
     for (const stage of [this.stage, ...this.retiring, ...this.preparing]) if (stage?.node) {
       for (const entry of stage.bindings || []) if (entry.serial === binding.serial) { try { binding.node.disconnect(stage.node, binding.output, entry.index); } catch {} }
     }
@@ -205,7 +227,7 @@ export class RackAudio {
     const b = this.external.get(id); if (!b) return null;
     const selected = !!this.stage?.acceptEvents && !!this.stage?.bindings?.some(entry => entry.serial === b.serial);
     const state = b.state === 'active' && !selected ? (this.project.nodes.find(n => n.id === id)?.enabled === false ? 'disabled' : 'initializing') : b.state;
-    return {state, attached: selected, latencySamples: b.latencySamples, generation: b.serial};
+    return {state, attached: selected, kind: b.eventOnly ? 'events' : 'audio', latencySamples: b.latencySamples, ...(b.eventOnly ? {physicalLatencyMeasured: false} : {}), generation: b.serial};
   }
   failBinding(binding, error) {
     if (!this.currentBinding(binding)) return;
@@ -214,6 +236,7 @@ export class RackAudio {
   }
   queueNote(binding, note, on, velocity, metadata = {}) {
     if (!this.currentBinding(binding) || binding.state !== 'active' || !binding.onNote) return;
+    if (on && (this.project.nodes.find(node => node.id === binding.id)?.enabled === false || !this.stage?.acceptEvents || !this.stage?.bindings?.some(entry => entry.serial === binding.serial))) return;
     if (!Number.isInteger(note) || note < 0 || note > 127 || !Number.isFinite(velocity)) { this.externalMetrics.eventDrops++; return; }
     if (binding.events.length >= MAX_EXTERNAL_EVENTS) { this.externalMetrics.eventDrops++; this.panicBinding(binding); return; }
     if (on) binding.notes.add(note); else binding.notes.delete(note);

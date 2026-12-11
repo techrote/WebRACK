@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: MIDI maps absolute sample frames with the actual output clock pair
+ok 1 - MIDI maps absolute sample frames with the actual output clock pair
+  ---
+  duration_ms: 0.803948
+  type: 'test'
+  ...
+# Subtest: MIDI clock fallback is explicit for missing, zero, stale and invalid anchors
+ok 2 - MIDI clock fallback is explicit for missing, zero, stale and invalid anchors
+  ---
+  duration_ms: 0.24123
+  type: 'test'
+  ...
+# Subtest: MIDI frame conversion reports lateness and refuses invalid or excessive schedules
+ok 3 - MIDI frame conversion reports lateness and refuses invalid or excessive schedules
+  ---
+  duration_ms: 0.36262
+  type: 'test'
+  ...
+# Subtest: scheduled MIDI note-off remains owned until its timestamp and Panic cancels it safely
+ok 4 - scheduled MIDI note-off remains owned until its timestamp and Panic cancels it safely
+  ---
+  duration_ms: 1.000341
+  type: 'test'
+  ...
+# Subtest: future chord events are retained in timestamp order with bounded note ownership
+ok 5 - future chord events are retained in timestamp order with bounded note ownership
+  ---
+  duration_ms: 0.720829
+  type: 'test'
+  ...
+# Subtest: MIDI queue pressure clears scheduled events and releases only session-owned pitches
+ok 6 - MIDI queue pressure clears scheduled events and releases only session-owned pitches
+  ---
+  duration_ms: 0.369701
+  type: 'test'
+  ...
+# Subtest: frame-based sends expose actual clock mode and counted late events
+ok 7 - frame-based sends expose actual clock mode and counted late events
+  ---
+  duration_ms: 0.321108
+  type: 'test'
+  ...
+# Subtest: unplug cancels the pending MIDI port instead of automatically reopening it
+ok 8 - unplug cancels the pending MIDI port instead of automatically reopening it
+  ---
+  duration_ms: 0.487557
+  type: 'test'
+  ...
+# Subtest: invalid MIDI messages cannot reach the output, and uncancellable output cannot accept future work
+ok 9 - invalid MIDI messages cannot reach the output, and uncancellable output cannot accept future work
+  ---
+  duration_ms: 0.333447
+  type: 'test'
+  ...
+# Subtest: a failed MIDI send attempts bounded owned-note cleanup before surfacing the fault
+ok 10 - a failed MIDI send attempts bounded owned-note cleanup before surfacing the fault
+  ---
+  duration_ms: 0.307668
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.203716

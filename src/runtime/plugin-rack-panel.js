@@ -51,7 +51,16 @@ export function mountPluginRackPanel(host, {getEngine, ensureAudio, getProject, 
       if (query && !(key + ' ' + spec.label).toLowerCase().includes(query)) continue;
       const input = el('input'), output = el('output', Number(n.params[key]).toFixed(3)); input.type = 'range'; input.min = 0; input.max = 1; input.step = .001; input.value = n.params[key];
       input.setAttribute('aria-label', `Plugin ${spec.label}`); input.dataset.pluginParam = key;
-      input.oninput = () => { const value = Number(input.value); output.textContent = value.toFixed(3); onParameterChange(deviceId, key, value); };
+      input.oninput = () => {
+        const value = Number(input.value);
+        if (onParameterChange(deviceId, key, value) === false) {
+          const current = getProject().nodes.find(node => node.id === deviceId)?.params[key];
+          if (Number.isFinite(current)) { input.value = current; output.textContent = current.toFixed(3); }
+          status.textContent = 'Rack preparation is in progress. This parameter edit was not applied; try again in a moment.';
+          return;
+        }
+        output.textContent = value.toFixed(3);
+      };
       const row = field(`${key} · ${spec.label}`, input); row.append(output); controls.append(row);
     }
   }

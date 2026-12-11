@@ -32,12 +32,12 @@ function oscillator(phase, dt, wave) {
   return v;
 }
 
-function prepareNode(n, sampleRate, externalIndex = -1) {
+function prepareNode(n, sampleRate, externalIndex = -1, externalEvent = false) {
   const params = {...n.params};
   const d = {
     id: n.id, type: n.type, backend: n.backend, params, target: {...params},
-    active: n.enabled !== false && ((localBackend(n.backend) && LOCAL_TYPES.has(n.type)) || externalIndex >= 0),
-    externalIndex, pattern: n.pattern || null, inputs: [], inputDelays: [], cv: [], midi: [], hasMidi: false,
+    active: n.enabled !== false && ((localBackend(n.backend) && LOCAL_TYPES.has(n.type)) || externalIndex >= 0 || externalEvent),
+    externalIndex, externalEvent, pattern: n.pattern || null, inputs: [], inputDelays: [], cv: [], midi: [], hasMidi: false,
     left: new Float32Array(MAX_BLOCK), right: new Float32Array(MAX_BLOCK),
     phase: 0, peak: 0, meter: 0, voiceCount: 0,
     voices: Array.from({length: MAX_VOICES}, () => ({note: -1, dt: 0, phase: 0, phaseB: 0, env: 0, age: 0, velocity: 0, releaseAt: 0, release: false, held: false, stamp: 0})),
@@ -71,8 +71,10 @@ export class RackDSP {
     this.frame = Math.max(0, Math.floor(finite(options.frame, 0)));
     this.lastStep = -1; this.step = -1; this.triggeredSteps = 0; this.voiceSerial = 0;
     const externalIds = options.externalInputs || [];
+    const externalEventIds = options.externalEventIds || [];
     if (externalIds.length > 16 || new Set(externalIds).size !== externalIds.length) throw Error('External input limit');
-    this.nodes = project.nodes.map(n => prepareNode(n, sampleRate, externalIds.indexOf(n.id)));
+    if (externalEventIds.length > 16 || new Set(externalEventIds).size !== externalEventIds.length || externalEventIds.some(id => !project.nodes.some(n => n.id === id))) throw Error('External event device limit or identity');
+    this.nodes = project.nodes.map(n => prepareNode(n, sampleRate, externalIds.indexOf(n.id), externalEventIds.includes(n.id)));
     this.byId = new Map(this.nodes.map((n, i) => [n.id, i]));
     if((options.taps||[]).length>1)throw Error('This evaluator supports one independent hardware send');
     this.tap=options.taps?.length?this.nodes[this.byId.get(options.taps[0])]:null;
@@ -164,7 +166,7 @@ export class RackDSP {
 
   noteOn(d, note, velocity, duration, held = false) {
     if(!d.active)return;
-    if(d.externalIndex>=0){
+    if(d.externalIndex>=0||d.externalEvent){
       const count=held||!Number.isFinite(duration)?1:2;
       if(this.externalEvents.count+count>MAX_EXTERNAL_EVENTS){this.stats.eventDrops++;return;}
       this.emitExternal(d,note,true,velocity,this.eventFrame);
@@ -186,7 +188,7 @@ export class RackDSP {
   }
 
   noteOff(d, note) {
-    if(d.active&&d.externalIndex>=0){this.emitExternal(d,note,false,0,this.eventFrame);return;}
+    if(d.active&&(d.externalIndex>=0||d.externalEvent)){this.emitExternal(d,note,false,0,this.eventFrame);return;}
     for (let i = 0; i < MAX_VOICES; i++) if (d.voices[i].note === note) { d.voices[i].release = true; d.voices[i].held = false; }
   }
 
@@ -235,7 +237,7 @@ export class RackDSP {
       if (d.type === 'sequencer') {
         const duration = stepFrames * clamp(value(d.params, 'gate', 0.65), 0.1, 0.95);
         for (let j = 0; j < d.midi.length; j++) this.triggerPattern(this.nodes[d.midi[j]], d.pattern || this.steps, step, value(d.params, 'velocity', 0.7), duration, Math.round(value(d.params, 'transpose', 0)));
-      } else if ((d.type === 'synth' || d.type === 'fm' || (d.externalIndex>=0&&(d.type==='vst2'||d.type==='vst3')&&d.pattern)) && !d.hasMidi) this.triggerPattern(d, d.pattern || this.steps, step, 0.7, stepFrames * 0.68);
+      } else if ((d.type === 'synth' || d.type === 'fm' || ((d.externalIndex>=0||d.externalEvent)&&(d.type==='vst2'||d.type==='vst3'||d.type==='midi-output')&&d.pattern)) && !d.hasMidi) this.triggerPattern(d, d.pattern || this.steps, step, 0.7, stepFrames * 0.68);
     }
   }
 

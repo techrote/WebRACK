@@ -1,6 +1,6 @@
 /* Original test driver. It compiles an inspected, pinned upstream test-plugin
  * source into this process; it never dlopens an arbitrary Windows binary.
- * See native_reference.py for source verification and provenance. */
+ * See qualify_adapter.py for source verification and provenance. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
