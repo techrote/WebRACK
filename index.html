@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebRACK | Foundation 000</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div><span class="eyebrow">HETEROGENEOUS AUDIO SYSTEMS</span><h1>Web<span>RACK</span></h1></div><span class="tag">WR-000 / EXPERIMENTAL</span></header>
+<main>
+<section class="transport"><button id="play" class="accent">Start</button><button id="stop" disabled>Stop</button><label>Tempo <input id="tempo" type="number" min="40" max="220" value="112"> BPM</label><button id="save">Export</button><button id="load">Import</button><input id="file" type="file" accept=".json,application/json" hidden><button id="reset">Reset</button></section>
+<p id="status" role="status">Audio stopped. Lower external monitor level before starting.</p>
+<section class="sequencer"><h2>STEP SEQUENCER <small>16 × 1/16</small></h2><div id="steps"></div><small>Click a step to toggle a note; choose its MIDI pitch. All synths receive this sequence. Highlight indicates scheduled step.</small></section>
+<nav aria-label="Rack views"><button data-view="front" aria-pressed="true">Front rack</button><button data-view="rear" aria-pressed="false">Rear patchbay</button><button data-view="graph" aria-pressed="false">Signal graph</button></nav>
+<section id="panel" aria-label="Rack workspace"></section>
+<section class="hardware"><h2>PHYSICAL DSP FABRIC <small>DISCOVERY ONLY</small></h2><p>Web Serial can request permission or list previously authorised ports. This foundation does not open ports, transmit commands, flash firmware or process hardware audio.</p><button id="serial">Authorise serial device</button> <button id="ports">List authorised ports</button><pre id="devices">Not connected.</pre></section>
+<footer>Web Audio reference engine · VST and hardware backends not implemented · Original interface · Experimental</footer>
+</main><script type="module" src="src/app.js"></script></body></html>

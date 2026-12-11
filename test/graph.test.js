@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {defaultProject,validateProject,importProject,makeNode,cable,noteHz} from "../src/graph.js";
+test("default graph order",()=>assert.deepEqual(validateProject(defaultProject()),["s1","f1","d1","out"]));
+test("round trip canonical project",()=>{const p=defaultProject();assert.deepEqual(importProject(JSON.stringify(p)),p);});
+test("duplicate node rejected",()=>{const p=defaultProject();p.nodes.push(p.nodes[0]);assert.throws(()=>validateProject(p));});
+test("unknown backend rejected",()=>{const p=defaultProject();p.nodes[0].backend="vst";assert.throws(()=>validateProject(p));});
+test("invalid port rejected",()=>{const p=defaultProject();p.edges[0].output="midi";assert.throws(()=>validateProject(p));});
+test("dangling edge rejected",()=>{const p=defaultProject();p.edges[0].to="absent";assert.throws(()=>validateProject(p));});
+test("duplicate edge rejected",()=>{const p=defaultProject();p.edges.push(p.edges[0]);assert.throws(()=>validateProject(p));});
+test("cycle rejected",()=>{const p=defaultProject();p.edges=[cable("f1","d1"),cable("d1","f1"),cable("d1","out")];assert.throws(()=>validateProject(p),/Feedback/);});
+test("fan-in restricted to master",()=>{const p=defaultProject();p.nodes.push(makeNode("s2","synth"));p.edges.push(cable("s2","f1"));assert.throws(()=>validateProject(p),/limit/);p.edges.pop();p.edges.push(cable("s2","out"));assert.doesNotThrow(()=>validateProject(p));});
+test("unsafe delay feedback rejected",()=>{const p=defaultProject();p.nodes[2].params.feedback=1;assert.throws(()=>validateProject(p));});
+test("invalid tempo and MIDI rejected",()=>{const p=defaultProject();p.tempo=0;assert.throws(()=>validateProject(p));p.tempo=112;p.steps[0]=127;assert.throws(()=>validateProject(p));});
+test("MIDI frequency reference",()=>assert.equal(noteHz(69),440));
+test("unknown keys stripped from import",()=>{const p=defaultProject();p.extra="discard";p.nodes[0].extra="discard";assert.deepEqual(importProject(JSON.stringify(p)),defaultProject());});
+test("master required exactly once",()=>{const p=defaultProject();p.nodes.push(makeNode("m2","master"));assert.throws(()=>validateProject(p));});
+test("fractional waveform and prototype type rejected",()=>{const p=defaultProject();p.nodes[0].params.wave=1.5;assert.throws(()=>validateProject(p));assert.throws(()=>makeNode("x","constructor"));});

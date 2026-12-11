@@ -1,0 +1,31 @@
+{
+  "version": 0,
+  "deviceId": "mock_s3_001",
+  "firmware": "MOCK_NOT_HARDWARE",
+  "name": "Simulated ESP32-S3 oscillator",
+  "ports": [
+    {
+      "id": "audio_out",
+      "direction": "output",
+      "kind": "audio",
+      "channels": 2,
+      "sampleRates": [
+        48000
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "id": "level",
+      "label": "Level",
+      "min": 0,
+      "max": 1,
+      "default": 0.2,
+      "unit": "linear"
+    }
+  ],
+  "transports": [
+    "serial-control",
+    "usb-audio"
+  ]
+}

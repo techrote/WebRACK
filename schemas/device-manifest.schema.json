@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WebRACK proposed device manifest v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "deviceId",
+    "firmware",
+    "name",
+    "ports",
+    "parameters",
+    "transports"
+  ],
+  "properties": {
+    "version": {
+      "const": 0
+    },
+    "deviceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "firmware": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "ports": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "direction",
+          "kind",
+          "channels"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "direction": {
+            "enum": [
+              "input",
+              "output"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "audio",
+              "midi",
+              "cv",
+              "event"
+            ]
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "sampleRates": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 8000,
+              "maximum": 192000
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "min",
+          "max",
+          "default"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "default": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      }
+    },
+    "transports": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "serial-control",
+          "usb-audio",
+          "usb-cdc-pcm",
+          "usb-vendor-bulk",
+          "network-audio"
+        ]
+      }
+    }
+  }
+}
