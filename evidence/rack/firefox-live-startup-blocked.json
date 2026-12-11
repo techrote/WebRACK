@@ -1,0 +1,33 @@
+{
+  "dateUTC": "2026-12-11",
+  "browser": "Playwright Firefox 153.0, Linux x86_64, headless",
+  "sourceCommit": "22952fd",
+  "applicationAttempt": {
+    "action": "Click Play after loading actual WebRACK UI",
+    "waitMilliseconds": 12000,
+    "result": "AudioContext resume did not resolve; no render frames reported",
+    "uncaughtPageErrors": []
+  },
+  "minimalStandaloneReproduction": {
+    "code": "const c=new AudioContext({sampleRate:48000}); await Promise.race([c.resume().then(()=>\"resumed\"),new Promise(r=>setTimeout(()=>r(\"timeout\"),3000))]);",
+    "state": "suspended",
+    "currentTime": 0,
+    "sampleRate": 48000,
+    "resumeResult": "timeout",
+    "stateChangeEvents": [],
+    "autoplayPreference": "media.autoplay.default=0",
+    "deviceNodePresent": false
+  },
+  "isolatedVirtualSinkDiagnostic": {
+    "server": "PulseAudio module-null-sink, 48000 Hz, private child process",
+    "scope": "Child browser PULSE_SERVER pointing to a temporary private UNIX socket; no global audio configuration changed",
+    "result": "Private protocol socket could not be created",
+    "errors": [
+      "socket-server.c: socket(): Operation not permitted",
+      "module-native-protocol-unix: initialization failed"
+    ],
+    "cleanup": "Child PulseAudio process terminated; temporary directory removed",
+    "qualification": "No live Firefox playback or physical audio acceptance is claimed"
+  },
+  "followup": "Actual Firefox OfflineAudioContext with the genuine AudioWorklet succeeds; see ui-firefox-offline.json. Application startup timeout correction is handled in cumulative audio integration."
+}

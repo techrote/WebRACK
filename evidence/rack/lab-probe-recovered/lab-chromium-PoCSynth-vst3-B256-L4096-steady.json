@@ -1,0 +1,219 @@
+{
+  "timestampUTC": "2026-12-11T17:23:29Z",
+  "sourceCommit": "f0098b5f7335c30e65b45161ce0de66c63b0ce84",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "engine": "chromium",
+  "baseUrl": "http://127.0.0.1:37969",
+  "server": "Python isolated server",
+  "requestedSeconds": 5,
+  "startupTimeoutSeconds": 240,
+  "stateEditRequested": false,
+  "snapshots": [
+    {
+      "wallSeconds": 1.2929292070002703,
+      "phase": "initializing",
+      "metrics": {}
+    },
+    {
+      "wallSeconds": 11.401582804999634,
+      "phase": "initializing",
+      "metrics": {}
+    },
+    {
+      "wallSeconds": 21.500980181999694,
+      "phase": "active",
+      "metrics": {
+        "bootMs": 18218.870000001043,
+        "loadMs": 750.1150000002235,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 96000,
+          "seconds": 2,
+          "underrunFrames": 0,
+          "underrunBlocks": 0,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.33106645941734314,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "serviceMicros": {
+            "p50": 225,
+            "p99": 3275,
+            "max": 5665
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 2000
+        }
+      }
+    }
+  ],
+  "pageErrors": [],
+  "browserEvents": [],
+  "requestFailures": [],
+  "final": {
+    "phase": "active",
+    "candidate": {
+      "id": "boxedwine-vst32",
+      "architecture": "x86-32",
+      "status": "experimental",
+      "source": "https://github.com/dahlgrenmartin/prometheos-webclap-vstloader",
+      "commit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+      "runtimeSha256": "f8f3646c62c9ae4ca34b2ffcb0d05055f3d22325aced37955d4713f47d52aed4",
+      "plugins": [
+        "PoCSynth.vst3",
+        "PoCSynth.dll",
+        "PoCInvert.dll",
+        "Dexed.dll"
+      ]
+    },
+    "capabilities": {
+      "backend": "boxedwine-vst32",
+      "available": true,
+      "missing": [],
+      "architecture": "x86-32",
+      "runtimeInstalled": null
+    },
+    "status": {
+      "state": "active",
+      "stage": "streaming",
+      "backend": "boxedwine-vst32",
+      "reason": "PoC Synth VST3 is processing",
+      "metrics": {
+        "bootMs": 18218.870000001043,
+        "loadMs": 750.1150000002235,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 240000,
+          "seconds": 5,
+          "underrunFrames": 0,
+          "underrunBlocks": 0,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.33106645941734314,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "serviceMicros": {
+            "p50": 250,
+            "p99": 1325,
+            "max": 5665
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 3000
+        }
+      },
+      "architecture": "x86-32"
+    },
+    "metrics": {
+      "bootMs": 18218.870000001043,
+      "loadMs": 750.1150000002235,
+      "bufferingFrames": 4096,
+      "pluginLatencyFrames": 0,
+      "stream": {
+        "type": "stats",
+        "frames": 240000,
+        "seconds": 5,
+        "underrunFrames": 0,
+        "underrunBlocks": 0,
+        "droppedEvents": 0,
+        "nonfinite": 0,
+        "peak": 0.33106645941734314,
+        "guestBlockFrames": 256,
+        "bufferingFrames": 4096,
+        "serviceMicros": {
+          "p50": 250,
+          "p99": 1325,
+          "max": 5665
+        },
+        "skipped": 0,
+        "guestMaxProcessUs": 3000
+      }
+    },
+    "plugin": "PoCSynth.vst3",
+    "description": {
+      "format": "vst3",
+      "name": "PoC Synth VST3",
+      "product": "PoC Synth VST3",
+      "vendor": "prometheos",
+      "versionString": "",
+      "subCategories": "",
+      "vendorVersion": 0,
+      "uniqueId": 0,
+      "version": 0,
+      "synth": true,
+      "hasEditor": false,
+      "programChunks": true,
+      "numInputs": 0,
+      "numOutputs": 2,
+      "latency": 0,
+      "blockFrames": 256,
+      "sampleRate": 48000,
+      "inPorts": [],
+      "outPorts": [
+        {
+          "name": "Output",
+          "kind": "main"
+        }
+      ],
+      "program": 0,
+      "programs": [],
+      "params": [
+        {
+          "name": "Gain",
+          "label": "%",
+          "display": "80",
+          "value": 0.8,
+          "id": 0,
+          "steps": 0
+        },
+        {
+          "name": "Cutoff",
+          "label": "%",
+          "display": "60",
+          "value": 0.6,
+          "id": 1,
+          "steps": 0
+        },
+        {
+          "name": "Release",
+          "label": "%",
+          "display": "20",
+          "value": 0.2,
+          "id": 2,
+          "steps": 0
+        }
+      ]
+    },
+    "sampleRate": 48000,
+    "audioContextState": "running"
+  },
+  "error": null,
+  "stop": {
+    "attempted": true,
+    "wallSeconds": 0.045006862999798614,
+    "phase": "disabled",
+    "adapterState": "disabled",
+    "nodeReleased": true,
+    "iframeReleased": true,
+    "startEnabled": true,
+    "stopDisabled": true,
+    "audioContextState": "closed",
+    "passed": true
+  },
+  "scope": "Headless browser execution only. Playback duration and recorded underruns do not establish physical listening, hardware latency or sustained low-latency reliability.",
+  "browser": "159.0.8154.59",
+  "capabilities": {
+    "backend": "boxedwine-vst32",
+    "available": true,
+    "missing": [],
+    "architecture": "x86-32",
+    "runtimeInstalled": null
+  },
+  "firstStreamingWallSeconds": 20.49138856100035,
+  "wallSeconds": 25.637797774999854,
+  "observedPeak": 0.33106645941734314,
+  "passed": true
+}

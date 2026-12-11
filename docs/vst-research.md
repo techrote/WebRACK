@@ -1,5 +1,7 @@
 # Binary DSP translation programme
 
+**Historical WR-FOUNDATION-000 research charter.** Current implementation, measured milestones, failures and exact reproduction commands are in [binary-research.md](binary-research.md). This original programme is retained for provenance and does not supersede the measured record.
+
 Objective: browser-local execution of existing Windows VST instruments/effects without a mandatory companion. No universal compatibility or performance claim.
 
 ## Candidate paths

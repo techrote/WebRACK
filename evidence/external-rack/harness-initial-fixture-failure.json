@@ -1,0 +1,429 @@
+{
+  "sourceCommit": "c3de11f4fdc451578fd66817277b4acb03b3fc07",
+  "timestampUTC": "2026-12-11T17:35:09Z",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "plugin": "PoCSynth.vst3",
+  "workingTreeChanges": "",
+  "sourceFilesSHA256": {
+    "src/app.js": "9d4f3e042fb2f0c5547093b1386e039e2846193375ec05d9fe98fe9dc3dc6a99",
+    "src/audio.js": "70ddae7128991a98dbf7a8a974e483b9c9b6991045f9e7973d5849db5e41177f",
+    "src/backends/binary-offline-worker.js": "308911b94a88200c926210a4a43daaba1795a3437247d3ac8c58d6bb434793f4",
+    "src/backends/binary-panel.js": "d8f214e5a854f35d9770a6cd6805b416b5e310ccdc96ab60d81f5cd682a309a0",
+    "src/backends/binary-protocol.js": "93e734f1592b1c546e61422f105e20dc3b27293a2b3bc42e593bfdeaca4fa758",
+    "src/backends/binary-worklet.js": "7d6822dc022c681ace52ce511559fc6f470526890557cb5b40da28dd6ab73e0c",
+    "src/backends/binary.js": "6883535128cb187c3ee2ba694b12e7b1c9e22eadc1c9e2b2e95f37d00ecb97e3",
+    "src/capabilities.js": "af438a049cf35f09f68982c7084e74d2ce83dc6d374130879fa34e6dffb65bf6",
+    "src/dsp/core.js": "20e3b59f19d46eca87e4bcbdfe1c17ce2140fa97f3aa1119eb6523cae7466277",
+    "src/dsp/embedded-delay.js": "3d51dacff6700aae0960386e9372dbc703d0263240bd2a017053410b4127a879",
+    "src/dsp/render-worker.js": "ab185ae0fc39551aa742a123e7a8b9aa91040ea79ade282ebf2ff8e65ce9d8f5",
+    "src/dsp/worklet.js": "b62f43a7558058443f7c6abd14ba67d787c147f75f2338c81787f33fb5d56798",
+    "src/factories.js": "6f1357d6b1c6e9b52c1bff77bebef8ccd65d5a88c19385ab711927008dce6ba3",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/hardware/audio-devices.js": "b912afdd1b003124a7404a412113e6d824a15584a37591ba7ba5d4d9ac8954cf",
+    "src/hardware/buffering.js": "863cf26fe4bae9d80df3c82b731f82f8826ec2c99d46451dbc210e4d6cbe49d1",
+    "src/hardware/controller.js": "0bb1d676b7a81304c08fb389fcd0bf0d47144061ea601df03d06abde5ddf032b",
+    "src/hardware/hid.js": "117cf3f6912403c74fb01faa78396d4c6402d15afa540bf7c93071fb41748c61",
+    "src/hardware/index.js": "a0df751a0eb9da1a14fb91904e8ef8a79e330bf1b6e80b532234a75787f0c769",
+    "src/hardware/manifest.js": "4f8d580f9ec04865f35eef450f939c077f311a9cfc1d1168e2eda6ac328c7169",
+    "src/hardware/midi.js": "7be9abc87bdb6d0d9cd6bd93ccb4c21d6fc56f5abd5294ae9b121ccd9651ee00",
+    "src/hardware/panel.js": "2330c5d9d06032423acb9e2c57b357431eba477368c0ac275cd3a9e2f23fb319",
+    "src/hardware/protocol.js": "bed6177f5a34a324cf74acc5c85a220a8b7ec1c8ac50554236a9d95f5cf610be",
+    "src/hardware/serial.js": "ff2e9f6d5277fa43df41aae09709b61e93a3a59b54e02e8d9cd29897e033b3ca",
+    "src/hardware/simulator.js": "3a2e875ce503382dd7ca2d8a553460ee978d4d54d727191d5d275268e09eca26",
+    "src/runtime/backend-registry.js": "ac3b7d785914812eb5bc66af92504f85510c4061e7d82c784ace38d99715eb02",
+    "src/runtime/external-devices.js": "fdfbd649330a7b0fe2e5f2df31f34ec517d11b31bcf8ea3893613913e0b94493",
+    "src/runtime/hardware-rack-panel.js": "ef99ee947f7375c0456320324c5db2af56e4287796451d52d7febd798406aca8",
+    "src/runtime/plugin-rack-panel.js": "749fd88cd55b2bdaf1c1be6b4cccc07c925902708f72d62cee0863f59359a911",
+    "src/runtime/send-routing.js": "ac20756bfa80dba0edc36237bfa000b5e81184444bc7d302bb6b61ae82472be2",
+    "src/visualizer.js": "84939844530bec27bdf697acb880889f39c9c57f5f352acc327eb2469c2ffb71"
+  },
+  "scope": "Actual browser guest and shared AudioWorklet PCM. Physical listening, hardware xruns and loopback latency are NOT-RUN.",
+  "checks": [],
+  "pageErrors": [],
+  "browserEvents": [],
+  "result": "FAIL",
+  "browserVersion": "159.0.8154.59",
+  "chromiumDefaultArgsRemoved": [
+    "--disable-dev-shm-usage"
+  ],
+  "lastDiagnostics": {
+    "project": {
+      "version": 2,
+      "name": "Copper at midnight",
+      "tempo": 112,
+      "steps": [
+        48,
+        null,
+        55,
+        60,
+        48,
+        null,
+        58,
+        null,
+        51,
+        null,
+        55,
+        63,
+        46,
+        null,
+        53,
+        null
+      ],
+      "nodes": [
+        {
+          "id": "seq",
+          "type": "sequencer",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 60,
+            "y": 60
+          },
+          "params": {
+            "gate": 0.65,
+            "velocity": 0.7,
+            "transpose": 0
+          },
+          "pattern": [
+            48,
+            null,
+            55,
+            60,
+            48,
+            null,
+            58,
+            null,
+            51,
+            null,
+            55,
+            63,
+            46,
+            null,
+            53,
+            null
+          ]
+        },
+        {
+          "id": "s1",
+          "type": "synth",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 380,
+            "y": 60
+          },
+          "params": {
+            "level": 0.18,
+            "attack": 0.008,
+            "decay": 0.22,
+            "release": 0.18,
+            "wave": 2,
+            "detune": 7
+          }
+        },
+        {
+          "id": "f1",
+          "type": "filter",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 700,
+            "y": 60
+          },
+          "params": {
+            "cutoff": 2200,
+            "q": 0.8
+          }
+        },
+        {
+          "id": "d1",
+          "type": "delay",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 60,
+            "y": 270
+          },
+          "params": {
+            "time": 0.2679,
+            "feedback": 0.32,
+            "mix": 0.24
+          }
+        },
+        {
+          "id": "fm1",
+          "type": "fm",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 380,
+            "y": 270
+          },
+          "params": {
+            "level": 0.09,
+            "ratio": 2,
+            "index": 2.4,
+            "decay": 0.55
+          },
+          "pattern": [
+            [
+              60,
+              67
+            ],
+            null,
+            null,
+            null,
+            [
+              58,
+              65
+            ],
+            null,
+            null,
+            null,
+            [
+              63,
+              70
+            ],
+            null,
+            null,
+            null,
+            [
+              58,
+              65
+            ],
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "r1",
+          "type": "reverb",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 700,
+            "y": 270
+          },
+          "params": {
+            "size": 0.55,
+            "damping": 0.5,
+            "mix": 0.22
+          }
+        },
+        {
+          "id": "mod1",
+          "type": "lfo",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 60,
+            "y": 480
+          },
+          "params": {
+            "rate": 0.3,
+            "depth": 0.1
+          }
+        },
+        {
+          "id": "mix",
+          "type": "mixer",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 380,
+            "y": 480
+          },
+          "params": {
+            "level": 0.8,
+            "pan": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "master",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 700,
+            "y": 480
+          },
+          "params": {
+            "level": 0.3
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "seq",
+          "output": "notes",
+          "to": "s1",
+          "input": "notes",
+          "kind": "midi"
+        },
+        {
+          "from": "s1",
+          "output": "out",
+          "to": "f1",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "f1",
+          "output": "out",
+          "to": "d1",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "d1",
+          "output": "out",
+          "to": "mix",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "fm1",
+          "output": "out",
+          "to": "r1",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "r1",
+          "output": "out",
+          "to": "mix",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "mix",
+          "output": "out",
+          "to": "out",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "mod1",
+          "output": "out",
+          "to": "f1",
+          "input": "cv:cutoff",
+          "kind": "cv"
+        }
+      ],
+      "automation": []
+    },
+    "view": "front",
+    "editor": "steps",
+    "trackId": "seq",
+    "playing": false,
+    "recording": "inactive",
+    "engine": {
+      "mode": "stopped",
+      "state": "closed",
+      "sampleRate": null,
+      "baseLatency": null,
+      "outputLatency": null,
+      "compensationSamples": 0,
+      "stats": {},
+      "externalMetrics": {},
+      "bindings": []
+    },
+    "capabilities": {
+      "secureContext": true,
+      "audio": true,
+      "audioWorklet": true,
+      "wasm": true,
+      "wasmSIMD": true,
+      "sharedMemory": true,
+      "crossOriginIsolated": true,
+      "serial": true,
+      "hid": true,
+      "midi": true,
+      "mediaCapture": true,
+      "outputSelection": true,
+      "mediaOutputSelection": true,
+      "audioRecording": true,
+      "audioContext": true,
+      "webAssembly": true,
+      "sharedArrayBuffer": true,
+      "webSerial": true,
+      "webHID": true,
+      "webMIDI": true,
+      "webUSB": true,
+      "mediaDevices": true,
+      "liveRecording": true
+    },
+    "backends": [
+      {
+        "id": "audio-worklet",
+        "name": "Browser DSP",
+        "available": true,
+        "stage": "implemented",
+        "reason": "Local worklet; shared memory not required"
+      },
+      {
+        "id": "web-audio",
+        "name": "Web Audio reference",
+        "available": true,
+        "stage": "implemented",
+        "reason": "Explicit reduced-feature reference path"
+      },
+      {
+        "id": "boxedwine",
+        "name": "Windows VST experiment",
+        "available": true,
+        "stage": "optional",
+        "reason": "Requires separately installed pinned 32-bit runtime and explicit start"
+      },
+      {
+        "id": "esp32s3",
+        "name": "Physical DSP",
+        "available": true,
+        "stage": "experimental",
+        "reason": "Device permission and matching firmware required; audio transport is separate"
+      },
+      {
+        "id": "wam",
+        "name": "WAM plugins",
+        "available": false,
+        "stage": "planned",
+        "reason": "No WAM adapter installed"
+      },
+      {
+        "id": "webclap",
+        "name": "WebCLAP plugins",
+        "available": false,
+        "stage": "planned",
+        "reason": "No WebCLAP adapter installed"
+      },
+      {
+        "id": "native-bridge",
+        "name": "Native companion",
+        "available": false,
+        "stage": "planned",
+        "reason": "No companion installed"
+      },
+      {
+        "id": "network-dsp",
+        "name": "Network audio",
+        "available": false,
+        "stage": "planned",
+        "reason": "Native UDP is not exposed to this browser app"
+      }
+    ],
+    "hardware": null,
+    "binary": null
+  },
+  "error": "TimeoutError: Page.wait_for_function: Timeout 15000ms exceeded.",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/0fd4b63770c6/WebRACK/tools/qualify-external-rack.py\", line 72, in main\n    page.reload();page.wait_for_function(\"window.__webrackDiagnostics?.().project.nodes.length===5\")\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py\", line 12761, in wait_for_function\n    self._sync(\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py\", line 115, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py\", line 1151, in wait_for_function\n    return await self._main_frame.wait_for_function(**locals_to_params(locals()))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py\", line 940, in wait_for_function\n    await self._channel.send(\"waitForFunction\", self._timeout, params)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 76, in send\n    return await self._connection.wrap_api_call(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 632, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 15000ms exceeded.\n"
+}

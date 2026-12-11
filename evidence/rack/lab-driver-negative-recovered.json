@@ -1,0 +1,32 @@
+{
+  "timestampUTC": "2026-12-11T17:25:41Z",
+  "sourceCommit": "fcd2585ccc2ef9aeea794f8fcd206cd93434d554",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "engine": "chromium",
+  "baseUrl": "http://127.0.0.1:18977",
+  "server": "external",
+  "requestedSeconds": 5,
+  "startupTimeoutSeconds": 240,
+  "stateEditRequested": false,
+  "snapshots": [],
+  "pageErrors": [],
+  "browserEvents": [],
+  "requestFailures": [
+    {
+      "url": "http://127.0.0.1:18977/research/binary/index.html",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    }
+  ],
+  "final": {},
+  "error": "Error: Page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:18977/research/binary/index.html\nCall log:\n  - navigating to \"http://127.0.0.1:18977/research/binary/index.html\", waiting until \"load\"\n",
+  "stop": {
+    "attempted": false,
+    "passed": false
+  },
+  "scope": "Headless browser execution only. Playback duration and recorded underruns do not establish physical listening, hardware latency or sustained low-latency reliability.",
+  "browser": "159.0.8154.59",
+  "wallSeconds": 0.9879992700007278,
+  "observedPeak": 0.0,
+  "passed": false,
+  "testPurpose": "Intentional unreachable-server fixture: confirms failure reporting and exit status, not a plugin execution attempt."
+}

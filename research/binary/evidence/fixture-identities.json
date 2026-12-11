@@ -1,0 +1,54 @@
+{
+  "sourceCommit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+  "runtimeArchiveSha256": "f8f3646c62c9ae4ca34b2ffcb0d05055f3d22325aced37955d4713f47d52aed4",
+  "files": {
+    "boxedwine/boxedwine.js": "3db588430511becb9d92fd59b6b78704230b0167096c384008ef593c6c876676",
+    "boxedwine/boxedwine.wasm": "b56a75f15289f0ec061e48b56b4e8ea3f657d6f617b0245a19065ef0d4f3aefe",
+    "boxedwine/TinyCore15Wine11.0.zip": "e38234f93e85b1714c54f87ec3246a8275683b091219a8a4651ea7e3acd16b79",
+    "boxedwine/vstpoc.zip": "a7147f83f9a00c9074530b4e5a107241a7108ff7befd34726e75df25139e4288",
+    "boxedwine/vstpoc-prefix.zip": "563ef272da592d682c6237c5f4a95d1495acb813a96690aa5d3c419ad7d59855",
+    "runtime/vstloader.wasm": "3ae3301bdb899f992d6c59c89b23979e3e3f0d3dd630409b38b45e8519751d30"
+  },
+  "windowsFixtures": [
+    {
+      "file": "vsthost.exe",
+      "bytes": 813099,
+      "sha256": "500e3dca2eb14f3b5907effdfd0a078e73b59d2379b98aa1492702da97edb001",
+      "peSignature": "50450000",
+      "machine": "0x14c",
+      "architecture": "x86-32"
+    },
+    {
+      "file": "PoCSynth.vst3",
+      "bytes": 381413,
+      "sha256": "c30ff16bb7354a38e896a78012bb902a4fc7372e4252253b4230fc6df70aec46",
+      "peSignature": "50450000",
+      "machine": "0x14c",
+      "architecture": "x86-32"
+    },
+    {
+      "file": "PoCSynth.dll",
+      "bytes": 114281,
+      "sha256": "5ab68b5964484a77c9a97303df908d692f42f699d75d40fad9dc4ae2b6e7061a",
+      "peSignature": "50450000",
+      "machine": "0x14c",
+      "architecture": "x86-32"
+    },
+    {
+      "file": "PoCInvert.dll",
+      "bytes": 86450,
+      "sha256": "fcf9d3f588e5b124f756f9c0412654ac9f9e3f09b671b4fb96b8715a42d66a28",
+      "peSignature": "50450000",
+      "machine": "0x14c",
+      "architecture": "x86-32"
+    },
+    {
+      "file": "Dexed.dll",
+      "bytes": 2256384,
+      "sha256": "b73184588577b54fe18fb0429dd6d4a554460958286e0d66fc2a395e1e9b9d91",
+      "peSignature": "50450000",
+      "machine": "0x14c",
+      "architecture": "x86-32"
+    }
+  ]
+}

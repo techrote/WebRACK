@@ -1,0 +1,62 @@
+{
+  "timestampUTC": "2026-12-11T16:09:08Z",
+  "browser": "159.0.8154.59",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sampleRate": "see each guest report",
+  "block": 256,
+  "latencyFrames": 2048,
+  "scope": "headless browser software execution; no audible monitoring or physical audio loopback",
+  "records": [
+    {
+      "plugin": "PoCSynth.vst3",
+      "mode": "offline",
+      "wallSeconds": 24.386793,
+      "result": {
+        "report": {
+          "ok": true,
+          "plugin": "PoCSynth.vst3",
+          "format": "vst3",
+          "name": "PoC Synth VST3",
+          "vendor": "prometheos",
+          "synth": true,
+          "inputs": 0,
+          "outputs": 2,
+          "sampleRate": 44100,
+          "frames": 88200,
+          "peak": 0.418536,
+          "rms": 0.118343,
+          "nonFinite": 0,
+          "loadMs": 58,
+          "renderMs": 118,
+          "initMs": 0,
+          "processMs": 118,
+          "realtimeFactor": 16.949,
+          "wav": "c:\\vstpoc-out\\render1.wav",
+          "error": "",
+          "params": [
+            {
+              "name": "Gain",
+              "display": "80 %",
+              "value": 0.8
+            },
+            {
+              "name": "Cutoff",
+              "display": "60 %",
+              "value": 0.6
+            },
+            {
+              "name": "Release",
+              "display": "20 %",
+              "value": 0.2
+            }
+          ]
+        },
+        "wavBytes": 352844,
+        "wallSeconds": 0.5039199999999255,
+        "bootSeconds": 21.529625
+      }
+    }
+  ],
+  "pageErrors": [],
+  "metadataCorrection": "The generic driver initially labelled the run 48000 Hz; the actual upstream guest report is 44100 Hz and is unchanged."
+}

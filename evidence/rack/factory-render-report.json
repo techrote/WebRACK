@@ -1,0 +1,102 @@
+{
+  "scope": "Deterministic native DSP rendering, not an acoustic listening assessment",
+  "timestampUTC": "2026-12-11T18:09:57.632Z",
+  "sourceCommit": "149a4e27a8775d5821fef2df8d170ce3e965d158",
+  "sourceFilesSHA256": {
+    "src/factories.js": "6f1357d6b1c6e9b52c1bff77bebef8ccd65d5a88c19385ab711927008dce6ba3",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/dsp/core.js": "a0437d51b5db94daa201fbc112fd47eee91fac110e4a461e817cf727afdc2b44",
+    "src/dsp/embedded-delay.js": "3d51dacff6700aae0960386e9372dbc703d0263240bd2a017053410b4127a879",
+    "tools/render-factories.mjs": "d02381aecffeb6bef7b0b9eab3be8d5039f188d3f14a20b59097effdf36f1c48"
+  },
+  "results": [
+    {
+      "factory": "copper",
+      "name": "Copper at midnight",
+      "sampleRate": 48000,
+      "frames": 411429,
+      "peak": 0.038234736770391464,
+      "rms": 0.00548517973675133,
+      "stats": {
+        "frames": 411429,
+        "blocks": 3215,
+        "nonFinite": 0,
+        "eventDrops": 0,
+        "oversizedBlocks": 0,
+        "peak": 0.00016239099817261376,
+        "rms": 0.0000977812769724397,
+        "clipped": 0,
+        "voices": 1
+      },
+      "projectSHA256": "ce1959f498da142fa537f8d692b0509c7426b954ed23474aff921f2cee72abf5",
+      "wavSHA256": "e783c981a5635d24db42b08b18b6c293e7e1f5153b31b4a26e340711dec79101",
+      "wavBytes": 1645760
+    },
+    {
+      "factory": "glass",
+      "name": "Glass observatory",
+      "sampleRate": 48000,
+      "frames": 535814,
+      "peak": 0.04682609811425209,
+      "rms": 0.005997471927927838,
+      "stats": {
+        "frames": 535814,
+        "blocks": 4187,
+        "nonFinite": 0,
+        "eventDrops": 0,
+        "oversizedBlocks": 0,
+        "peak": 0.00027521710531463735,
+        "rms": 0.0001902451014050115,
+        "clipped": 0,
+        "voices": 2
+      },
+      "projectSHA256": "e26ca4287dc3a9ef669325b29001d8fb261a195c6c7aeb06dce9852e96ffa367",
+      "wavSHA256": "4ec0d1d2287b461a4bfc3a1f4e964cdf7503895ff1713cbdda3e3760159b9c3f",
+      "wavBytes": 2143300
+    },
+    {
+      "factory": "acid",
+      "name": "Voltage garden",
+      "sampleRate": 48000,
+      "frames": 360000,
+      "peak": 0.07047036290168762,
+      "rms": 0.015562860402083866,
+      "stats": {
+        "frames": 360000,
+        "blocks": 2813,
+        "nonFinite": 0,
+        "eventDrops": 0,
+        "oversizedBlocks": 0,
+        "peak": 0.0018407395981138524,
+        "rms": 0.0007186860654995022,
+        "clipped": 0,
+        "voices": 1
+      },
+      "projectSHA256": "6e1ef3d8663fa591b6836b108131fb4dad2f358099bcd14d47fcce91f3357ece",
+      "wavSHA256": "44fab558610f9dc9f61515be3c71978739b2d2fbdfd6e0a96078faa0d89c75b3",
+      "wavBytes": 1440044
+    },
+    {
+      "factory": "relay",
+      "name": "The relay room",
+      "sampleRate": 48000,
+      "frames": 443077,
+      "peak": 0.07447539269924164,
+      "rms": 0.010456882956583188,
+      "stats": {
+        "frames": 443077,
+        "blocks": 3462,
+        "nonFinite": 0,
+        "eventDrops": 0,
+        "oversizedBlocks": 0,
+        "peak": 0.0007795336887975132,
+        "rms": 0.0002936309580120266,
+        "clipped": 0,
+        "voices": 3
+      },
+      "projectSHA256": "fb13aa8ebcda9745cc863687ba1a4c98fc56aaa41ae267f65726f0d522c99c60",
+      "wavSHA256": "e883ea65214b2d5bc9af69a7ea4b58303b69aae771adc3ec19463fa970fd9ad3",
+      "wavBytes": 1772352
+    }
+  ]
+}

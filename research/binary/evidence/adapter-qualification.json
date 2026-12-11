@@ -1,0 +1,797 @@
+{
+  "timestampUTC": "2026-12-11T16:20:53Z",
+  "browser": "159.0.8154.59",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "scope": "software/headless; no physical audio loopback or audible monitoring",
+  "numerical": [
+    {
+      "plugin": "PoCSynth.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "notes",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 158.9750000005588,
+      "offlineRealtimeFactor": 12.580594433042744,
+      "serviceMs": {
+        "p50": 0.10499999951571226,
+        "p99": 3.2700000004842877,
+        "max": 10.654999999329448
+      },
+      "nonfinite": 0,
+      "peak": 0.3779084384441376,
+      "rms": 0.0877158090257277,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "25f06e97c46670e925adf263bda01a3bd89abfb984d2fdcc2dba26eb26fc2569",
+      "nativeComparison": {
+        "maxAbsError": 5.960464477539063e-08,
+        "rmsError": 4.62247176260481e-09,
+        "exactDifferentSamples": 67780,
+        "tolerance": 1e-06,
+        "passed": true,
+        "reference": {
+          "frames": 96000,
+          "sampleRate": 48000,
+          "blockFrames": 128,
+          "cpuMsIncludingFileWrite": 2.09,
+          "authority": "same plugin C source compiled for native Linux, not the Windows DLL"
+        },
+        "referencePcmSha256": "5100d01889659633462f026eac697ac8cf9e34ec98f4245d73d348458418d6a9"
+      }
+    },
+    {
+      "plugin": "PoCSynth.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "notes",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 73.5,
+      "offlineRealtimeFactor": 27.2108843537415,
+      "serviceMs": {
+        "p50": 0.1650000000372529,
+        "p99": 0.3250000001862645,
+        "max": 0.5749999992549419
+      },
+      "nonfinite": 0,
+      "peak": 0.3779084384441376,
+      "rms": 0.0877158090257277,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "25f06e97c46670e925adf263bda01a3bd89abfb984d2fdcc2dba26eb26fc2569",
+      "nativeComparison": {
+        "maxAbsError": 5.960464477539063e-08,
+        "rmsError": 4.62247176260481e-09,
+        "exactDifferentSamples": 67780,
+        "tolerance": 1e-06,
+        "passed": true,
+        "reference": {
+          "frames": 96000,
+          "sampleRate": 48000,
+          "blockFrames": 256,
+          "cpuMsIncludingFileWrite": 2.16,
+          "authority": "same plugin C source compiled for native Linux, not the Windows DLL"
+        },
+        "referencePcmSha256": "5100d01889659633462f026eac697ac8cf9e34ec98f4245d73d348458418d6a9"
+      }
+    },
+    {
+      "plugin": "PoCSynth.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "notes",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 64.83999999985099,
+      "offlineRealtimeFactor": 30.845157310373168,
+      "serviceMs": {
+        "p50": 0.30999999959021807,
+        "p99": 0.5649999994784594,
+        "max": 0.9699999997392297
+      },
+      "nonfinite": 0,
+      "peak": 0.3779084384441376,
+      "rms": 0.0877158090257277,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "25f06e97c46670e925adf263bda01a3bd89abfb984d2fdcc2dba26eb26fc2569",
+      "nativeComparison": {
+        "maxAbsError": 5.960464477539063e-08,
+        "rmsError": 4.62247176260481e-09,
+        "exactDifferentSamples": 67780,
+        "tolerance": 1e-06,
+        "passed": true,
+        "reference": {
+          "frames": 96000,
+          "sampleRate": 48000,
+          "blockFrames": 512,
+          "cpuMsIncludingFileWrite": 1.997,
+          "authority": "same plugin C source compiled for native Linux, not the Windows DLL"
+        },
+        "referencePcmSha256": "5100d01889659633462f026eac697ac8cf9e34ec98f4245d73d348458418d6a9"
+      }
+    },
+    {
+      "plugin": "PoCSynth.vst3",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "notes",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 143.65000000037253,
+      "offlineRealtimeFactor": 13.922728854819445,
+      "serviceMs": {
+        "p50": 0.10499999951571226,
+        "p99": 1.4699999997392297,
+        "max": 11.589999999850988
+      },
+      "nonfinite": 0,
+      "peak": 0.3779084384441376,
+      "rms": 0.0877158090257277,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "25f06e97c46670e925adf263bda01a3bd89abfb984d2fdcc2dba26eb26fc2569",
+      "nativeComparison": {
+        "maxAbsError": 5.960464477539063e-08,
+        "rmsError": 4.62247176260481e-09,
+        "exactDifferentSamples": 67780,
+        "tolerance": 1e-06,
+        "passed": true,
+        "reference": {
+          "frames": 96000,
+          "sampleRate": 48000,
+          "blockFrames": 128,
+          "cpuMsIncludingFileWrite": 2.09,
+          "authority": "same plugin C source compiled for native Linux, not the Windows DLL"
+        },
+        "referencePcmSha256": "5100d01889659633462f026eac697ac8cf9e34ec98f4245d73d348458418d6a9"
+      }
+    },
+    {
+      "plugin": "PoCSynth.vst3",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "notes",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 93.6000000005588,
+      "offlineRealtimeFactor": 21.367521367393802,
+      "serviceMs": {
+        "p50": 0.17999999970197678,
+        "p99": 1.0300000002607703,
+        "max": 3.985000000335276
+      },
+      "nonfinite": 0,
+      "peak": 0.3779084384441376,
+      "rms": 0.0877158090257277,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "25f06e97c46670e925adf263bda01a3bd89abfb984d2fdcc2dba26eb26fc2569",
+      "nativeComparison": {
+        "maxAbsError": 5.960464477539063e-08,
+        "rmsError": 4.62247176260481e-09,
+        "exactDifferentSamples": 67780,
+        "tolerance": 1e-06,
+        "passed": true,
+        "reference": {
+          "frames": 96000,
+          "sampleRate": 48000,
+          "blockFrames": 256,
+          "cpuMsIncludingFileWrite": 2.16,
+          "authority": "same plugin C source compiled for native Linux, not the Windows DLL"
+        },
+        "referencePcmSha256": "5100d01889659633462f026eac697ac8cf9e34ec98f4245d73d348458418d6a9"
+      }
+    },
+    {
+      "plugin": "PoCSynth.vst3",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "notes",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 66.64499999955297,
+      "offlineRealtimeFactor": 30.009753169981476,
+      "serviceMs": {
+        "p50": 0.32499999925494194,
+        "p99": 0.5700000002980232,
+        "max": 0.6749999998137355
+      },
+      "nonfinite": 0,
+      "peak": 0.3779084384441376,
+      "rms": 0.0877158090257277,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "25f06e97c46670e925adf263bda01a3bd89abfb984d2fdcc2dba26eb26fc2569",
+      "nativeComparison": {
+        "maxAbsError": 5.960464477539063e-08,
+        "rmsError": 4.62247176260481e-09,
+        "exactDifferentSamples": 67780,
+        "tolerance": 1e-06,
+        "passed": true,
+        "reference": {
+          "frames": 96000,
+          "sampleRate": 48000,
+          "blockFrames": 512,
+          "cpuMsIncludingFileWrite": 1.997,
+          "authority": "same plugin C source compiled for native Linux, not the Windows DLL"
+        },
+        "referencePcmSha256": "5100d01889659633462f026eac697ac8cf9e34ec98f4245d73d348458418d6a9"
+      }
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "silence",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 16.605000000447035,
+      "offlineRealtimeFactor": 30.11141222442271,
+      "serviceMs": {
+        "p50": 0.0400000000372529,
+        "p99": 0.9250000007450581,
+        "max": 1.0549999997019768
+      },
+      "nonfinite": 0,
+      "peak": 0,
+      "rms": 0,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "8ac53aefff582864964c8a47717c51527cb0eab4011439e8968c40ce3301455e"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "impulse",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 14.830000000074506,
+      "offlineRealtimeFactor": 33.71544167211652,
+      "serviceMs": {
+        "p50": 0.03500000014901161,
+        "p99": 0.4500000001862645,
+        "max": 1.7950000008568168
+      },
+      "nonfinite": 0,
+      "peak": 0.5,
+      "rms": 0.002551551815399144,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "bec6bb0529909f20850d17836bd4de797cc9239f2431cad4eaae44ce821400b3"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "sine",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 13.540000000037253,
+      "offlineRealtimeFactor": 36.92762186105054,
+      "serviceMs": {
+        "p50": 0.03500000014901161,
+        "p99": 0.10500000044703484,
+        "max": 0.24499999918043613
+      },
+      "nonfinite": 0,
+      "peak": 0.25,
+      "rms": 0.17677669529023618,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "c79e34d1923ead85db73fdde299af9d402fdb2d15c69d8b3a8529cf26a06374b"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "sweep",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 14.359999999403954,
+      "offlineRealtimeFactor": 34.81894150562351,
+      "serviceMs": {
+        "p50": 0.03500000014901161,
+        "p99": 0.11000000033527613,
+        "max": 0.4550000000745058
+      },
+      "nonfinite": 0,
+      "peak": 0.19999998807907104,
+      "rms": 0.1413561231909515,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "45bcb237c2dc40218fe6b76f2800f3ef96debd2d0a00bce449f9c018bff75399"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "automation": true,
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "block-start",
+      "fixture": "sine",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 128,
+      "wallMs": 20.424999999813735,
+      "offlineRealtimeFactor": 24.47980416178995,
+      "serviceMs": {
+        "p50": 0.03500000014901161,
+        "p99": 0.14999999944120646,
+        "max": 0.38500000070780516
+      },
+      "nonfinite": 0,
+      "peak": 0.1875,
+      "rms": 0.09572828676014138,
+      "maxError": 0.18749792128801346,
+      "exactMismatches": 242,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "8f1fb47c1f7b176a0b6f1e8b8654c0b4152e27739771a2d14ddde54d5e1ab1b1"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "silence",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 14.174999999813735,
+      "offlineRealtimeFactor": 35.273368607165445,
+      "serviceMs": {
+        "p50": 0.03000000026077032,
+        "p99": 0.39999999944120646,
+        "max": 0.39999999944120646
+      },
+      "nonfinite": 0,
+      "peak": 0,
+      "rms": 0,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "8ac53aefff582864964c8a47717c51527cb0eab4011439e8968c40ce3301455e"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "impulse",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 11.259999999776483,
+      "offlineRealtimeFactor": 44.404973357897454,
+      "serviceMs": {
+        "p50": 0.044999999925494194,
+        "p99": 0.40499999932944775,
+        "max": 0.40499999932944775
+      },
+      "nonfinite": 0,
+      "peak": 0.5,
+      "rms": 0.002551551815399144,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "bec6bb0529909f20850d17836bd4de797cc9239f2431cad4eaae44ce821400b3"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "sine",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 9.695000000298023,
+      "offlineRealtimeFactor": 51.57297575911605,
+      "serviceMs": {
+        "p50": 0.03500000014901161,
+        "p99": 0.35499999951571226,
+        "max": 0.35499999951571226
+      },
+      "nonfinite": 0,
+      "peak": 0.25,
+      "rms": 0.17677669529023618,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "c79e34d1923ead85db73fdde299af9d402fdb2d15c69d8b3a8529cf26a06374b"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "sweep",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 13.349999999627471,
+      "offlineRealtimeFactor": 37.45318352164438,
+      "serviceMs": {
+        "p50": 0.054999999701976776,
+        "p99": 0.3700000001117587,
+        "max": 0.3700000001117587
+      },
+      "nonfinite": 0,
+      "peak": 0.19999998807907104,
+      "rms": 0.1413561231909515,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "45bcb237c2dc40218fe6b76f2800f3ef96debd2d0a00bce449f9c018bff75399"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "automation": true,
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "block-start",
+      "fixture": "sine",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 256,
+      "wallMs": 15.429999999701977,
+      "offlineRealtimeFactor": 32.40440699997779,
+      "serviceMs": {
+        "p50": 0.03999999910593033,
+        "p99": 2.290000000037253,
+        "max": 2.290000000037253
+      },
+      "nonfinite": 0,
+      "peak": 0.1875,
+      "rms": 0.09614015295614352,
+      "maxError": 0.18749792128801346,
+      "exactMismatches": 498,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "c89ecfc5b66a16f15965c8671b7fc53d29c412639fadb667ebbe255c8658bc30"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "silence",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 5.920000000856817,
+      "offlineRealtimeFactor": 84.45945944723542,
+      "serviceMs": {
+        "p50": 0.0400000000372529,
+        "p99": 0.39999999944120646,
+        "max": 0.39999999944120646
+      },
+      "nonfinite": 0,
+      "peak": 0,
+      "rms": 0,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "8ac53aefff582864964c8a47717c51527cb0eab4011439e8968c40ce3301455e"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "impulse",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 7.660000000149012,
+      "offlineRealtimeFactor": 65.27415143476154,
+      "serviceMs": {
+        "p50": 0.0400000000372529,
+        "p99": 0.4150000000372529,
+        "max": 0.4150000000372529
+      },
+      "nonfinite": 0,
+      "peak": 0.5,
+      "rms": 0.002551551815399144,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "bec6bb0529909f20850d17836bd4de797cc9239f2431cad4eaae44ce821400b3"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "sine",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 11.415000000037253,
+      "offlineRealtimeFactor": 43.80201489254212,
+      "serviceMs": {
+        "p50": 0.044999999925494194,
+        "p99": 2.3049999997019768,
+        "max": 2.3049999997019768
+      },
+      "nonfinite": 0,
+      "peak": 0.25,
+      "rms": 0.17677669529023618,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "c79e34d1923ead85db73fdde299af9d402fdb2d15c69d8b3a8529cf26a06374b"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "sample",
+      "fixture": "sweep",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 11.384999999776483,
+      "offlineRealtimeFactor": 43.91743522264527,
+      "serviceMs": {
+        "p50": 0.054999999701976776,
+        "p99": 0.4199999999254942,
+        "max": 0.4199999999254942
+      },
+      "nonfinite": 0,
+      "peak": 0.19999998807907104,
+      "rms": 0.1413561231909515,
+      "maxError": 0,
+      "exactMismatches": 0,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "45bcb237c2dc40218fe6b76f2800f3ef96debd2d0a00bce449f9c018bff75399"
+    },
+    {
+      "plugin": "PoCInvert.dll",
+      "automation": true,
+      "ok": true,
+      "executionOk": true,
+      "parameterTiming": "block-start",
+      "fixture": "sine",
+      "frames": 24000,
+      "sampleRate": 48000,
+      "blockFrames": 512,
+      "wallMs": 13.09499999973923,
+      "offlineRealtimeFactor": 38.18251241007689,
+      "serviceMs": {
+        "p50": 0.06000000052154064,
+        "p99": 0.48000000044703484,
+        "max": 0.48000000044703484
+      },
+      "nonfinite": 0,
+      "peak": 0.1875,
+      "rms": 0.09614015295614352,
+      "maxError": 0.18749792128801346,
+      "exactMismatches": 498,
+      "blockQuantizedMaxError": 0,
+      "blockQuantizedMismatches": 0,
+      "pcmSha256": "c89ecfc5b66a16f15965c8671b7fc53d29c412639fadb667ebbe255c8658bc30"
+    }
+  ],
+  "state": [
+    {
+      "plugin": "PoCSynth.dll",
+      "opaqueBytes": 32,
+      "gainBefore": 0.8,
+      "gainChanged": 0.25,
+      "gainAfterOpaqueRestore": 0.8,
+      "gainAfterExplicitParameterRestore": 0.8
+    },
+    {
+      "plugin": "PoCSynth.vst3",
+      "opaqueBytes": 16,
+      "gainBefore": 0.8,
+      "gainChanged": 0.25,
+      "gainAfterOpaqueRestore": 0.25,
+      "gainAfterExplicitParameterRestore": 0.8
+    }
+  ],
+  "stream": {
+    "phase": "active",
+    "candidate": {
+      "id": "boxedwine-vst32",
+      "architecture": "x86-32",
+      "status": "experimental",
+      "source": "https://github.com/dahlgrenmartin/prometheos-webclap-vstloader",
+      "commit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+      "runtimeSha256": "f8f3646c62c9ae4ca34b2ffcb0d05055f3d22325aced37955d4713f47d52aed4",
+      "plugins": [
+        "PoCSynth.vst3",
+        "PoCSynth.dll",
+        "PoCInvert.dll",
+        "Dexed.dll"
+      ]
+    },
+    "capabilities": {
+      "backend": "boxedwine-vst32",
+      "available": true,
+      "missing": [],
+      "architecture": "x86-32",
+      "runtimeInstalled": null
+    },
+    "status": {
+      "state": "active",
+      "stage": "streaming",
+      "backend": "boxedwine-vst32",
+      "reason": "PoC Synth VST3 is processing",
+      "metrics": {
+        "bootMs": 19879.5,
+        "loadMs": 710.5449999999255,
+        "bufferingFrames": 2048,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 2880000,
+          "seconds": 60,
+          "underrunFrames": 7808,
+          "underrunBlocks": 32,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.340080201625824,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 2048,
+          "serviceMicros": {
+            "p50": 275,
+            "p99": 1325,
+            "max": 56239
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 38000
+        }
+      },
+      "architecture": "x86-32"
+    },
+    "metrics": {
+      "bootMs": 19879.5,
+      "loadMs": 710.5449999999255,
+      "bufferingFrames": 2048,
+      "pluginLatencyFrames": 0,
+      "stream": {
+        "type": "stats",
+        "frames": 2880000,
+        "seconds": 60,
+        "underrunFrames": 7808,
+        "underrunBlocks": 32,
+        "droppedEvents": 0,
+        "nonfinite": 0,
+        "peak": 0.340080201625824,
+        "guestBlockFrames": 256,
+        "bufferingFrames": 2048,
+        "serviceMicros": {
+          "p50": 275,
+          "p99": 1325,
+          "max": 56239
+        },
+        "skipped": 0,
+        "guestMaxProcessUs": 38000
+      }
+    },
+    "plugin": "PoCSynth.vst3",
+    "description": {
+      "format": "vst3",
+      "name": "PoC Synth VST3",
+      "product": "PoC Synth VST3",
+      "vendor": "prometheos",
+      "versionString": "",
+      "subCategories": "",
+      "vendorVersion": 0,
+      "uniqueId": 0,
+      "version": 0,
+      "synth": true,
+      "hasEditor": false,
+      "programChunks": true,
+      "numInputs": 0,
+      "numOutputs": 2,
+      "latency": 0,
+      "blockFrames": 256,
+      "sampleRate": 48000,
+      "inPorts": [],
+      "outPorts": [
+        {
+          "name": "Output",
+          "kind": "main"
+        }
+      ],
+      "program": 0,
+      "programs": [],
+      "params": [
+        {
+          "name": "Gain",
+          "label": "%",
+          "display": "80",
+          "value": 0.8,
+          "id": 0,
+          "steps": 0
+        },
+        {
+          "name": "Cutoff",
+          "label": "%",
+          "display": "60",
+          "value": 0.6,
+          "id": 1,
+          "steps": 0
+        },
+        {
+          "name": "Release",
+          "label": "%",
+          "display": "20",
+          "value": 0.2,
+          "id": 2,
+          "steps": 0
+        }
+      ]
+    },
+    "sampleRate": 48000,
+    "audioContextState": "running",
+    "stateTest": {
+      "capturedBytes": 16,
+      "parameters": [
+        0.8,
+        0.6,
+        0.2
+      ],
+      "restoredParameters": [
+        0.8,
+        0.6,
+        0.2
+      ],
+      "maxParameterError": 0
+    }
+  },
+  "pageErrors": []
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "webrack-hardware-audio-ui/1",
+  "generatedAt": "2026-12-11T17:40:45.585312+00:00",
+  "status": "PASS",
+  "scope": "Generated capture through actual common rack UI and AudioWorklet; native send tap observed without opening an OS audio endpoint",
+  "sourceCommit": "c3d96f0a5c9284309d17ec8db35d2e99bd3fa5cd",
+  "sourceTrackedModifications": [],
+  "sourceFiles": {
+    "src/app.js": "ddd59411dccbb3df9c71eebf295ee246bce41f6595761d13426330fbe2057f16",
+    "src/audio.js": "0082d1ee09734f0d278d6a1adb18036f392bafed41f9740daaea5ed7cc801892",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/dsp/core.js": "20e3b59f19d46eca87e4bcbdfe1c17ce2140fa97f3aa1119eb6523cae7466277",
+    "src/dsp/worklet.js": "b62f43a7558058443f7c6abd14ba67d787c147f75f2338c81787f33fb5d56798",
+    "src/runtime/hardware-rack-panel.js": "ef99ee947f7375c0456320324c5db2af56e4287796451d52d7febd798406aca8",
+    "src/runtime/send-routing.js": "ac20756bfa80dba0edc36237bfa000b5e81184444bc7d302bb6b61ae82472be2",
+    "src/hardware/audio-devices.js": "b912afdd1b003124a7404a412113e6d824a15584a37591ba7ba5d4d9ac8954cf",
+    "src/hardware/panel.js": "e49cb3379c2a8d11de2f236d54ac4f98684a8842a9d5f25d56488bee419af8a3"
+  },
+  "testSha256": "6c660177b9bd9381da4502ca7d04f3415a6917ec3cd7fb89ba19ce1c72eec0c2",
+  "checks": [
+    "An actual master-only AudioWorklet graph starts silent",
+    "Open input preserves a labelled, muted return and visible cable; the diagnostic reports actual track settings without inferring missing flags",
+    "The common front-rack gain reaches generated PCM and acknowledges the same value in the hardware drawer",
+    "Removing the visible rear return cable silences the actual shared master",
+    "Stop closes the rack and releases every generated input track",
+    "Selecting a factory tap creates a preserved hardware send with output gain zero, without opening an OS endpoint",
+    "Rerouting the visible send cable to an unconnected filter silences that tap while the factory master continues",
+    "Repatching restores the send; deleting its cable mutes it with no fallback source",
+    "The send chooser excludes physical returns and the generic patch editor rejects a return-to-send loop",
+    "All ten UI audio scenarios finish with released tracks, no physical permission calls and no page errors"
+  ],
+  "measurements": {
+    "emptyMaster": {
+      "rms": 0,
+      "peak": 0
+    },
+    "captureMuted": {
+      "rms": 0,
+      "peak": 0
+    },
+    "captureRaised": {
+      "rms": 0.0045981254461826375,
+      "peak": 0.011437983252108097
+    },
+    "captureUnpatched": {
+      "rms": 0,
+      "peak": 0
+    },
+    "factorySend": {
+      "rms": 0.05355056011530297,
+      "peak": 0.1751425564289093
+    },
+    "masterWhileSendSilent": {
+      "rms": 0.013272425168163744,
+      "peak": 0.03394611179828644
+    },
+    "rewiredSilentSend": {
+      "rms": 0,
+      "peak": 0
+    },
+    "removedSend": {
+      "rms": 0,
+      "peak": 0
+    }
+  },
+  "pageErrors": [],
+  "physicalInput": "NOT-RUN",
+  "physicalOutput": "NOT-RUN",
+  "audibleListening": "NOT-RUN",
+  "browser": "159.0.8154.59",
+  "inputSettings": {
+    "active": true,
+    "label": "GENERATED TEST STREAM / NOT HARDWARE",
+    "route": "shared rack",
+    "actual": {
+      "channelCount": 2,
+      "deviceId": "WebAudio-12454790-61ae-42c8-abf0-5063daaf0dd6",
+      "latency": 0.01,
+      "sampleRate": 48000,
+      "sampleSize": 16,
+      "echoCancellation": "not reported",
+      "noiseSuppression": "not reported",
+      "autoGainControl": "not reported"
+    },
+    "physicalLatency": "unmeasured"
+  },
+  "generatedCaptureCount": 2,
+  "permissionCalls": {
+    "serial": 0,
+    "hid": 0,
+    "midi": 0,
+    "capture": 0,
+    "output": 0
+  },
+  "sourceChangedDuringRun": []
+}

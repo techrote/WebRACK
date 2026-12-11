@@ -1,17 +1,78 @@
-name: Foundation checks
+name: WebRACK qualification
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  model:
-    runs-on: ubuntu-latest
+  unit:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node --test
-      - run: node --check src/app.js && node --check src/audio.js && node --check src/graph.js
+          node-version: '24'
+      - run: npm test
+      - run: npm run check
+      - name: Windows built-in launcher
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tools\test-launcher.ps1
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Chromium live-worklet and cumulative UI
+        if: matrix.browser == 'chromium'
+        run: python tools/qualify-browser.py --browser chromium --output evidence/ci-chromium --seconds 15
+      - name: Firefox actual offline-worklet and cumulative UI
+        if: matrix.browser == 'firefox'
+        run: python tools/qualify-musical-ui.py --browser firefox --offline-only --output evidence/ci-firefox/browser-report.json
+      - name: Common rack MIDI and audio ownership fixtures
+        if: matrix.browser == 'chromium'
+        run: |
+          python -c "from pathlib import Path; [Path(p).unlink(missing_ok=True) for p in ['evidence/hardware/midi-browser-result.json','evidence/hardware/audio-ui-browser-result.json','evidence/hardware/midi-workstation-chromium.png']]"
+          python test/hardware-midi-browser.py
+          python test/hardware-audio-ui-browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.browser }}-${{ github.sha }}
+          path: evidence/ci-${{ matrix.browser }}/
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: hardware-fixtures-${{ github.sha }}
+          if-no-files-found: warn
+          path: |
+            evidence/hardware/midi-browser-result.json
+            evidence/hardware/audio-ui-browser-result.json
+            evidence/hardware/midi-workstation-chromium.png
+  evaluator:
+    needs: [unit, browsers]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/package.py
+      - run: python tools/package.py --compact-evidence --output dist/WebRACK-001-portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebRACK-001-${{ github.sha }}
+          path: dist/*

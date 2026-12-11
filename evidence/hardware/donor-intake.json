@@ -1,0 +1,134 @@
+{
+  "schema": "webrack-hardware-intake/1",
+  "inspectedAt": "2026-12-11T16:20:49.043000+00:00",
+  "donors": [
+    {
+      "repository": "https://github.com/techrote/USBaudio-ESP32S3",
+      "commit": "3f659e7c30aada1b6a6c9ab0991878cbc7248a7d",
+      "tree": "8a36906a093a805bfc54a9d01f593761b8ef9fa4",
+      "sourceScope": "read-only inspection; no donor code imported",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 8250,
+          "gitBlob": "717a5d17a9290c16cf5d020b1f480f271553c54f",
+          "sha256": "18bb89f27cc4044f1f3bf50b06658cb5e24d4f7ffda0a296d1fd382db00feb9f"
+        },
+        {
+          "path": "tools/fx_population/specimens.json",
+          "bytes": 1010,
+          "gitBlob": "18fea9ebb876cf379dd8b12f1f7c8ecd91f711ca",
+          "sha256": "9fc4595ea5370449ce362785d401eef7f08c2ff118e53840417cac35b6cd26ce"
+        },
+        {
+          "path": "tools/fx_population/control.py",
+          "bytes": 4689,
+          "gitBlob": "1ee5feaca0795fc97d267df18735fbebb8c7be3d",
+          "sha256": "8a9efd8cef75fae6effb2bceb0e46e1990ecfc7b3fe0bb9c90117250322e4ada"
+        },
+        {
+          "path": "specimens/fx/FX-05-stereo-delay/firmware/main/main.cpp",
+          "bytes": 9375,
+          "gitBlob": "df30c9fa6268929314e993a715fe3e9824fbf323",
+          "sha256": "b1c56d4b778e1c1a28640241e0be5cd89398ee1b96fab6091a037daeb2f01d5e"
+        },
+        {
+          "path": "specimens/fx/FX-05-stereo-delay/firmware/main/usb_descriptors.c",
+          "bytes": 5981,
+          "gitBlob": "23243018577569f452a3736de8ee7bbf42ff0ce2",
+          "sha256": "89385e0e2e2b7fadcd6bb916771ba4ecf371de9b5c1c73cdf8b4086c6d87bd40"
+        },
+        {
+          "path": "support/synth-uac2/control.c",
+          "bytes": 2409,
+          "gitBlob": "c463b48efc64d91c084d44a331d97b8b89d2601b",
+          "sha256": "c9da45464496d55a9a1540d121caa4f3cf0a180b04977be07e851597040caf3a"
+        },
+        {
+          "path": "support/synth-uac2/usb_descriptors.c",
+          "bytes": 3492,
+          "gitBlob": "b987ff4cb7528c934b4d49694311481b9de134d6",
+          "sha256": "b574e41eb2fcd05f69536c9216c882d3465d267caad68134d0fc07ad81444fc4"
+        },
+        {
+          "path": "specimens/fx/FX-05-stereo-delay/LICENSE",
+          "bytes": 1331,
+          "gitBlob": "6d570c0b8babb7d7d7a8eb35ad33fff5a1250f84",
+          "sha256": "110e9454f4ac5b85cd9dd785ac2573ac8f2ebbdb81113cb9595c57307601d5b8"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/techrote/WiDAC-ESP32S3-SDR",
+      "commit": "6a33e9d1ed9342c785764fa3cd832cce841260c9",
+      "tree": "ec40a5152fa48eb4580ebe0a8f0e2108afd8ef7f",
+      "sourceScope": "read-only inspection; no donor code imported",
+      "files": [
+        {
+          "path": "delivery/README.md",
+          "bytes": 2607,
+          "gitBlob": "0ada614255b1942038244d0a6d507c272d74b134",
+          "sha256": "93b91b8d25c3ab3ea5cdbbafed3f3e2fd9ef7f2af1b1080470ed4aab8d53a140"
+        },
+        {
+          "path": "ENGINEERING-REPORT.md",
+          "bytes": 41183,
+          "gitBlob": "9d69aa619e25dd8de3d0c6c3b36d6cdb88347f25",
+          "sha256": "4bfa5d301aec94b47ce949b14df2508fad5b60e85e0662a0316603c21e10567c"
+        },
+        {
+          "path": "experiments/widac/audio-udp/firmware/main/main.c",
+          "bytes": 97619,
+          "gitBlob": "37337e9336b75a951f5f9c204118b0f9c930335a",
+          "sha256": "b1a5b5fbdbaed0374ee6fd91250a63372ad723c3a6e4591dba240491404e5f2c"
+        },
+        {
+          "path": "experiments/widac/audio-udp/firmware/main/usb_descriptors.c",
+          "bytes": 7915,
+          "gitBlob": "3106fbf07fc1c260ce4bcb41a2c35d09958b8651",
+          "sha256": "b88cc2f95aa9f4a7a5206bf804de8bd3b6ae33eb5d705f44d3e1a41aee6b0d5e"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/techrote/SDR8266",
+      "commit": "062123a97105ba2ab1595f95bd68c6a6e115a0b9",
+      "tree": "3ef5ab0e647795ab92b6659d0c4d61e219a48ff7",
+      "sourceScope": "read-only inspection; no donor code imported",
+      "files": [
+        {
+          "path": "specimens/s3-resident-instrument/README.md",
+          "bytes": 10341,
+          "gitBlob": "a7aace39ba59b0f12c752b8d8728b424ee5c340a",
+          "sha256": "5e9dda8c813cb921f19c3755c74da8e3f1a0ae8fbefde818548a8bbafd304311"
+        },
+        {
+          "path": "specimens/s3-resident-instrument/main/app_main.c",
+          "bytes": 12230,
+          "gitBlob": "b4be2c102f67cc1c02ae277abc0d398a84a0afb5",
+          "sha256": "69d75a10645f08198daf34f16ea68f02595b3749b62928dd0ab080849d4a05ca"
+        },
+        {
+          "path": "specimens/s3-resident-instrument/WORKBENCH.md",
+          "bytes": 16975,
+          "gitBlob": "46ab4472d2afa7058ee074c5312b1cd1b50b7661",
+          "sha256": "4d2677289dd6a211a9dc5a8035cc993d767047aec9c4eba31ebf04f18be8bcb7"
+        },
+        {
+          "path": "CODEX-HANDOVER.md",
+          "bytes": 11427,
+          "gitBlob": "547f2253bda6820deef095c8c642072c350b6b7c",
+          "sha256": "9e7b6ba3c76f0cdd9dd5636a60494bcc6b58649a322322b2f9253fe0a29a922e"
+        }
+      ]
+    }
+  ],
+  "physicalDeviceAccess": "NOT-RUN",
+  "redistributedFirmware": false,
+  "notes": [
+    "WiDAC current main is research-only ca9117a2c390cd3c324e123afe58582ee448c2fb. Actual implementation inspected on delivery/adaptive-wireless-audio-002.",
+    "WiDAC delivery record distinguishes compiled source 436e605ad0d107809cf047ad8a152b01bd86069f from inspected documentation/package source 6a33e9d1ed9342c785764fa3cd832cce841260c9.",
+    "USBaudio synths use UAC2 plus optional standard MIDI, effects use UAC plus vendor HID. Neither implements proposed WebRACK control JSON.",
+    "SDR resident target is a finite generated-workload instrument with framed USB export, not an audio effect or interactive serial-control endpoint."
+  ]
+}

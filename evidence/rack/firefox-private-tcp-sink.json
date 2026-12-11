@@ -1,0 +1,24 @@
+{
+  "evaluatedAtUTC": "2026-12-11T18:01:22.404723+00:00",
+  "scope": "Private loopback PulseAudio null sink; software-only diagnostic, no physical audio or listening",
+  "passed": true,
+  "tcpServerListening": true,
+  "serverExitBeforeBrowser": null,
+  "browserVersion": "153.0",
+  "audioContext": {
+    "resume": "resumed",
+    "state": "running",
+    "currentTime": 0.008,
+    "sampleRate": 48000,
+    "laterTime": 0.16
+  },
+  "serverTerminated": true,
+  "serverObservations": [
+    "I: [pulseaudio] sink.c: Created sink 0 \"webrack_null\" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right",
+    "I: [pulseaudio] module.c: Loaded \"module-null-sink\" (index: #0; argument: \"sink_name=webrack_null rate=48000 channels=2\").",
+    "I: [pulseaudio] module.c: Loaded \"module-native-protocol-tcp\" (index: #1; argument: \"listen=127.0.0.1 port=44653 auth-anonymous=1\").",
+    "I: [pulseaudio] main.c: Daemon startup complete.",
+    "I: [pulseaudio] sink-input.c: Created input 0 \"AudioCallbackDriver\" on webrack_null with sample spec float32le 2ch 48000Hz and channel map front-left,front-right",
+    "I: [pulseaudio] main.c: Daemon terminated."
+  ]
+}

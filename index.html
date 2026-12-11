@@ -1,13 +1,52 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebRACK | Foundation 000</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11171b"><meta name="description" content="WebRACK: an original browser-first modular audio instrument. Build a rack, patch a cable, make a sound.">
+  <title>WebRACK — Heterogeneous Audio Systems</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header><div><span class="eyebrow">HETEROGENEOUS AUDIO SYSTEMS</span><h1>Web<span>RACK</span></h1></div><span class="tag">WR-000 / EXPERIMENTAL</span></header>
-<main>
-<section class="transport"><button id="play" class="accent">Start</button><button id="stop" disabled>Stop</button><label>Tempo <input id="tempo" type="number" min="40" max="220" value="112"> BPM</label><button id="save">Export</button><button id="load">Import</button><input id="file" type="file" accept=".json,application/json" hidden><button id="reset">Reset</button></section>
-<p id="status" role="status">Audio stopped. Lower external monitor level before starting.</p>
-<section class="sequencer"><h2>STEP SEQUENCER <small>16 × 1/16</small></h2><div id="steps"></div><small>Click a step to toggle a note; choose its MIDI pitch. All synths receive this sequence. Highlight indicates scheduled step.</small></section>
-<nav aria-label="Rack views"><button data-view="front" aria-pressed="true">Front rack</button><button data-view="rear" aria-pressed="false">Rear patchbay</button><button data-view="graph" aria-pressed="false">Signal graph</button></nav>
-<section id="panel" aria-label="Rack workspace"></section>
-<section class="hardware"><h2>PHYSICAL DSP FABRIC <small>DISCOVERY ONLY</small></h2><p>Web Serial can request permission or list previously authorised ports. This foundation does not open ports, transmit commands, flash firmware or process hardware audio.</p><button id="serial">Authorise serial device</button> <button id="ports">List authorised ports</button><pre id="devices">Not connected.</pre></section>
-<footer>Web Audio reference engine · VST and hardware backends not implemented · Original interface · Experimental</footer>
-</main><script type="module" src="src/app.js"></script></body></html>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="WebRACK home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Web<strong>RACK</strong><small>HETEROGENEOUS AUDIO SYSTEMS</small></span></a>
+    <div class="project-identity"><span class="eyebrow">CURRENT SESSION</span><input id="project-name" aria-label="Project name" maxlength="160" value="Copper at midnight"><span id="save-state">Saved locally</span></div>
+    <div class="header-actions"><button id="undo" title="Undo project edit (Ctrl+Z)" aria-label="Undo">↶</button><button id="redo" title="Redo project edit (Ctrl+Shift+Z)" aria-label="Redo">↷</button><button id="load">Open</button><button id="save" class="outlined">Save project</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  </header>
+  <section class="transport" aria-label="Transport">
+    <div class="transport-buttons"><button id="play" class="play-button" title="Play / pause (Space)"><span aria-hidden="true">▶</span> <span id="play-label">PLAY</span></button><button id="stop" class="square-button" aria-label="Stop audio" title="Stop and close audio">■</button><button id="record" class="square-button record-button" aria-label="Record live output" title="Record live output"><span></span></button></div>
+    <label class="tempo-box"><span class="eyebrow">TEMPO</span><input id="tempo" type="number" min="40" max="220" step="1" value="112" aria-label="Tempo in beats per minute"><small>BPM</small></label>
+    <div class="position-box"><span class="eyebrow">POSITION</span><strong id="position">01 <i>:</i> 01</strong><small>4 / 4 &nbsp; · &nbsp; 1/16</small></div>
+    <div class="transport-spacer"></div>
+    <button id="bounce" class="text-button" title="Render four bars using the original browser DSP">⇩ Render WAV</button>
+    <label class="engine-select"><span class="eyebrow">AUDIO ENGINE</span><select id="engine-mode" aria-label="Audio engine"><option value="worklet">AudioWorklet</option><option value="reference">Web Audio reference</option></select></label>
+    <div class="audio-indicator"><span id="audio-led" class="status-led"></span><span id="audio-state">AUDIO OFF</span><small id="sample-rate">48 kHz target</small></div>
+  </section>
+  <div class="app-shell">
+    <aside class="library" aria-label="Device library">
+      <div class="section-heading"><h2>THE INSTRUMENT ROOM</h2><span>001</span></div>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="device-search" type="search" placeholder="Find a device" aria-label="Find a device"></label>
+      <div id="device-library"></div>
+      <div class="library-bottom"><span class="eyebrow">FACTORY SESSIONS</span><select id="factory" aria-label="Factory session"><option value="copper">Copper at midnight</option><option value="glass">Glass observatory</option><option value="acid">Voltage garden</option><option value="relay">The relay room</option></select><button id="load-factory">Load session <span aria-hidden="true">↗</span></button><p>Original instruments.<br>All sound runs in your browser.</p></div>
+    </aside>
+    <main class="workspace">
+      <div class="workspace-toolbar">
+        <nav class="view-tabs" aria-label="Rack views"><button data-view="front" aria-pressed="true"><span aria-hidden="true">▤</span> Rack</button><button data-view="rear" aria-pressed="false"><span aria-hidden="true">⌁</span> Patchbay</button><button data-view="graph" aria-pressed="false"><span aria-hidden="true">◇</span> Graph</button></nav>
+        <button data-drawer="library" class="mobile-add-device">+ Device</button>
+        <div class="workspace-caption"><span id="module-count">9 DEVICES</span><span class="separator">/</span><span id="cable-count">8 CONNECTIONS</span></div>
+        <button id="panic" class="text-button" title="Release all voices and queued notes">Panic</button>
+      </div>
+      <div class="monitor-strip"><div class="session-copy"><span class="eyebrow">A RACK OF POSSIBILITIES</span><h1>Patch something unexpected.</h1><p id="session-description">Warm subtractive motion meets a little FM glass.</p></div><div class="scope-container"><canvas id="scope" width="400" height="90" aria-label="Live output oscilloscope"></canvas><div class="scope-caption"><span>OUTPUT SCOPE</span><span id="peak-readout">−∞ dBFS</span></div></div><div class="master-meter" aria-label="Master output meter"><div><i id="meter-left"></i></div><div><i id="meter-right"></i></div><small>OUT</small></div></div>
+      <div id="patch-toolbar" class="patch-toolbar" hidden></div>
+      <section id="panel" class="rack-viewport" aria-label="Rack workspace"></section>
+      <section class="composer" aria-label="Sequencer and keyboard">
+        <div class="composer-header"><div class="section-heading"><h2>PULSE SEQUENCER</h2><span>16 STEPS</span></div><select id="track" aria-label="Sequence track"></select><nav class="composer-tabs" aria-label="Pattern editor"><button data-editor="steps" aria-pressed="true">Steps</button><button data-editor="piano" aria-pressed="false">Piano roll</button><button data-editor="automation" aria-pressed="false">Automation</button></nav><button id="clear-pattern" class="text-button">Clear</button></div>
+        <div id="editor" class="pattern-editor"></div>
+        <div class="keyboard-row"><div class="keyboard-label"><span class="eyebrow">PLAY THE RACK</span><div><button id="octave-down" aria-label="Lower keyboard octave">−</button><strong id="octave-label">C3–C5</strong><button id="octave-up" aria-label="Raise keyboard octave">+</button></div><small>A W S E D F T G Y H U J</small></div><div id="keyboard" class="keyboard" aria-label="Piano keyboard"></div><button id="midi" class="midi-button">MIDI<br><small>Connect input</small></button></div>
+      </section>
+    </main>
+  </div>
+  <footer class="status-bar"><span id="status" role="status">Ready. Play the factory session, or use the keyboard to start a live instrument.</span><div><button data-drawer="hardware">Physical DSP</button><button data-drawer="binary">Plugin lab</button><button data-drawer="diagnostics">Diagnostics</button><button data-drawer="help">Help</button><span class="experimental">EXPERIMENTAL / HOLD</span></div></footer>
+  <dialog id="drawer"><div class="drawer-header"><h2 id="drawer-title">Devices</h2><button id="close-drawer" aria-label="Close panel">×</button></div><div id="library-panel" class="drawer-content" hidden></div><div id="hardware-panel" class="drawer-content" hidden></div><div id="binary-panel" class="drawer-content" hidden></div><div id="diagnostics-panel" class="drawer-content" hidden></div><div id="help-panel" class="drawer-content" hidden></div></dialog>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

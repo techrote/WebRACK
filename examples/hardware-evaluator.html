@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebRACK physical I/O evaluator</title>
+<style>body{margin:0;padding:32px;background:#10161d;color:#d9e3e5;font:14px system-ui}main{max-width:1100px;margin:auto}h1{font-size:24px}a{color:#d6b77f}#start{padding:12px;background:#35434f;color:white;border:1px solid #65717c;border-radius:4px;margin:14px 0}#engine-state{margin-left:12px;color:#abc3cc}</style></head>
+<body><main><h1>WebRACK / Physical I/O evaluator</h1><p>Experimental / Draft / HOLD. <a href="../index.html">Return to the workstation</a></p><p>This standalone page opens no hardware automatically. The control simulator produces no audio. USB audio monitoring starts muted.</p><button id="start">Start silent audio context</button><span id="engine-state">Audio closed</span><div id="hardware"></div></main>
+<script type="module">
+import {mountHardwarePanel} from '../src/hardware/index.js';
+let context=null;
+const panel=mountHardwarePanel(document.querySelector('#hardware'),{getAudioContext:()=>context});
+const start=document.querySelector('#start'),status=document.querySelector('#engine-state');
+start.addEventListener('click',async()=>{
+  start.disabled=true;let timer;
+  try{
+    if(context){panel.audio.destroy();await context.close();context=null;}
+    else{
+      context=new AudioContext({sampleRate:48000,latencyHint:'interactive'});status.textContent='Starting audio…';
+      await Promise.race([context.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Audio context did not start; check browser and OS output settings')),2500);})]);
+    }
+    status.textContent=context?context.state+' · '+context.sampleRate+' Hz':'Audio closed';
+  }catch(error){if(context){try{await context.close();}catch{}}context=null;status.textContent=error.message;}
+  finally{clearTimeout(timer);start.disabled=false;start.textContent=context?'Close audio context':'Start silent audio context';}
+});
+</script></body></html>

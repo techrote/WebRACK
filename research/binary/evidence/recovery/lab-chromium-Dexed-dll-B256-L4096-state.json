@@ -1,0 +1,1554 @@
+{
+  "timestampUTC": "2026-12-11T17:28:34Z",
+  "sourceCommit": "44ae44bf9800db214b28979f2afcec4a0eed1e13",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "engine": "chromium",
+  "baseUrl": "http://127.0.0.1:32781",
+  "server": "Python isolated server",
+  "requestedSeconds": 31,
+  "startupTimeoutSeconds": 240,
+  "stateEditRequested": true,
+  "snapshots": [
+    {
+      "wallSeconds": 0.6533950570010347,
+      "phase": "initializing",
+      "metrics": {}
+    },
+    {
+      "wallSeconds": 10.750234675000684,
+      "phase": "initializing",
+      "metrics": {}
+    },
+    {
+      "wallSeconds": 20.89947441500044,
+      "phase": "initializing",
+      "metrics": {}
+    },
+    {
+      "wallSeconds": 31.049015029000657,
+      "phase": "initializing",
+      "metrics": {
+        "bootMs": 29077.34500000067
+      }
+    },
+    {
+      "wallSeconds": 41.28620181900078,
+      "phase": "active",
+      "metrics": {
+        "bootMs": 29077.34500000067,
+        "loadMs": 9989.474999999627,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 48000,
+          "seconds": 1,
+          "underrunFrames": 0,
+          "underrunBlocks": 0,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.12584659457206726,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "lateEventCount": 0,
+          "maxLateFrames": 0,
+          "serviceMicros": {
+            "p50": 700,
+            "p99": 11025,
+            "max": 16645
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 16000
+        }
+      }
+    },
+    {
+      "wallSeconds": 51.40391649000048,
+      "phase": "active",
+      "metrics": {
+        "bootMs": 29077.34500000067,
+        "loadMs": 9989.474999999627,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 528000,
+          "seconds": 11,
+          "underrunFrames": 256,
+          "underrunBlocks": 1,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.12584659457206726,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "lateEventCount": 0,
+          "maxLateFrames": 0,
+          "serviceMicros": {
+            "p50": 600,
+            "p99": 4650,
+            "max": 22260
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 19000
+        }
+      }
+    },
+    {
+      "wallSeconds": 61.88196249500106,
+      "phase": "active",
+      "metrics": {
+        "bootMs": 29077.34500000067,
+        "loadMs": 9989.474999999627,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 1056000,
+          "seconds": 22,
+          "underrunFrames": 256,
+          "underrunBlocks": 1,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.12584659457206726,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "lateEventCount": 0,
+          "maxLateFrames": 0,
+          "serviceMicros": {
+            "p50": 650,
+            "p99": 4250,
+            "max": 58310
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 55000
+        }
+      }
+    }
+  ],
+  "pageErrors": [],
+  "browserEvents": [],
+  "requestFailures": [],
+  "final": {
+    "phase": "active",
+    "candidate": {
+      "id": "boxedwine-vst32",
+      "architecture": "x86-32",
+      "status": "experimental",
+      "source": "https://github.com/dahlgrenmartin/prometheos-webclap-vstloader",
+      "commit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+      "runtimeSha256": "f8f3646c62c9ae4ca34b2ffcb0d05055f3d22325aced37955d4713f47d52aed4",
+      "plugins": [
+        "PoCSynth.vst3",
+        "PoCSynth.dll",
+        "PoCInvert.dll",
+        "Dexed.dll"
+      ]
+    },
+    "capabilities": {
+      "backend": "boxedwine-vst32",
+      "available": true,
+      "missing": [],
+      "architecture": "x86-32",
+      "runtimeInstalled": null
+    },
+    "status": {
+      "state": "active",
+      "stage": "streaming",
+      "backend": "boxedwine-vst32",
+      "reason": "Dexed is processing",
+      "metrics": {
+        "bootMs": 29077.34500000067,
+        "loadMs": 9989.474999999627,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 1488000,
+          "seconds": 31,
+          "underrunFrames": 256,
+          "underrunBlocks": 1,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.12584659457206726,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "lateEventCount": 0,
+          "maxLateFrames": 0,
+          "serviceMicros": {
+            "p50": 650,
+            "p99": 4100,
+            "max": 58310
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 55000
+        }
+      },
+      "architecture": "x86-32"
+    },
+    "metrics": {
+      "bootMs": 29077.34500000067,
+      "loadMs": 9989.474999999627,
+      "bufferingFrames": 4096,
+      "pluginLatencyFrames": 0,
+      "stream": {
+        "type": "stats",
+        "frames": 1488000,
+        "seconds": 31,
+        "underrunFrames": 256,
+        "underrunBlocks": 1,
+        "droppedEvents": 0,
+        "nonfinite": 0,
+        "peak": 0.12584659457206726,
+        "guestBlockFrames": 256,
+        "bufferingFrames": 4096,
+        "lateEventCount": 0,
+        "maxLateFrames": 0,
+        "serviceMicros": {
+          "p50": 650,
+          "p99": 4100,
+          "max": 58310
+        },
+        "skipped": 0,
+        "guestMaxProcessUs": 55000
+      }
+    },
+    "plugin": "Dexed.dll",
+    "description": {
+      "format": "vst2",
+      "name": "Dexed",
+      "product": "Dexed",
+      "vendor": "Digital Suburban",
+      "vendorVersion": 100,
+      "uniqueId": 1147500644,
+      "version": 100,
+      "synth": true,
+      "hasEditor": true,
+      "programChunks": true,
+      "numInputs": 0,
+      "numOutputs": 2,
+      "latency": 0,
+      "blockFrames": 256,
+      "sampleRate": 48000,
+      "inPorts": [],
+      "outPorts": [
+        {
+          "name": "1",
+          "kind": "main"
+        }
+      ],
+      "program": 0,
+      "programs": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "params": [
+        {
+          "name": "Cutoff",
+          "label": "",
+          "display": "1",
+          "value": 1
+        },
+        {
+          "name": "Resonance",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "Output",
+          "label": "",
+          "display": "1",
+          "value": 1
+        },
+        {
+          "name": "MASTER TUNE ADJ",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "ALGORITHM",
+          "label": "",
+          "display": "32",
+          "value": 1
+        },
+        {
+          "name": "FEEDBACK",
+          "label": "",
+          "display": "7",
+          "value": 1
+        },
+        {
+          "name": "OSC KEY SYNC",
+          "label": "",
+          "display": "ON",
+          "value": 1
+        },
+        {
+          "name": "LFO SPEED",
+          "label": "",
+          "display": "35",
+          "value": 0.353535
+        },
+        {
+          "name": "LFO DELAY",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "LFO PM DEPTH",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "LFO AM DEPTH",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "LFO KEY SYNC",
+          "label": "",
+          "display": "ON",
+          "value": 1
+        },
+        {
+          "name": "LFO WAVE",
+          "label": "",
+          "display": "TRIANGE",
+          "value": 0
+        },
+        {
+          "name": "MIDDLE C",
+          "label": "",
+          "display": "C3",
+          "value": 0.5
+        },
+        {
+          "name": "P MODE SENS.",
+          "label": "",
+          "display": "3",
+          "value": 0.428571
+        },
+        {
+          "name": "PITCH EG RATE 1",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "PITCH EG RATE 2",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "PITCH EG RATE 3",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "PITCH EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "PITCH EG LEVEL ",
+          "label": "",
+          "display": "50",
+          "value": 0.50505
+        },
+        {
+          "name": "PITCH EG LEVEL ",
+          "label": "",
+          "display": "50",
+          "value": 0.50505
+        },
+        {
+          "name": "PITCH EG LEVEL ",
+          "label": "",
+          "display": "50",
+          "value": 0.50505
+        },
+        {
+          "name": "PITCH EG LEVEL ",
+          "label": "",
+          "display": "50",
+          "value": 0.50505
+        },
+        {
+          "name": "OP1 EG RATE 1",
+          "label": "",
+          "display": "70",
+          "value": 0.707071
+        },
+        {
+          "name": "OP1 EG RATE 2",
+          "label": "",
+          "display": "40",
+          "value": 0.40404
+        },
+        {
+          "name": "OP1 EG RATE 3",
+          "label": "",
+          "display": "49",
+          "value": 0.494949
+        },
+        {
+          "name": "OP1 EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP1 EG LEVEL 1",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP1 EG LEVEL 2",
+          "label": "",
+          "display": "92",
+          "value": 0.929293
+        },
+        {
+          "name": "OP1 EG LEVEL 3",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 EG LEVEL 4",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 OUTPUT LEVE",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP1 MODE",
+          "label": "",
+          "display": "RATIO",
+          "value": 0
+        },
+        {
+          "name": "OP1 F COARSE",
+          "label": "",
+          "display": "1",
+          "value": 0.0322581
+        },
+        {
+          "name": "OP1 F FINE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 OSC DETUNE",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "OP1 BREAK POINT",
+          "label": "",
+          "display": "A-1",
+          "value": 0
+        },
+        {
+          "name": "OP1 L SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 R SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 L KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP1 R KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP1 RATE SCALIN",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 A MOD SENS.",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 KEY VELOCIT",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP1 SWITCH",
+          "label": "",
+          "display": "OP1 SWITCH ON",
+          "value": 1
+        },
+        {
+          "name": "OP2 EG RATE 1",
+          "label": "",
+          "display": "25",
+          "value": 0.252525
+        },
+        {
+          "name": "OP2 EG RATE 2",
+          "label": "",
+          "display": "64",
+          "value": 0.646465
+        },
+        {
+          "name": "OP2 EG RATE 3",
+          "label": "",
+          "display": "49",
+          "value": 0.494949
+        },
+        {
+          "name": "OP2 EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP2 EG LEVEL 1",
+          "label": "",
+          "display": "50",
+          "value": 0.50505
+        },
+        {
+          "name": "OP2 EG LEVEL 2",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP2 EG LEVEL 3",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 EG LEVEL 4",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 OUTPUT LEVE",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP2 MODE",
+          "label": "",
+          "display": "RATIO",
+          "value": 0
+        },
+        {
+          "name": "OP2 F COARSE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 F FINE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 OSC DETUNE",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "OP2 BREAK POINT",
+          "label": "",
+          "display": "A-1",
+          "value": 0
+        },
+        {
+          "name": "OP2 L SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 R SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 L KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP2 R KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP2 RATE SCALIN",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 A MOD SENS.",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 KEY VELOCIT",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP2 SWITCH",
+          "label": "",
+          "display": "OP2 SWITCH ON",
+          "value": 1
+        },
+        {
+          "name": "OP3 EG RATE 1",
+          "label": "",
+          "display": "15",
+          "value": 0.151515
+        },
+        {
+          "name": "OP3 EG RATE 2",
+          "label": "",
+          "display": "64",
+          "value": 0.646465
+        },
+        {
+          "name": "OP3 EG RATE 3",
+          "label": "",
+          "display": "49",
+          "value": 0.494949
+        },
+        {
+          "name": "OP3 EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP3 EG LEVEL 1",
+          "label": "",
+          "display": "44",
+          "value": 0.444444
+        },
+        {
+          "name": "OP3 EG LEVEL 2",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP3 EG LEVEL 3",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 EG LEVEL 4",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 OUTPUT LEVE",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP3 MODE",
+          "label": "",
+          "display": "RATIO",
+          "value": 0
+        },
+        {
+          "name": "OP3 F COARSE",
+          "label": "",
+          "display": "2",
+          "value": 0.0645161
+        },
+        {
+          "name": "OP3 F FINE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 OSC DETUNE",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "OP3 BREAK POINT",
+          "label": "",
+          "display": "A-1",
+          "value": 0
+        },
+        {
+          "name": "OP3 L SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 R SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 L KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP3 R KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP3 RATE SCALIN",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 A MOD SENS.",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 KEY VELOCIT",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP3 SWITCH",
+          "label": "",
+          "display": "OP3 SWITCH ON",
+          "value": 1
+        },
+        {
+          "name": "OP4 EG RATE 1",
+          "label": "",
+          "display": "13",
+          "value": 0.131313
+        },
+        {
+          "name": "OP4 EG RATE 2",
+          "label": "",
+          "display": "64",
+          "value": 0.646465
+        },
+        {
+          "name": "OP4 EG RATE 3",
+          "label": "",
+          "display": "49",
+          "value": 0.494949
+        },
+        {
+          "name": "OP4 EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP4 EG LEVEL 1",
+          "label": "",
+          "display": "46",
+          "value": 0.464646
+        },
+        {
+          "name": "OP4 EG LEVEL 2",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP4 EG LEVEL 3",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 EG LEVEL 4",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 OUTPUT LEVE",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP4 MODE",
+          "label": "",
+          "display": "RATIO",
+          "value": 0
+        },
+        {
+          "name": "OP4 F COARSE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 F FINE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 OSC DETUNE",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "OP4 BREAK POINT",
+          "label": "",
+          "display": "A-1",
+          "value": 0
+        },
+        {
+          "name": "OP4 L SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 R SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 L KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP4 R KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP4 RATE SCALIN",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 A MOD SENS.",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 KEY VELOCIT",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP4 SWITCH",
+          "label": "",
+          "display": "OP4 SWITCH ON",
+          "value": 1
+        },
+        {
+          "name": "OP5 EG RATE 1",
+          "label": "",
+          "display": "10",
+          "value": 0.10101
+        },
+        {
+          "name": "OP5 EG RATE 2",
+          "label": "",
+          "display": "64",
+          "value": 0.646465
+        },
+        {
+          "name": "OP5 EG RATE 3",
+          "label": "",
+          "display": "49",
+          "value": 0.494949
+        },
+        {
+          "name": "OP5 EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP5 EG LEVEL 1",
+          "label": "",
+          "display": "46",
+          "value": 0.464646
+        },
+        {
+          "name": "OP5 EG LEVEL 2",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP5 EG LEVEL 3",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 EG LEVEL 4",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 OUTPUT LEVE",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP5 MODE",
+          "label": "",
+          "display": "RATIO",
+          "value": 0
+        },
+        {
+          "name": "OP5 F COARSE",
+          "label": "",
+          "display": "2",
+          "value": 0.0645161
+        },
+        {
+          "name": "OP5 F FINE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 OSC DETUNE",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "OP5 BREAK POINT",
+          "label": "",
+          "display": "A-1",
+          "value": 0
+        },
+        {
+          "name": "OP5 L SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 R SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 L KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP5 R KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP5 RATE SCALIN",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 A MOD SENS.",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 KEY VELOCIT",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP5 SWITCH",
+          "label": "",
+          "display": "OP5 SWITCH ON",
+          "value": 1
+        },
+        {
+          "name": "OP6 EG RATE 1",
+          "label": "",
+          "display": "7",
+          "value": 0.0707071
+        },
+        {
+          "name": "OP6 EG RATE 2",
+          "label": "",
+          "display": "64",
+          "value": 0.646465
+        },
+        {
+          "name": "OP6 EG RATE 3",
+          "label": "",
+          "display": "45",
+          "value": 0.454545
+        },
+        {
+          "name": "OP6 EG RATE 4",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP6 EG LEVEL 1",
+          "label": "",
+          "display": "45",
+          "value": 0.454545
+        },
+        {
+          "name": "OP6 EG LEVEL 2",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP6 EG LEVEL 3",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 EG LEVEL 4",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 OUTPUT LEVE",
+          "label": "",
+          "display": "99",
+          "value": 1
+        },
+        {
+          "name": "OP6 MODE",
+          "label": "",
+          "display": "RATIO",
+          "value": 0
+        },
+        {
+          "name": "OP6 F COARSE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 F FINE",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 OSC DETUNE",
+          "label": "",
+          "display": "0",
+          "value": 0.5
+        },
+        {
+          "name": "OP6 BREAK POINT",
+          "label": "",
+          "display": "A-1",
+          "value": 0
+        },
+        {
+          "name": "OP6 L SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 R SCALE DEP",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 L KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP6 R KEY SCALE",
+          "label": "",
+          "display": "-LN",
+          "value": 0
+        },
+        {
+          "name": "OP6 RATE SCALIN",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 A MOD SENS.",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 KEY VELOCIT",
+          "label": "",
+          "display": "0",
+          "value": 0
+        },
+        {
+          "name": "OP6 SWITCH",
+          "label": "",
+          "display": "OP6 SWITCH ON",
+          "value": 1
+        }
+      ]
+    },
+    "sampleRate": 48000,
+    "audioContextState": "running",
+    "stateTest": {
+      "capturedBytes": 5986,
+      "parameters": [
+        1,
+        0,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        0.353535,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.5,
+        0.428571,
+        1,
+        1,
+        1,
+        1,
+        0.50505,
+        0.50505,
+        0.50505,
+        0.50505,
+        0.707071,
+        0.40404,
+        0.494949,
+        1,
+        1,
+        0.929293,
+        0,
+        0,
+        1,
+        0,
+        0.0322581,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.252525,
+        0.646465,
+        0.494949,
+        1,
+        0.50505,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.151515,
+        0.646465,
+        0.494949,
+        1,
+        0.444444,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0.0645161,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.131313,
+        0.646465,
+        0.494949,
+        1,
+        0.464646,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.10101,
+        0.646465,
+        0.494949,
+        1,
+        0.464646,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0.0645161,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.0707071,
+        0.646465,
+        0.454545,
+        1,
+        0.454545,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "restoredParameters": [
+        1,
+        0,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        0.353535,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.5,
+        0.428571,
+        1,
+        1,
+        1,
+        1,
+        0.50505,
+        0.50505,
+        0.50505,
+        0.50505,
+        0.707071,
+        0.40404,
+        0.494949,
+        1,
+        1,
+        0.929293,
+        0,
+        0,
+        1,
+        0,
+        0.0322581,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.252525,
+        0.646465,
+        0.494949,
+        1,
+        0.50505,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.151515,
+        0.646465,
+        0.494949,
+        1,
+        0.444444,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0.0645161,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.131313,
+        0.646465,
+        0.494949,
+        1,
+        0.464646,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.10101,
+        0.646465,
+        0.494949,
+        1,
+        0.464646,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0.0645161,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0.0707071,
+        0.646465,
+        0.454545,
+        1,
+        0.454545,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "maxParameterError": 0
+    }
+  },
+  "error": null,
+  "stop": {
+    "attempted": true,
+    "wallSeconds": 0.10006079899903852,
+    "phase": "disabled",
+    "adapterState": "disabled",
+    "nodeReleased": true,
+    "iframeReleased": true,
+    "startEnabled": true,
+    "stopDisabled": true,
+    "audioContextState": "closed",
+    "passed": true
+  },
+  "scope": "Headless browser execution only. Playback duration and recorded underruns do not establish physical listening, hardware latency or sustained low-latency reliability.",
+  "browser": "159.0.8154.59",
+  "capabilities": {
+    "backend": "boxedwine-vst32",
+    "available": true,
+    "missing": [],
+    "architecture": "x86-32",
+    "runtimeInstalled": null
+  },
+  "firstStreamingWallSeconds": 40.76389420400119,
+  "wallSeconds": 72.69626548400083,
+  "observedPeak": 0.12584659457206726,
+  "passed": true
+}

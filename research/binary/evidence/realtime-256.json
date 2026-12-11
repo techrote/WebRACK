@@ -1,0 +1,139 @@
+{
+  "timestampUTC": "2026-12-11T16:12:50Z",
+  "browser": "159.0.8154.59",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sampleRate": 48000,
+  "block": 256,
+  "latencyFrames": 2048,
+  "scope": "headless browser software execution; no audible monitoring or physical audio loopback",
+  "records": [
+    {
+      "plugin": "PoCSynth.dll",
+      "mode": "realtime",
+      "wallSeconds": 82.397872,
+      "result": {
+        "phase": "done",
+        "plugin": "PoCSynth.dll",
+        "latency": 2048,
+        "block": 256,
+        "rate": 48000,
+        "status": "Done: 60 s streamed, 0 underrun blocks.",
+        "bootSeconds": 19.074485000000337,
+        "ping": "pong",
+        "describe": {
+          "format": "vst2",
+          "name": "PoC Synth",
+          "product": "PoC Synth VST2",
+          "vendor": "prometheos",
+          "vendorVersion": 0,
+          "uniqueId": 1346597753,
+          "version": 1,
+          "synth": true,
+          "hasEditor": false,
+          "programChunks": false,
+          "numInputs": 0,
+          "numOutputs": 2,
+          "latency": 0,
+          "blockFrames": 256,
+          "sampleRate": 48000,
+          "inPorts": [],
+          "outPorts": [
+            {
+              "name": "Main",
+              "kind": "main"
+            }
+          ],
+          "program": 0,
+          "programs": [
+            ""
+          ],
+          "params": [
+            {
+              "name": "Gain",
+              "label": "",
+              "display": "80%",
+              "value": 0.8
+            },
+            {
+              "name": "Cutoff",
+              "label": "",
+              "display": "60%",
+              "value": 0.6
+            },
+            {
+              "name": "Release",
+              "label": "",
+              "display": "20%",
+              "value": 0.2
+            }
+          ]
+        },
+        "loadMs": 707.1900000004098,
+        "audioContextState": "running",
+        "stats": {
+          "type": "stats",
+          "frames": 2887680,
+          "underruns": 0,
+          "underrunBlocks": 0,
+          "blocksPlayed": 11272,
+          "minMarginFrames": 0,
+          "published": 11280,
+          "eventsSent": 1928,
+          "dropped": 0,
+          "seconds": 60.16,
+          "processUs": {
+            "p50": 250,
+            "p90": 375,
+            "p99": 875,
+            "p999": 7425,
+            "max": 24850
+          },
+          "blockUs": 5333.333333333333,
+          "skipped": 0,
+          "maxProcessUs": 14000,
+          "wakeHist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "turnHist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6587,
+            4406,
+            197,
+            57,
+            14,
+            7,
+            10,
+            1,
+            0
+          ]
+        },
+        "capture": {
+          "blocks": 375,
+          "frames": 98048
+        }
+      }
+    }
+  ],
+  "pageErrors": []
+}

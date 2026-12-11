@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "deviceId": "simulated_s3_001",
+  "name": "S3 CONTROL LAB",
+  "firmware": "SIMULATION ONLY / WR-001",
+  "protocol": {
+    "id": "webrack-control",
+    "version": 1
+  },
+  "ports": [
+    {
+      "id": "notes",
+      "direction": "input",
+      "kind": "midi",
+      "channels": 1
+    },
+    {
+      "id": "out",
+      "direction": "output",
+      "kind": "audio",
+      "channels": 2,
+      "sampleRates": [
+        48000
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "id": "level",
+      "label": "Level",
+      "min": 0,
+      "max": 0.5,
+      "default": 0.15,
+      "step": 0.01,
+      "unit": "linear",
+      "control": "range"
+    },
+    {
+      "id": "tone",
+      "label": "Tone",
+      "min": 80,
+      "max": 8000,
+      "default": 1800,
+      "step": 10,
+      "unit": "Hz",
+      "control": "range"
+    },
+    {
+      "id": "preset",
+      "label": "Preset",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "control": "select",
+      "choices": [
+        "Copper dusk",
+        "Glass corridor",
+        "Low orbit"
+      ]
+    }
+  ],
+  "transports": [
+    "simulation"
+  ],
+  "capabilities": {
+    "notes": true,
+    "presets": true,
+    "state": true,
+    "telemetry": true
+  },
+  "latencyFrames": 256
+}

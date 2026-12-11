@@ -1,0 +1,151 @@
+{
+  "browser": "chromium",
+  "viewport": "1440x1080",
+  "mode": "live browser output and UI",
+  "checks": [
+    {
+      "name": "live worklet renders actual frames",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "filter control updates saved model",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "audio patch changes while transport plays",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected cable rerouting",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected cable removal",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "graph drag persists spatial coordinates",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "graph header keyboard movement",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "connected output jack remains clickable",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "CV patch preserves distinct port identities",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "polyphonic piano-roll editing",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "automation lane edit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "offline stereo 48k WAV download",
+      "passed": true,
+      "detail": {
+        "bytes": 1645760
+      }
+    },
+    {
+      "name": "live output recording download",
+      "passed": true,
+      "detail": {
+        "name": "webrack-live.webm",
+        "bytes": 12719
+      }
+    },
+    {
+      "name": "portable project export",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "factory session swap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project import restores complete state",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "invalid import preserves active project",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "missing backend state and routing are preserved explicitly",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "device duplication",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "undo graph edit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "explicit Web Audio reference playback",
+      "passed": true,
+      "detail": {
+        "mode": "Web Audio reference",
+        "state": "running",
+        "sampleRate": 48000,
+        "baseLatency": 0.010020833333333333,
+        "outputLatency": 0.032,
+        "stats": {
+          "peak": 0.0112418532371521,
+          "rms": 0.005636356459174301
+        }
+      }
+    },
+    {
+      "name": "audio context shutdown",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no uncaught page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "pageErrors": [],
+  "evaluatedAtUTC": "2026-12-11T16:36:18.041367+00:00",
+  "sourceCommit": "6da543981a66a1237f7c8ca23590718b410d8dd5",
+  "sourceFilesSha256": {
+    "index.html": "11ae595fcfecc3447499be2d85a93a1cc90e2c68f70132b7fc01e4695ba783f3",
+    "src/app.js": "97a50b13753331f272b6825b084f2e69822fea7891bf987df0ead95628ff99e6",
+    "src/audio.js": "232f1f46147e99117aa8397c0845e6c09eaa7792e88c08b404dd902a42083748",
+    "src/dsp/core.js": "01abc2e1bf51a1388e7bf8ac1348efcaa8f1f2af217c29303b712bf48bfcf544",
+    "src/dsp/render-worker.js": "ab185ae0fc39551aa742a123e7a8b9aa91040ea79ade282ebf2ff8e65ce9d8f5",
+    "src/dsp/worklet.js": "075b5087c8d86f591babb1cec6cb28f742c9cb016e5f5ba565d002e0801a268e",
+    "src/graph.js": "b5d1a2d75b73baabc054d9a32d54879bc187413ed64745e723bd20ae3a681fc3",
+    "style.css": "2cf1a81160f1d75d5d5a64261fda3dfdd9805840adf69284c314a42d65c70164"
+  },
+  "browserVersion": "159.0.8154.59"
+}

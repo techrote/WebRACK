@@ -1,0 +1,1188 @@
+{
+  "sourceCommit": "c3de11f4fdc451578fd66817277b4acb03b3fc07",
+  "timestampUTC": "2026-12-11T17:37:25Z",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "plugin": "PoCSynth.vst3",
+  "workingTreeChanges": " M src/app.js\n M src/audio.js\n M src/runtime/plugin-rack-panel.js\n M tools/qualify-external-rack.py\n?? evidence/external-rack/\n",
+  "sourceFilesSHA256": {
+    "src/app.js": "ddd59411dccbb3df9c71eebf295ee246bce41f6595761d13426330fbe2057f16",
+    "src/audio.js": "0082d1ee09734f0d278d6a1adb18036f392bafed41f9740daaea5ed7cc801892",
+    "src/backends/binary-offline-worker.js": "308911b94a88200c926210a4a43daaba1795a3437247d3ac8c58d6bb434793f4",
+    "src/backends/binary-panel.js": "d8f214e5a854f35d9770a6cd6805b416b5e310ccdc96ab60d81f5cd682a309a0",
+    "src/backends/binary-protocol.js": "93e734f1592b1c546e61422f105e20dc3b27293a2b3bc42e593bfdeaca4fa758",
+    "src/backends/binary-worklet.js": "7d6822dc022c681ace52ce511559fc6f470526890557cb5b40da28dd6ab73e0c",
+    "src/backends/binary.js": "6883535128cb187c3ee2ba694b12e7b1c9e22eadc1c9e2b2e95f37d00ecb97e3",
+    "src/capabilities.js": "af438a049cf35f09f68982c7084e74d2ce83dc6d374130879fa34e6dffb65bf6",
+    "src/dsp/core.js": "20e3b59f19d46eca87e4bcbdfe1c17ce2140fa97f3aa1119eb6523cae7466277",
+    "src/dsp/embedded-delay.js": "3d51dacff6700aae0960386e9372dbc703d0263240bd2a017053410b4127a879",
+    "src/dsp/render-worker.js": "ab185ae0fc39551aa742a123e7a8b9aa91040ea79ade282ebf2ff8e65ce9d8f5",
+    "src/dsp/worklet.js": "b62f43a7558058443f7c6abd14ba67d787c147f75f2338c81787f33fb5d56798",
+    "src/factories.js": "6f1357d6b1c6e9b52c1bff77bebef8ccd65d5a88c19385ab711927008dce6ba3",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/hardware/audio-devices.js": "b912afdd1b003124a7404a412113e6d824a15584a37591ba7ba5d4d9ac8954cf",
+    "src/hardware/buffering.js": "863cf26fe4bae9d80df3c82b731f82f8826ec2c99d46451dbc210e4d6cbe49d1",
+    "src/hardware/controller.js": "0bb1d676b7a81304c08fb389fcd0bf0d47144061ea601df03d06abde5ddf032b",
+    "src/hardware/hid.js": "117cf3f6912403c74fb01faa78396d4c6402d15afa540bf7c93071fb41748c61",
+    "src/hardware/index.js": "a0df751a0eb9da1a14fb91904e8ef8a79e330bf1b6e80b532234a75787f0c769",
+    "src/hardware/manifest.js": "4f8d580f9ec04865f35eef450f939c077f311a9cfc1d1168e2eda6ac328c7169",
+    "src/hardware/midi.js": "7be9abc87bdb6d0d9cd6bd93ccb4c21d6fc56f5abd5294ae9b121ccd9651ee00",
+    "src/hardware/panel.js": "2330c5d9d06032423acb9e2c57b357431eba477368c0ac275cd3a9e2f23fb319",
+    "src/hardware/protocol.js": "bed6177f5a34a324cf74acc5c85a220a8b7ec1c8ac50554236a9d95f5cf610be",
+    "src/hardware/serial.js": "ff2e9f6d5277fa43df41aae09709b61e93a3a59b54e02e8d9cd29897e033b3ca",
+    "src/hardware/simulator.js": "3a2e875ce503382dd7ca2d8a553460ee978d4d54d727191d5d275268e09eca26",
+    "src/runtime/backend-registry.js": "ac3b7d785914812eb5bc66af92504f85510c4061e7d82c784ace38d99715eb02",
+    "src/runtime/external-devices.js": "fdfbd649330a7b0fe2e5f2df31f34ec517d11b31bcf8ea3893613913e0b94493",
+    "src/runtime/hardware-rack-panel.js": "ef99ee947f7375c0456320324c5db2af56e4287796451d52d7febd798406aca8",
+    "src/runtime/plugin-rack-panel.js": "c11e31a03f6f650e80343f6b104d879d08cf0dc2c25ac3121b72c801a68a0c21",
+    "src/runtime/send-routing.js": "ac20756bfa80dba0edc36237bfa000b5e81184444bc7d302bb6b61ae82472be2",
+    "src/visualizer.js": "84939844530bec27bdf697acb880889f39c9c57f5f352acc327eb2469c2ffb71"
+  },
+  "scope": "Actual browser guest and shared AudioWorklet PCM. Physical listening, hardware xruns and loopback latency are NOT-RUN.",
+  "checks": [
+    {
+      "name": "Genuine Windows fixture is attached to the shared 48 kHz AudioWorklet",
+      "result": "PASS",
+      "evidence": {
+        "project": {
+          "version": 2,
+          "name": "Actual Windows VST3 through the shared rack",
+          "tempo": 112,
+          "steps": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "nodes": [
+            {
+              "id": "seq",
+              "type": "sequencer",
+              "backend": "audio-worklet",
+              "enabled": true,
+              "collapsed": false,
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "gate": 0.65,
+                "velocity": 0.7,
+                "transpose": 0
+              },
+              "pattern": [
+                48,
+                null,
+                55,
+                null,
+                60,
+                null,
+                55,
+                null,
+                46,
+                null,
+                53,
+                null,
+                58,
+                null,
+                53,
+                null
+              ]
+            },
+            {
+              "id": "mix",
+              "type": "mixer",
+              "backend": "audio-worklet",
+              "enabled": true,
+              "collapsed": false,
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "level": 0.7,
+                "pan": 0
+              }
+            },
+            {
+              "id": "filter",
+              "type": "filter",
+              "backend": "audio-worklet",
+              "enabled": true,
+              "collapsed": false,
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "cutoff": 14000,
+                "q": 0.8
+              }
+            },
+            {
+              "id": "echo",
+              "type": "delay",
+              "backend": "audio-worklet",
+              "enabled": true,
+              "collapsed": false,
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "time": 0.2679,
+                "feedback": 0,
+                "mix": 0
+              }
+            },
+            {
+              "id": "out",
+              "type": "master",
+              "backend": "audio-worklet",
+              "enabled": true,
+              "collapsed": false,
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "level": 0.3
+              }
+            },
+            {
+              "id": "vst_1",
+              "type": "vst3",
+              "backend": "boxedwine",
+              "name": "PoC Synth VST3",
+              "description": "Windows 32-bit VST experiment \u00b7 buffered guest DSP",
+              "color": "#af95c6",
+              "enabled": true,
+              "collapsed": false,
+              "position": {
+                "x": 60,
+                "y": 600
+              },
+              "params": {
+                "p0": 0.8,
+                "p1": 0.6,
+                "p2": 0.2
+              },
+              "parameterSpecs": {
+                "p0": {
+                  "label": "Gain",
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.001,
+                  "initial": 0.8,
+                  "unit": "",
+                  "control": "range"
+                },
+                "p1": {
+                  "label": "Cutoff",
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.001,
+                  "initial": 0.6,
+                  "unit": "",
+                  "control": "range"
+                },
+                "p2": {
+                  "label": "Release",
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.001,
+                  "initial": 0.2,
+                  "unit": "",
+                  "control": "range"
+                }
+              },
+              "ports": {
+                "inputs": [
+                  {
+                    "id": "notes",
+                    "kind": "midi",
+                    "maxConnections": 1
+                  }
+                ],
+                "outputs": [
+                  {
+                    "id": "out",
+                    "kind": "audio",
+                    "channels": 2,
+                    "maxConnections": 1
+                  }
+                ]
+              },
+              "latencySamples": 5056,
+              "state": {
+                "plugin": "PoCSynth.vst3",
+                "runtimeCommit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+                "renderAheadFrames": 4096,
+                "controlAllowanceFrames": 960,
+                "architecture": "x86-32",
+                "requiresExplicitStart": true
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from": "mix",
+              "output": "out",
+              "to": "filter",
+              "input": "in",
+              "kind": "audio"
+            },
+            {
+              "from": "filter",
+              "output": "out",
+              "to": "echo",
+              "input": "in",
+              "kind": "audio"
+            },
+            {
+              "from": "echo",
+              "output": "out",
+              "to": "out",
+              "input": "in",
+              "kind": "audio"
+            },
+            {
+              "from": "vst_1",
+              "output": "out",
+              "to": "mix",
+              "input": "in",
+              "kind": "audio"
+            },
+            {
+              "from": "seq",
+              "output": "notes",
+              "to": "vst_1",
+              "input": "notes",
+              "kind": "midi"
+            }
+          ],
+          "automation": []
+        },
+        "view": "front",
+        "editor": "steps",
+        "trackId": "seq",
+        "playing": false,
+        "recording": "inactive",
+        "engine": {
+          "mode": "AudioWorklet",
+          "state": "running",
+          "sampleRate": 48000,
+          "baseLatency": 0.010020833333333333,
+          "outputLatency": 0.032,
+          "compensationSamples": 5056,
+          "stats": {
+            "type": "meter",
+            "step": -1,
+            "peak": 0,
+            "rms": 0,
+            "frame": 1016704,
+            "frames": 6144,
+            "blocks": 48,
+            "quantum": 128,
+            "oversizedBlocks": 0,
+            "clipped": 0,
+            "voices": 0,
+            "nonFinite": 0,
+            "eventDrops": 0,
+            "nodes": [
+              {
+                "id": "seq",
+                "peak": 0
+              },
+              {
+                "id": "mix",
+                "peak": 0
+              },
+              {
+                "id": "filter",
+                "peak": 0
+              },
+              {
+                "id": "echo",
+                "peak": 0
+              },
+              {
+                "id": "out",
+                "peak": 0
+              },
+              {
+                "id": "vst_1",
+                "peak": 0
+              }
+            ],
+            "externalEventDrops": 0,
+            "externalFaults": 0
+          },
+          "externalMetrics": {
+            "eventDrops": 0,
+            "faults": 0
+          },
+          "bindings": [
+            {
+              "id": "vst_1",
+              "label": "ACTIVE GUEST DSP \u00b7 BUFFERED",
+              "binding": {
+                "state": "active",
+                "attached": true,
+                "latencySamples": 5056,
+                "generation": 1
+              }
+            }
+          ]
+        },
+        "capabilities": {
+          "secureContext": true,
+          "audio": true,
+          "audioWorklet": true,
+          "wasm": true,
+          "wasmSIMD": true,
+          "sharedMemory": true,
+          "crossOriginIsolated": true,
+          "serial": true,
+          "hid": true,
+          "midi": true,
+          "mediaCapture": true,
+          "outputSelection": true,
+          "mediaOutputSelection": true,
+          "audioRecording": true,
+          "audioContext": true,
+          "webAssembly": true,
+          "sharedArrayBuffer": true,
+          "webSerial": true,
+          "webHID": true,
+          "webMIDI": true,
+          "webUSB": true,
+          "mediaDevices": true,
+          "liveRecording": true
+        },
+        "backends": [
+          {
+            "id": "audio-worklet",
+            "name": "Browser DSP",
+            "available": true,
+            "stage": "implemented",
+            "reason": "Local worklet; shared memory not required"
+          },
+          {
+            "id": "web-audio",
+            "name": "Web Audio reference",
+            "available": true,
+            "stage": "implemented",
+            "reason": "Explicit reduced-feature reference path"
+          },
+          {
+            "id": "boxedwine",
+            "name": "Windows VST experiment",
+            "available": true,
+            "stage": "optional",
+            "reason": "Requires separately installed pinned 32-bit runtime and explicit start"
+          },
+          {
+            "id": "esp32s3",
+            "name": "Physical DSP",
+            "available": true,
+            "stage": "experimental",
+            "reason": "Device permission and matching firmware required; audio transport is separate"
+          },
+          {
+            "id": "wam",
+            "name": "WAM plugins",
+            "available": false,
+            "stage": "planned",
+            "reason": "No WAM adapter installed"
+          },
+          {
+            "id": "webclap",
+            "name": "WebCLAP plugins",
+            "available": false,
+            "stage": "planned",
+            "reason": "No WebCLAP adapter installed"
+          },
+          {
+            "id": "native-bridge",
+            "name": "Native companion",
+            "available": false,
+            "stage": "planned",
+            "reason": "No companion installed"
+          },
+          {
+            "id": "network-dsp",
+            "name": "Network audio",
+            "available": false,
+            "stage": "planned",
+            "reason": "Native UDP is not exposed to this browser app"
+          }
+        ],
+        "hardware": null,
+        "binary": {
+          "state": "active",
+          "stage": "streaming",
+          "reason": "Guest DSP is connected to the editable rack. Press Play or choose this instrument for live notes.",
+          "backend": "boxedwine-vst32",
+          "metrics": {
+            "bootMs": 20027.125,
+            "loadMs": 771.8000000007451,
+            "bufferingFrames": 4096,
+            "pluginLatencyFrames": 0
+          },
+          "architecture": "x86-32",
+          "deviceId": "vst_1",
+          "runtimeInstalled": true
+        }
+      }
+    },
+    {
+      "name": "Shared sequencer drives guest notes through native mixer, filter, delay and master",
+      "result": "PASS",
+      "evidence": {
+        "audio": {
+          "maxPeak": 0.0350422545525581,
+          "lastPeak": 0.02342869594724128,
+          "observations": [
+            0.01583241046252089,
+            0.01963690852723147,
+            0.0154805944065158,
+            0.02310543711896169,
+            0.02451678622062797,
+            0.013130091522735648,
+            0.022077065360834452,
+            0.023831998372802345,
+            0.0238272405425064,
+            0.012237954539819464,
+            0.01787726125896547,
+            0.024169836849172153,
+            0.015960033791867518,
+            0.022175217347398055,
+            0.009762588344808646,
+            0.008482481687324068,
+            0.016369131033399948,
+            0.017572647956810076,
+            0.0222440267556104,
+            0.018398290051697932,
+            0.027205382922028207,
+            0.018901381187258325,
+            0.020475994085541956,
+            0.0215827324783499,
+            0.016073900671198776,
+            0.014528164659959573,
+            0.015821727717297687,
+            0.024677172845211922,
+            0.03363510060804735,
+            0.01907624685548506,
+            0.017840004261596258,
+            0.011211594892294851,
+            0.021491089527164838,
+            0.013064139690663888,
+            0.01104800143995195,
+            0.019711485403328444,
+            0.021017930704689793,
+            0.016450530957800608,
+            0.016703361862180646,
+            0.010571283791944852,
+            0.014482235927711928,
+            0.016070879636696987,
+            0.02184887355913923,
+            0.021685386736250884,
+            0.024758368524947078,
+            0.013464787070511146,
+            0.02301146430029274,
+            0.02869858671590875,
+            0.024673940957970705,
+            0.026808398740856214,
+            0.013451532171097937,
+            0.019926004146987066,
+            0.024782515319025276,
+            0.01802172090766336,
+            0.028691443635603126,
+            0.007615164466395532,
+            0.013900256256832767,
+            0.012715859338281614,
+            0.027872312672120227,
+            0.0350422545525581,
+            0.010706207180043115,
+            0.023929660066567476,
+            0.012434494103349743,
+            0.020025282968324894,
+            0.023400345636563884,
+            0.01809799817326712,
+            0.021930703162113672,
+            0.015481458879941302,
+            0.023770101199097015,
+            0.011960746591730492,
+            0.0253577716372328,
+            0.01683772382150916,
+            0.015870079668130796,
+            0.03472406369451482,
+            0.022753077352518202,
+            0.024722489675975675,
+            0.029679645193510292,
+            0.026666605094065345,
+            0.019500782303374212,
+            0.016817917212094444,
+            0.016461705690743553,
+            0.01598425406345587,
+            0.020938433310995427,
+            0.022807691403578714,
+            0.021249744525312544,
+            0.028202096681783757,
+            0.01256985915312119,
+            0.018434205592992272,
+            0.02960855570289724,
+            0.02189461235897025,
+            0.024432724804144594,
+            0.009956403468119853,
+            0.020116283280022667,
+            0.026284039268837364,
+            0.013640713043734837,
+            0.02342869594724128
+          ]
+        },
+        "engine": {
+          "mode": "AudioWorklet",
+          "state": "running",
+          "sampleRate": 48000,
+          "baseLatency": 0.010020833333333333,
+          "outputLatency": 0.032,
+          "compensationSamples": 5056,
+          "stats": {
+            "type": "meter",
+            "step": 1,
+            "peak": 0.02342869594724128,
+            "rms": 0.011811512586126595,
+            "frame": 1753984,
+            "frames": 743424,
+            "blocks": 5808,
+            "quantum": 128,
+            "oversizedBlocks": 0,
+            "clipped": 0,
+            "voices": 0,
+            "nonFinite": 0,
+            "eventDrops": 0,
+            "nodes": [
+              {
+                "id": "seq",
+                "peak": 0
+              },
+              {
+                "id": "mix",
+                "peak": 0.0789850503206253
+              },
+              {
+                "id": "filter",
+                "peak": 0.07854418456554413
+              },
+              {
+                "id": "echo",
+                "peak": 0.07854418456554413
+              },
+              {
+                "id": "out",
+                "peak": 0.02356325462460518
+              },
+              {
+                "id": "vst_1",
+                "peak": 0.15957389771938324
+              }
+            ],
+            "externalEventDrops": 0,
+            "externalFaults": 0
+          },
+          "externalMetrics": {
+            "eventDrops": 0,
+            "faults": 0
+          },
+          "bindings": [
+            {
+              "id": "vst_1",
+              "label": "ACTIVE GUEST DSP \u00b7 BUFFERED",
+              "binding": {
+                "state": "active",
+                "attached": true,
+                "latencySamples": 5056,
+                "generation": 1
+              }
+            }
+          ]
+        },
+        "guest": {
+          "state": "active",
+          "stage": "streaming",
+          "reason": "PoC Synth VST3 is processing",
+          "backend": "boxedwine-vst32",
+          "metrics": {
+            "bootMs": 20027.125,
+            "loadMs": 771.8000000007451,
+            "bufferingFrames": 4096,
+            "pluginLatencyFrames": 0,
+            "stream": {
+              "type": "stats",
+              "frames": 720000,
+              "seconds": 15,
+              "underrunFrames": 0,
+              "underrunBlocks": 0,
+              "droppedEvents": 0,
+              "nonfinite": 0,
+              "peak": 0.28121811151504517,
+              "guestBlockFrames": 256,
+              "bufferingFrames": 4096,
+              "lateEventCount": 0,
+              "maxLateFrames": 0,
+              "serviceMicros": {
+                "p50": 275,
+                "p99": 750,
+                "max": 27534
+              },
+              "skipped": 0,
+              "guestMaxProcessUs": 9000
+            }
+          },
+          "architecture": "x86-32",
+          "deviceId": "vst_1",
+          "runtimeInstalled": true
+        }
+      }
+    },
+    {
+      "name": "Removing the visible guest audio cable silences master",
+      "result": "PASS",
+      "evidence": {
+        "maxPeak": 0,
+        "lastPeak": 0,
+        "observations": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Reconnecting the visible cable restores actual guest PCM",
+      "result": "PASS",
+      "evidence": null
+    },
+    {
+      "name": "Generated plugin Gain control changes actual Windows processor output",
+      "result": "PASS",
+      "evidence": {
+        "zeroGain": {
+          "maxPeak": 1.4578789257093734e-16,
+          "lastPeak": 8.980538850360302e-36,
+          "observations": [
+            1.4578789257093734e-16,
+            6.84204323532789e-19,
+            3.2110729367541543e-21,
+            5.757692109008029e-23,
+            2.702170780496766e-25,
+            1.2681690491137601e-27,
+            2.273921231559228e-29,
+            1.0671851486218578e-31,
+            1.913542180478069e-33,
+            8.980538850360302e-36
+          ]
+        },
+        "restored": {
+          "type": "meter",
+          "step": 15,
+          "peak": 0.026392980041270695,
+          "rms": 0.015889625871904615,
+          "frame": 2047488,
+          "frames": 149504,
+          "blocks": 1168,
+          "quantum": 128,
+          "oversizedBlocks": 0,
+          "clipped": 0,
+          "voices": 0,
+          "nonFinite": 0,
+          "eventDrops": 0,
+          "nodes": [
+            {
+              "id": "seq",
+              "peak": 0
+            },
+            {
+              "id": "mix",
+              "peak": 0.0901670828461647
+            },
+            {
+              "id": "filter",
+              "peak": 0.08968516439199448
+            },
+            {
+              "id": "echo",
+              "peak": 0.08968516439199448
+            },
+            {
+              "id": "out",
+              "peak": 0.026905549690127373
+            },
+            {
+              "id": "vst_1",
+              "peak": 0.1821650117635727
+            }
+          ],
+          "externalEventDrops": 0,
+          "externalFaults": 0
+        }
+      }
+    }
+  ],
+  "pageErrors": [],
+  "browserEvents": [],
+  "result": "FAIL",
+  "browserVersion": "159.0.8154.59",
+  "chromiumDefaultArgsRemoved": [
+    "--disable-dev-shm-usage"
+  ],
+  "startWallSeconds": 21.45999067199955,
+  "deviceId": "vst_1",
+  "lastDiagnostics": {
+    "project": {
+      "version": 2,
+      "name": "Actual Windows VST3 through the shared rack",
+      "tempo": 112,
+      "steps": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "nodes": [
+        {
+          "id": "seq",
+          "type": "sequencer",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "params": {
+            "gate": 0.65,
+            "velocity": 0.7,
+            "transpose": 0
+          },
+          "pattern": [
+            48,
+            null,
+            55,
+            null,
+            60,
+            null,
+            55,
+            null,
+            46,
+            null,
+            53,
+            null,
+            58,
+            null,
+            53,
+            null
+          ]
+        },
+        {
+          "id": "mix",
+          "type": "mixer",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "params": {
+            "level": 0.7,
+            "pan": 0
+          }
+        },
+        {
+          "id": "filter",
+          "type": "filter",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "params": {
+            "cutoff": 14000,
+            "q": 0.8
+          }
+        },
+        {
+          "id": "echo",
+          "type": "delay",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "params": {
+            "time": 0.2679,
+            "feedback": 0,
+            "mix": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "master",
+          "backend": "audio-worklet",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "params": {
+            "level": 0.3
+          }
+        },
+        {
+          "id": "vst_1",
+          "type": "vst3",
+          "backend": "boxedwine",
+          "name": "PoC Synth VST3",
+          "description": "Windows 32-bit VST experiment \u00b7 buffered guest DSP",
+          "color": "#af95c6",
+          "enabled": true,
+          "collapsed": false,
+          "position": {
+            "x": 60,
+            "y": 600
+          },
+          "params": {
+            "p0": 1,
+            "p1": 0.6,
+            "p2": 0.2
+          },
+          "parameterSpecs": {
+            "p0": {
+              "label": "Gain",
+              "min": 0,
+              "max": 1,
+              "step": 0.001,
+              "initial": 0.8,
+              "unit": "",
+              "control": "range"
+            },
+            "p1": {
+              "label": "Cutoff",
+              "min": 0,
+              "max": 1,
+              "step": 0.001,
+              "initial": 0.6,
+              "unit": "",
+              "control": "range"
+            },
+            "p2": {
+              "label": "Release",
+              "min": 0,
+              "max": 1,
+              "step": 0.001,
+              "initial": 0.2,
+              "unit": "",
+              "control": "range"
+            }
+          },
+          "ports": {
+            "inputs": [
+              {
+                "id": "notes",
+                "kind": "midi",
+                "maxConnections": 1
+              }
+            ],
+            "outputs": [
+              {
+                "id": "out",
+                "kind": "audio",
+                "channels": 2,
+                "maxConnections": 1
+              }
+            ]
+          },
+          "latencySamples": 5056,
+          "state": {
+            "plugin": "PoCSynth.vst3",
+            "runtimeCommit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+            "renderAheadFrames": 4096,
+            "controlAllowanceFrames": 960,
+            "architecture": "x86-32",
+            "requiresExplicitStart": true
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "mix",
+          "output": "out",
+          "to": "filter",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "filter",
+          "output": "out",
+          "to": "echo",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "echo",
+          "output": "out",
+          "to": "out",
+          "input": "in",
+          "kind": "audio"
+        },
+        {
+          "from": "seq",
+          "output": "notes",
+          "to": "vst_1",
+          "input": "notes",
+          "kind": "midi"
+        },
+        {
+          "from": "vst_1",
+          "output": "out",
+          "to": "mix",
+          "input": "in",
+          "kind": "audio"
+        }
+      ],
+      "automation": []
+    },
+    "view": "front",
+    "editor": "steps",
+    "trackId": "vst_1",
+    "playing": false,
+    "recording": "inactive",
+    "engine": {
+      "mode": "AudioWorklet",
+      "state": "running",
+      "sampleRate": 48000,
+      "baseLatency": 0.010020833333333333,
+      "outputLatency": 0.032,
+      "compensationSamples": 5056,
+      "stats": {
+        "type": "meter",
+        "step": -1,
+        "peak": 0.00014475328575220818,
+        "rms": 9.420192355006421e-05,
+        "frame": 2174464,
+        "frames": 276480,
+        "blocks": 2160,
+        "quantum": 128,
+        "oversizedBlocks": 0,
+        "clipped": 0,
+        "voices": 0,
+        "nonFinite": 0,
+        "eventDrops": 0,
+        "nodes": [
+          {
+            "id": "seq",
+            "peak": 0
+          },
+          {
+            "id": "mix",
+            "peak": 0.0004956218763254583
+          },
+          {
+            "id": "filter",
+            "peak": 0.000492861436214298
+          },
+          {
+            "id": "echo",
+            "peak": 0.000492861436214298
+          },
+          {
+            "id": "out",
+            "peak": 0.0001478584308642894
+          },
+          {
+            "id": "vst_1",
+            "peak": 0.0010013073915615678
+          }
+        ],
+        "externalEventDrops": 0,
+        "externalFaults": 0
+      },
+      "externalMetrics": {
+        "eventDrops": 0,
+        "faults": 0
+      },
+      "bindings": [
+        {
+          "id": "vst_1",
+          "label": "ACTIVE GUEST DSP \u00b7 BUFFERED",
+          "binding": {
+            "state": "active",
+            "attached": true,
+            "latencySamples": 5056,
+            "generation": 1
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "secureContext": true,
+      "audio": true,
+      "audioWorklet": true,
+      "wasm": true,
+      "wasmSIMD": true,
+      "sharedMemory": true,
+      "crossOriginIsolated": true,
+      "serial": true,
+      "hid": true,
+      "midi": true,
+      "mediaCapture": true,
+      "outputSelection": true,
+      "mediaOutputSelection": true,
+      "audioRecording": true,
+      "audioContext": true,
+      "webAssembly": true,
+      "sharedArrayBuffer": true,
+      "webSerial": true,
+      "webHID": true,
+      "webMIDI": true,
+      "webUSB": true,
+      "mediaDevices": true,
+      "liveRecording": true
+    },
+    "backends": [
+      {
+        "id": "audio-worklet",
+        "name": "Browser DSP",
+        "available": true,
+        "stage": "implemented",
+        "reason": "Local worklet; shared memory not required"
+      },
+      {
+        "id": "web-audio",
+        "name": "Web Audio reference",
+        "available": true,
+        "stage": "implemented",
+        "reason": "Explicit reduced-feature reference path"
+      },
+      {
+        "id": "boxedwine",
+        "name": "Windows VST experiment",
+        "available": true,
+        "stage": "optional",
+        "reason": "Requires separately installed pinned 32-bit runtime and explicit start"
+      },
+      {
+        "id": "esp32s3",
+        "name": "Physical DSP",
+        "available": true,
+        "stage": "experimental",
+        "reason": "Device permission and matching firmware required; audio transport is separate"
+      },
+      {
+        "id": "wam",
+        "name": "WAM plugins",
+        "available": false,
+        "stage": "planned",
+        "reason": "No WAM adapter installed"
+      },
+      {
+        "id": "webclap",
+        "name": "WebCLAP plugins",
+        "available": false,
+        "stage": "planned",
+        "reason": "No WebCLAP adapter installed"
+      },
+      {
+        "id": "native-bridge",
+        "name": "Native companion",
+        "available": false,
+        "stage": "planned",
+        "reason": "No companion installed"
+      },
+      {
+        "id": "network-dsp",
+        "name": "Network audio",
+        "available": false,
+        "stage": "planned",
+        "reason": "Native UDP is not exposed to this browser app"
+      }
+    ],
+    "hardware": null,
+    "binary": {
+      "state": "active",
+      "stage": "streaming",
+      "reason": "PoC Synth VST3 is processing",
+      "backend": "boxedwine-vst32",
+      "metrics": {
+        "bootMs": 20027.125,
+        "loadMs": 771.8000000007451,
+        "bufferingFrames": 4096,
+        "pluginLatencyFrames": 0,
+        "stream": {
+          "type": "stats",
+          "frames": 1152000,
+          "seconds": 24,
+          "underrunFrames": 0,
+          "underrunBlocks": 0,
+          "droppedEvents": 0,
+          "nonfinite": 0,
+          "peak": 0.31788939237594604,
+          "guestBlockFrames": 256,
+          "bufferingFrames": 4096,
+          "lateEventCount": 0,
+          "maxLateFrames": 0,
+          "serviceMicros": {
+            "p50": 275,
+            "p99": 675,
+            "max": 27534
+          },
+          "skipped": 0,
+          "guestMaxProcessUs": 9000
+        }
+      },
+      "architecture": "x86-32",
+      "deviceId": "vst_1",
+      "runtimeInstalled": true
+    }
+  },
+  "error": "AssertionError: {'maxPeak': 0.005214903069554667, 'lastPeak': 0.00014475328575220818, 'observations': [0.005214903069554667, 0.002849925601260153, 0.0030949993548386318, 0.0015428990496197204, 0.000863591023933553, 0.0006298012591513516, 0.00047568909774327236, 0.00034072939020195534, 0.00026919648243101726, 0.00014475328575220818]}",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/0fd4b63770c6/WebRACK/tools/qualify-external-rack.py\", line 111, in main\n    page.locator('#panic').click();page.keyboard.up('a');page.wait_for_timeout(800);panic=measure(page);assert panic['maxPeak']<1e-5,panic\n                                                                                                               ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'maxPeak': 0.005214903069554667, 'lastPeak': 0.00014475328575220818, 'observations': [0.005214903069554667, 0.002849925601260153, 0.0030949993548386318, 0.0015428990496197204, 0.000863591023933553, 0.0006298012591513516, 0.00047568909774327236, 0.00034072939020195534, 0.00026919648243101726, 0.00014475328575220818]}\n"
+}

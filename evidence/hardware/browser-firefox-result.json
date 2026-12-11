@@ -1,0 +1,28 @@
+{
+  "status": "PARTIAL",
+  "scope": "Actual firefox DOM and browser AudioContext; deterministic protocol simulation only",
+  "browser": "153.0",
+  "checks": [
+    "Real module mount and asynchronous manifest negotiation",
+    "Manifest-generated control acknowledges value 2400",
+    "Explicit simulation telemetry",
+    "Device-state JSON download and import round trip",
+    "Hot-unplug disables controls; explicit reconnect negotiates again",
+    "640 px layout has no horizontal page overflow"
+  ],
+  "audioContextObservation": "Audio context did not start; check browser and OS output settings",
+  "pageErrors": [],
+  "capabilities": {
+    "secureContext": true,
+    "serial": true,
+    "hid": false,
+    "midi": true,
+    "capture": true,
+    "output": false
+  },
+  "physicalSerial": "NOT-RUN",
+  "physicalHid": "NOT-RUN",
+  "physicalMidi": "NOT-RUN",
+  "physicalAudio": "NOT-RUN",
+  "audibleListening": "NOT-RUN"
+}

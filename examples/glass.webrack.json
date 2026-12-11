@@ -1,0 +1,294 @@
+{
+  "version": 2,
+  "name": "Glass observatory",
+  "tempo": 86,
+  "steps": [
+    48,
+    null,
+    55,
+    60,
+    48,
+    null,
+    58,
+    null,
+    51,
+    null,
+    55,
+    63,
+    46,
+    null,
+    53,
+    null
+  ],
+  "nodes": [
+    {
+      "id": "seq",
+      "type": "sequencer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 60
+      },
+      "params": {
+        "gate": 0.65,
+        "velocity": 0.7,
+        "transpose": 0
+      },
+      "pattern": [
+        48,
+        null,
+        60,
+        null,
+        55,
+        null,
+        63,
+        null,
+        46,
+        null,
+        58,
+        null,
+        53,
+        null,
+        62,
+        null
+      ]
+    },
+    {
+      "id": "s1",
+      "type": "synth",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 60
+      },
+      "params": {
+        "level": 0.21,
+        "attack": 0.04,
+        "decay": 0.6,
+        "release": 0.5,
+        "wave": 1,
+        "detune": 4
+      }
+    },
+    {
+      "id": "f1",
+      "type": "filter",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 60
+      },
+      "params": {
+        "cutoff": 3900,
+        "q": 0.6
+      }
+    },
+    {
+      "id": "d1",
+      "type": "delay",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 270
+      },
+      "params": {
+        "time": 0.349,
+        "feedback": 0.48,
+        "mix": 0.32
+      }
+    },
+    {
+      "id": "fm1",
+      "type": "fm",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 270
+      },
+      "params": {
+        "level": 0.16,
+        "ratio": 3.5,
+        "index": 1.7,
+        "decay": 1.4
+      },
+      "pattern": [
+        [
+          60,
+          67,
+          72
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          58,
+          65,
+          70
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "r1",
+      "type": "reverb",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 270
+      },
+      "params": {
+        "size": 0.9,
+        "damping": 0.4,
+        "mix": 0.45
+      }
+    },
+    {
+      "id": "ch1",
+      "type": "chorus",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 1040,
+        "y": 200
+      },
+      "params": {
+        "rate": 0.8,
+        "depth": 0.35,
+        "mix": 0.3
+      }
+    },
+    {
+      "id": "mod1",
+      "type": "lfo",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 480
+      },
+      "params": {
+        "rate": 0.08,
+        "depth": 0.16
+      }
+    },
+    {
+      "id": "mix",
+      "type": "mixer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 480
+      },
+      "params": {
+        "level": 0.8,
+        "pan": 0
+      }
+    },
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 480
+      },
+      "params": {
+        "level": 0.3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "seq",
+      "output": "notes",
+      "to": "s1",
+      "input": "notes",
+      "kind": "midi"
+    },
+    {
+      "from": "s1",
+      "output": "out",
+      "to": "f1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "f1",
+      "output": "out",
+      "to": "d1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "d1",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "fm1",
+      "output": "out",
+      "to": "r1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "mix",
+      "output": "out",
+      "to": "out",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "mod1",
+      "output": "out",
+      "to": "f1",
+      "input": "cv:cutoff",
+      "kind": "cv"
+    },
+    {
+      "from": "r1",
+      "output": "out",
+      "to": "ch1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "ch1",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    }
+  ],
+  "automation": []
+}

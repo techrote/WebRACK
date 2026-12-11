@@ -1,10 +1,13 @@
 {
   "name": "webrack",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "start": "python -m http.server 8000"
+    "check": "node tools/check.mjs",
+    "start": "node tools/serve.mjs --open",
+    "start:plain": "node tools/serve.mjs --plain --open",
+    "package": "python tools/package.py"
   }
 }

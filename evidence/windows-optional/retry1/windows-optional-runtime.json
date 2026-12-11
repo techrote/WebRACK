@@ -1,0 +1,100 @@
+{
+    "timestampUTC":  "2026-12-11T17:59:35.5720900Z",
+    "sourceCommit":  "f7508a746d78a6f9d430b8f4041784313b39f54a",
+    "scope":  "Windows-hosted browser execution of a pinned 32-bit Windows VST3. No physical audio, USB, listening or low-latency qualification.",
+    "powershell":  {
+                       "version":  "5.1.26100.33822",
+                       "edition":  "Desktop",
+                       "executable":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+                   },
+    "windows":  "Microsoft Windows NT 10.0.26100.0",
+    "requestedPlaybackSeconds":  5,
+    "passed":  false,
+    "phase":  "starting-server",
+    "wallSeconds":  9.065287099999999,
+    "installer":  {
+                      "exitCode":  0,
+                      "seconds":  5.4797635,
+                      "scriptSha256":  "0926041a928f30d845fc5d4706ad5b717b7be678e4f15d67ba5248e216b6b8de"
+                  },
+    "runtime":  {
+                    "commit":  "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+                    "archiveSha256":  "f8f3646c62c9ae4ca34b2ffcb0d05055f3d22325aced37955d4713f47d52aed4",
+                    "archiveBytes":  157490610,
+                    "architectures":  [
+                                          "x86-32"
+                                      ],
+                    "verifiedPages":  [
+                                          {
+                                              "path":  "web/index.html",
+                                              "sha256":  "7cb4a00d41e3015c8cbc0503394c9c1131c76ec8d0c1e5d30a022050d1ed7af5"
+                                          },
+                                          {
+                                              "path":  "web/app.js",
+                                              "sha256":  "74279ed88d3c60a23f9f55fe24f72e32065db97f611f33b236234c7a50cdabf4"
+                                          },
+                                          {
+                                              "path":  "web/realtime.html",
+                                              "sha256":  "45b0cc7f731b186c2dd2b5df07c3afecb4d2b2eed27502b502408586098f069f"
+                                          },
+                                          {
+                                              "path":  "web/realtime.js",
+                                              "sha256":  "a9feb60ace6197c5e2310898070cd3b595150fde75a3cb051160d2399d37fd03"
+                                          },
+                                          {
+                                              "path":  "web/realtime-worklet.js",
+                                              "sha256":  "ea2b0db0362eb6dfd8b5617242f9862aef0ab79265f309004a29084fd90aa682"
+                                          },
+                                          {
+                                              "path":  "web/bench-worker.js",
+                                              "sha256":  "2104bc9f9f2d9c53243b16994b2f59723bc84ae717e29b4a9c557b065bb3210b"
+                                          },
+                                          {
+                                              "path":  "web/vstbridge.js",
+                                              "sha256":  "21e8b8a0b537f9b983edd3950f705150247a4fe13d91b31e64d113d82a578b42"
+                                          },
+                                          {
+                                              "path":  "web/vstbridge-abi.js",
+                                              "sha256":  "4d33d9b6f02b52dd814810ebd5c2b9406bb1a471c58c3848c97b8b196547ae7d"
+                                          }
+                                      ],
+                    "files":  [
+                                  {
+                                      "path":  "boxedwine\\boxedwine.html",
+                                      "bytes":  2623
+                                  },
+                                  {
+                                      "path":  "boxedwine\\boxedwine.js",
+                                      "bytes":  402505
+                                  },
+                                  {
+                                      "path":  "boxedwine\\boxedwine.wasm",
+                                      "bytes":  4165827
+                                  },
+                                  {
+                                      "path":  "boxedwine\\TinyCore15Wine11.0.zip",
+                                      "bytes":  157980576
+                                  },
+                                  {
+                                      "path":  "boxedwine\\vstpoc-prefix.zip",
+                                      "bytes":  486
+                                  },
+                                  {
+                                      "path":  "boxedwine\\vstpoc.zip",
+                                      "bytes":  1853634
+                                  },
+                                  {
+                                      "path":  "SOURCES.md",
+                                      "bytes":  1046
+                                  },
+                                  {
+                                      "path":  "LICENSE",
+                                      "bytes":  35149
+                                  }
+                              ]
+                },
+    "repeatInstall":  {
+                          "exitCode":  0,
+                          "receiptUnchanged":  true
+                      }
+}

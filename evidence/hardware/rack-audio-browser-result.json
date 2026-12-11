@@ -1,0 +1,87 @@
+{
+  "schema": "webrack-hardware-rack-browser/1",
+  "generatedAt": "2026-12-11T17:28:48.986933+00:00",
+  "status": "PASS",
+  "scope": "Generated MediaStream through actual browser adapter, asynchronous rack attachment and AudioWorklet; no physical audio or listening claim",
+  "sourceCommit": "bedcb8203f550bde1a7a6b83f3928841034367b6",
+  "sourceTrackedModifications": [
+    "src/hardware/audio-devices.js"
+  ],
+  "sourceFiles": {
+    "src/audio.js": "969c2b1c5048d438deb340429da6c8490a5c990703122c4ff7fbe3fe460f3493",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/dsp/core.js": "20e3b59f19d46eca87e4bcbdfe1c17ce2140fa97f3aa1119eb6523cae7466277",
+    "src/dsp/worklet.js": "b62f43a7558058443f7c6abd14ba67d787c147f75f2338c81787f33fb5d56798",
+    "src/hardware/audio-devices.js": "b912afdd1b003124a7404a412113e6d824a15584a37591ba7ba5d4d9ac8954cf",
+    "src/runtime/external-devices.js": "fdfbd649330a7b0fe2e5f2df31f34ec517d11b31bcf8ea3893613913e0b94493"
+  },
+  "testSha256": "e51b3a470bda0406a76319033619182e50102e887900f68a878aee6b03823994",
+  "pageErrors": [],
+  "physicalHardware": "NOT-RUN",
+  "audibleListening": "NOT-RUN",
+  "browser": "159.0.8154.59",
+  "result": {
+    "checks": [
+      "Actual 48 kHz AudioWorklet engine starts",
+      "Awaited graph attachment starts with muted capture",
+      "Generated PCM reaches the native filter and rack master",
+      "Removing the actual input cable silences the rack return",
+      "Repatching restores captured audio after graph replacement",
+      "Rack Stop closes context, stops owned capture tracks and clears external bindings",
+      "No processor or rack lifecycle faults occurred"
+    ],
+    "measurements": {
+      "muted": {
+        "rms": 0,
+        "peak": 0
+      },
+      "connected": {
+        "rms": 0.017487226930590804,
+        "peak": 0.024718785658478737
+      },
+      "unpatched": {
+        "rms": 0,
+        "peak": 0
+      },
+      "repatched": {
+        "rms": 0.017520090844510904,
+        "peak": 0.024719685316085815
+      }
+    },
+    "events": [
+      {
+        "kind": "attach",
+        "captureId": 1
+      },
+      {
+        "kind": "status",
+        "status": "capturing-muted"
+      },
+      {
+        "kind": "status",
+        "status": "monitoring"
+      },
+      {
+        "kind": "detach",
+        "captureId": 1
+      },
+      {
+        "kind": "status",
+        "status": "disconnected"
+      },
+      {
+        "kind": "status",
+        "status": "disconnected"
+      },
+      {
+        "kind": "status",
+        "status": "send-disconnected"
+      }
+    ],
+    "faults": [],
+    "sampleRate": 48000,
+    "crossOriginIsolated": false,
+    "route": "generated stereo stream \u2192 zero-start monitor \u2192 async attachExternal \u2192 native filter \u2192 master"
+  },
+  "sourceChangedDuringRun": []
+}

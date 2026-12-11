@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: FX-05 PCM boundary saturates and rounds ties away from zero
+ok 1 - FX-05 PCM boundary saturates and rounds ties away from zero
+  ---
+  duration_ms: 1.071216
+  type: 'test'
+  ...
+# Subtest: FX-05 bypass preserves every PCM code independently in stereo
+ok 2 - FX-05 bypass preserves every PCM code independently in stereo
+  ---
+  duration_ms: 3.260249
+  type: 'test'
+  ...
+# Subtest: FX-05 independent delay times place only the intended channel impulses
+ok 3 - FX-05 independent delay times place only the intended channel impulses
+  ---
+  duration_ms: 1.18113
+  type: 'test'
+  ...
+# Subtest: FX-05 cross feedback produces a bounded alternating geometric echo
+ok 4 - FX-05 cross feedback produces a bounded alternating geometric echo
+  ---
+  duration_ms: 0.26152
+  type: 'test'
+  ...
+# Subtest: FX-05 bypass transitions and reset discard old tails
+ok 5 - FX-05 bypass transitions and reset discard old tails
+  ---
+  duration_ms: 6.131898
+  type: 'test'
+  ...
+# Subtest: FX-05 guards rate, PCM buffer ownership and malformed controls
+ok 6 - FX-05 guards rate, PCM buffer ownership and malformed controls
+  ---
+  duration_ms: 0.687215
+  type: 'test'
+  ...
+# Subtest: FX-05 planar bridge contains non-finite samples without retaining invalid state
+ok 7 - FX-05 planar bridge contains non-finite samples without retaining invalid state
+  ---
+  duration_ms: 0.209943
+  type: 'test'
+  ...
+# Subtest: FX-05 sample-wise bridge retains the same tail as block processing
+ok 8 - FX-05 sample-wise bridge retains the same tail as block processing
+  ---
+  duration_ms: 19.233943
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.689814

@@ -1,0 +1,41 @@
+{
+  "sourceLog": "qemu-noapic-stall.log",
+  "recordedEvents": [
+    {
+      "elapsed": 2.0,
+      "tail": "",
+      "errors": []
+    },
+    {
+      "elapsed": 22.2,
+      "tail": "v_keyboard\r\n[    0.021563] rtc_cmos 00:05: RTC can wake from S4\r\n[    0.021563] rtc_cmos 00:05: broken or not accessible\r\n[    0.021563] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\r\n[    0.021563] gre: GRE over IPv4 demultiplexor driver\r\n[    0.021563] NET: Registered PF_INET6 protocol family\r\n[    0.021563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0\r\n[    0.021563] Segment Routing with IPv6\r\n[    0.021563] In-situ OAM (IOAM) with IPv6\r\n[    0.021563] Key type dns_resolver registered\r\n[    0.021563] IPI shorthand broadcast: enabled\r\n[    0.021563] sched_clock: Marking stable (0, 11563417)->(11563417, 0)\r\n[    8.381935] registered taskstats version 1\r\n[    8.397969] Loading compiled-in X.509 certificates\r\n[    8.722608] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'\r\n[    8.799877] Key type .fscrypt registered\r\n[    8.802212] Key type fscrypt-provisioning registered\r\n",
+      "errors": []
+    },
+    {
+      "elapsed": 42.4,
+      "tail": "v_keyboard\r\n[    0.021563] rtc_cmos 00:05: RTC can wake from S4\r\n[    0.021563] rtc_cmos 00:05: broken or not accessible\r\n[    0.021563] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\r\n[    0.021563] gre: GRE over IPv4 demultiplexor driver\r\n[    0.021563] NET: Registered PF_INET6 protocol family\r\n[    0.021563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0\r\n[    0.021563] Segment Routing with IPv6\r\n[    0.021563] In-situ OAM (IOAM) with IPv6\r\n[    0.021563] Key type dns_resolver registered\r\n[    0.021563] IPI shorthand broadcast: enabled\r\n[    0.021563] sched_clock: Marking stable (0, 11563417)->(11563417, 0)\r\n[    8.381935] registered taskstats version 1\r\n[    8.397969] Loading compiled-in X.509 certificates\r\n[    8.722608] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'\r\n[    8.799877] Key type .fscrypt registered\r\n[    8.802212] Key type fscrypt-provisioning registered\r\n",
+      "errors": []
+    },
+    {
+      "elapsed": 62.6,
+      "tail": "v_keyboard\r\n[    0.021563] rtc_cmos 00:05: RTC can wake from S4\r\n[    0.021563] rtc_cmos 00:05: broken or not accessible\r\n[    0.021563] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\r\n[    0.021563] gre: GRE over IPv4 demultiplexor driver\r\n[    0.021563] NET: Registered PF_INET6 protocol family\r\n[    0.021563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0\r\n[    0.021563] Segment Routing with IPv6\r\n[    0.021563] In-situ OAM (IOAM) with IPv6\r\n[    0.021563] Key type dns_resolver registered\r\n[    0.021563] IPI shorthand broadcast: enabled\r\n[    0.021563] sched_clock: Marking stable (0, 11563417)->(11563417, 0)\r\n[    8.381935] registered taskstats version 1\r\n[    8.397969] Loading compiled-in X.509 certificates\r\n[    8.722608] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'\r\n[    8.799877] Key type .fscrypt registered\r\n[    8.802212] Key type fscrypt-provisioning registered\r\n",
+      "errors": []
+    },
+    {
+      "elapsed": 83.0,
+      "tail": "v_keyboard\r\n[    0.021563] rtc_cmos 00:05: RTC can wake from S4\r\n[    0.021563] rtc_cmos 00:05: broken or not accessible\r\n[    0.021563] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\r\n[    0.021563] gre: GRE over IPv4 demultiplexor driver\r\n[    0.021563] NET: Registered PF_INET6 protocol family\r\n[    0.021563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0\r\n[    0.021563] Segment Routing with IPv6\r\n[    0.021563] In-situ OAM (IOAM) with IPv6\r\n[    0.021563] Key type dns_resolver registered\r\n[    0.021563] IPI shorthand broadcast: enabled\r\n[    0.021563] sched_clock: Marking stable (0, 11563417)->(11563417, 0)\r\n[    8.381935] registered taskstats version 1\r\n[    8.397969] Loading compiled-in X.509 certificates\r\n[    8.722608] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'\r\n[    8.799877] Key type .fscrypt registered\r\n[    8.802212] Key type fscrypt-provisioning registered\r\n",
+      "errors": []
+    },
+    {
+      "elapsed": 103.2,
+      "tail": "v_keyboard\r\n[    0.021563] rtc_cmos 00:05: RTC can wake from S4\r\n[    0.021563] rtc_cmos 00:05: broken or not accessible\r\n[    0.021563] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\r\n[    0.021563] gre: GRE over IPv4 demultiplexor driver\r\n[    0.021563] NET: Registered PF_INET6 protocol family\r\n[    0.021563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0\r\n[    0.021563] Segment Routing with IPv6\r\n[    0.021563] In-situ OAM (IOAM) with IPv6\r\n[    0.021563] Key type dns_resolver registered\r\n[    0.021563] IPI shorthand broadcast: enabled\r\n[    0.021563] sched_clock: Marking stable (0, 11563417)->(11563417, 0)\r\n[    8.381935] registered taskstats version 1\r\n[    8.397969] Loading compiled-in X.509 certificates\r\n[    8.722608] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'\r\n[    8.799877] Key type .fscrypt registered\r\n[    8.802212] Key type fscrypt-provisioning registered\r\n",
+      "errors": []
+    },
+    {
+      "elapsed": 123.4,
+      "tail": "v_keyboard\r\n[    0.021563] rtc_cmos 00:05: RTC can wake from S4\r\n[    0.021563] rtc_cmos 00:05: broken or not accessible\r\n[    0.021563] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\r\n[    0.021563] gre: GRE over IPv4 demultiplexor driver\r\n[    0.021563] NET: Registered PF_INET6 protocol family\r\n[    0.021563] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0\r\n[    0.021563] Segment Routing with IPv6\r\n[    0.021563] In-situ OAM (IOAM) with IPv6\r\n[    0.021563] Key type dns_resolver registered\r\n[    0.021563] IPI shorthand broadcast: enabled\r\n[    0.021563] sched_clock: Marking stable (0, 11563417)->(11563417, 0)\r\n[    8.381935] registered taskstats version 1\r\n[    8.397969] Loading compiled-in X.509 certificates\r\n[    8.722608] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'\r\n[    8.799877] Key type .fscrypt registered\r\n[    8.802212] Key type fscrypt-provisioning registered\r\n",
+      "errors": []
+    }
+  ],
+  "note": "Partial discovery run; not a passing qualification record."
+}
