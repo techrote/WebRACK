@@ -9,6 +9,7 @@ export const catalog=Object.freeze({
   reverb:device("HALL / 05","Diffuse stereo reverberation","#88a8cb",["in"],["out"],{size:param("Size",.1,1,.01,.55),damping:param("Damping",0,1,.01,.5),mix:param("Wet",0,1,.01,.22)}),
   chorus:device("TIDAL / 06","Stereo modulation","#7cbbb7",["in"],["out"],{rate:param("Rate",.05,5,.01,.8,"Hz"),depth:param("Depth",0,1,.01,.35),mix:param("Wet",0,1,.01,.3)}),
   drive:device("EMBER / 07","Soft saturation","#ca8d67",["in"],["out"],{amount:param("Drive",0,1,.01,.18),mix:param("Wet",0,1,.01,.35)}),
+  fx05:device("RELAY / FX05","ESP32-S3 delay algorithm · software execution","#81afb6",["in"],["out"],{left_ms:param("Left time",1,682,1,245,"ms"),right_ms:param("Right time",1,682,1,367,"ms"),feedback:param("Feedback",0,.86,.01,.48),cross_feedback:param("Crossfeed",0,1,.01,.65),wet:param("Wet",0,1,.01,.33),damping:param("Damping",0,.98,.01,.42),input_gain:param("Input",0,1,.01,.8),output_gain:param("Output",0,1,.01,.8),interpolation:param("Interpolation",0,1,1,0)}),
   mixer:device("BUS / 08","Stereo summing and pan","#b4ad8c",["in"],["out"],{level:param("Level",0,1,.01,.8),pan:param("Pan",-1,1,.01,0)}),
   lfo:device("ORBIT / 09","Bipolar modulation oscillator","#a7b987",[],["out"],{rate:param("Rate",.02,20,.01,.3,"Hz"),depth:param("Depth",0,1,.01,.35)}),
   sequencer:device("PULSE / 10","Sixteen-step note and chord source","#d7b46f",[],["notes"],{gate:param("Gate",.1,.95,.01,.65),velocity:param("Velocity",.05,1,.01,.7),transpose:param("Transpose",-24,24,1,0,"st")}),
@@ -41,7 +42,7 @@ export function portSpecs(n,direction){
   const ports=d[direction].map(id=>({id,kind:n.type==="lfo"?"cv":n.type==="sequencer"?"midi":"audio",channels:n.type==="lfo"?1:n.type==="sequencer"?undefined:2,maxConnections:direction==="inputs"&&(n.type==="master"||n.type==="mixer")?8:1}));
   if(direction==="inputs"){
     if(n.type==="synth"||n.type==="fm")ports.push({id:"notes",kind:"midi",maxConnections:8});
-    if(n.type!=="sequencer")for(const id of Object.keys(d.params))if(id!=="wave")ports.push({id:"cv:"+id,kind:"cv",channels:1,maxConnections:1});
+    if(n.type!=="sequencer")for(const id of Object.keys(d.params))if(id!=="wave"&&id!=="interpolation")ports.push({id:"cv:"+id,kind:"cv",channels:1,maxConnections:1});
   }
   return ports;
 }
@@ -60,7 +61,7 @@ function validatePattern(a,polyphonic=true){
 }
 function validateJSON(value,maxBytes,label){
   let bytes;try{bytes=JSON.stringify(value);}catch{throw Error(label+" must be portable JSON");}
-  if(bytes===undefined||bytes.length>maxBytes)throw Error(label+" exceeds size limit");
+  if(bytes===undefined||new TextEncoder().encode(bytes).byteLength>maxBytes)throw Error(label+" exceeds size limit");
   const visit=(x,depth)=>{
     if(depth>32)throw Error(label+" is too deeply nested");
     if(x===null||typeof x==="string"||typeof x==="boolean")return;
@@ -91,6 +92,7 @@ function migrateV1(p){
 export function validateProject(input){
   const p=input?.version===1?migrateV1(input):input;
   if(!record(p)||p.version!==2||!finite(p.tempo,40,220))throw Error("Invalid project version or tempo");
+  if(new TextEncoder().encode(JSON.stringify(p)).byteLength>projectLimits.bytes)throw Error('Project exceeds the portable one-megabyte limit');
   if(p.name!==undefined&&(typeof p.name!=="string"||p.name.length>160))throw Error("Invalid project name");validatePattern(p.steps,false);
   if(!Array.isArray(p.nodes)||p.nodes.length<1||p.nodes.length>projectLimits.nodes||!Array.isArray(p.edges)||p.edges.length>projectLimits.edges)throw Error("Graph limits exceeded");
   const byId=new Map(),incoming=new Map(),next=new Map();

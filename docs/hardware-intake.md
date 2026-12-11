@@ -42,6 +42,6 @@ This bounded relevance check is not an exhaustive review of those programmes or 
 
 ## Licensing decision
 
-WebRACK redistributes no donor source, firmware images, audio samples or artwork. Its browser adapters are original JavaScript based on protocol facts. USBaudio FX specimen MIT files explicitly cover DSP, tests and study sources; they do not automatically license the entire firmware or repository. Synth documentation explicitly declines to assert a repository-wide licence. WiDAC, SDR and the optional programmes likewise provide no blanket grant for a combined distribution.
+WebRACK's browser adapters are original JavaScript based on protocol facts. One explicitly scoped exception is the [FX-05 browser DSP port](hardware-fx05.md), derived from the MIT-covered `dsp.hpp` and retaining its copyright, permission notice and disclaimer. No complete firmware images, donor audio samples or artwork are redistributed. USBaudio FX specimen MIT files cover DSP, tests and study sources; they do not automatically license the entire firmware or repository. Synth documentation explicitly declines to assert a repository-wide licence. WiDAC, SDR and the optional programmes likewise provide no blanket grant for a combined distribution.
 
-A later browser FX port may select actual MIT-covered files and retain their notices. A synth or complete firmware port needs an established grant and dependency inventory. Owner repository access is not treated as a general redistribution licence.
+Additional browser FX ports must independently select MIT-covered files and retain their notices. A synth or complete firmware port needs an established grant and dependency inventory. Owner repository access is not treated as a general redistribution licence.

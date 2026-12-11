@@ -1,10 +1,12 @@
 // Original WebRACK DSP. Shared by AudioWorklet and deterministic offline tests.
 // Graph construction and message handling allocate; render() never constructs
 // voices, buffers, arrays, promises or graph objects. No shared memory required.
+import {FX05Delay} from './embedded-delay.js';
 export const MAX_BLOCK = 2048;
 export const MAX_VOICES = 16;
 export const MAX_EVENTS = 512;
-export const LOCAL_TYPES = new Set(['synth', 'fm', 'filter', 'delay', 'reverb', 'chorus', 'drive', 'mixer', 'lfo', 'sequencer', 'master']);
+export const MAX_EXTERNAL_EVENTS = 256;
+export const LOCAL_TYPES = new Set(['synth', 'fm', 'filter', 'delay', 'reverb', 'chorus', 'drive', 'fx05', 'mixer', 'lfo', 'sequencer', 'master']);
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const finite = (v, fallback = 0) => Number.isFinite(v) ? v : fallback;
@@ -43,6 +45,7 @@ function prepareNode(n, sampleRate, externalIndex = -1) {
     keys: Object.keys(params), sampleRate,
   };
   d.modulated = Object.create(d.params);
+  if(n.type==='fx05'&&d.active){d.fx05=new FX05Delay({sampleRate});d.fx05.setParams(params);d.fx05.reset();}
   if (n.type === 'delay' || n.type === 'chorus') {
     const count = Math.ceil(sampleRate * (n.type === 'delay' ? 1.1 : 0.08)) + 4;
     d.bufferL = new Float32Array(count); d.bufferR = new Float32Array(count);
@@ -71,6 +74,12 @@ export class RackDSP {
     if (externalIds.length > 16 || new Set(externalIds).size !== externalIds.length) throw Error('External input limit');
     this.nodes = project.nodes.map(n => prepareNode(n, sampleRate, externalIds.indexOf(n.id)));
     this.byId = new Map(this.nodes.map((n, i) => [n.id, i]));
+    if((options.taps||[]).length>1)throw Error('This evaluator supports one independent hardware send');
+    this.tap=options.taps?.length?this.nodes[this.byId.get(options.taps[0])]:null;
+    if(options.taps?.length&&!this.tap)throw Error('Unknown hardware send source');
+    this.tapDcL=0;this.tapDcR=0;this.tapPrevL=0;this.tapPrevR=0;
+    this.externalEvents={count:0,events:Array.from({length:MAX_EXTERNAL_EVENTS},()=>({id:'',note:0,on:false,velocity:0,frame:0}))};
+    this.eventFrame=this.frame;
     const degree = new Int16Array(this.nodes.length), next = this.nodes.map(() => []);
     let compensationFrames = 0;
     for (const e of project.edges || []) {
@@ -154,7 +163,15 @@ export class RackDSP {
   }
 
   noteOn(d, note, velocity, duration, held = false) {
-    if (!d.active || (d.type !== 'synth' && d.type !== 'fm')) return;
+    if(!d.active)return;
+    if(d.externalIndex>=0){
+      const count=held||!Number.isFinite(duration)?1:2;
+      if(this.externalEvents.count+count>MAX_EXTERNAL_EVENTS){this.stats.eventDrops++;return;}
+      this.emitExternal(d,note,true,velocity,this.eventFrame);
+      if(count===2)this.emitExternal(d,note,false,0,this.eventFrame+Math.max(1,Math.round(duration)));
+      return;
+    }
+    if(d.type!=='synth'&&d.type!=='fm')return;
     let selected = null;
     for (let i = 0; i < MAX_VOICES; i++) { if (d.voices[i].note < 0 || (d.voices[i].release && d.voices[i].env < 0.00003)) { selected = d.voices[i]; break; } }
     if (!selected) {
@@ -169,7 +186,14 @@ export class RackDSP {
   }
 
   noteOff(d, note) {
+    if(d.active&&d.externalIndex>=0){this.emitExternal(d,note,false,0,this.eventFrame);return;}
     for (let i = 0; i < MAX_VOICES; i++) if (d.voices[i].note === note) { d.voices[i].release = true; d.voices[i].held = false; }
+  }
+
+  emitExternal(d,note,on,velocity,frame){
+    const queue=this.externalEvents;
+    if(queue.count===MAX_EXTERNAL_EVENTS){this.stats.eventDrops++;return;}
+    const event=queue.events[queue.count++];event.id=d.id;event.note=note;event.on=on;event.velocity=velocity;event.frame=frame;
   }
 
   dispatchEvents(frame) {
@@ -211,7 +235,7 @@ export class RackDSP {
       if (d.type === 'sequencer') {
         const duration = stepFrames * clamp(value(d.params, 'gate', 0.65), 0.1, 0.95);
         for (let j = 0; j < d.midi.length; j++) this.triggerPattern(this.nodes[d.midi[j]], d.pattern || this.steps, step, value(d.params, 'velocity', 0.7), duration, Math.round(value(d.params, 'transpose', 0)));
-      } else if ((d.type === 'synth' || d.type === 'fm') && !d.hasMidi) this.triggerPattern(d, d.pattern || this.steps, step, 0.7, stepFrames * 0.68);
+      } else if ((d.type === 'synth' || d.type === 'fm' || (d.externalIndex>=0&&(d.type==='vst2'||d.type==='vst3')&&d.pattern)) && !d.hasMidi) this.triggerPattern(d, d.pattern || this.steps, step, 0.7, stepFrames * 0.68);
     }
   }
 
@@ -251,11 +275,14 @@ export class RackDSP {
     d.left[i] = outL; d.right[i] = outR;
   }
 
-  render(left, right, frames = left.length, startFrame = this.frame, externalInputs = EMPTY_INPUTS) {
+  render(left, right, frames = left.length, startFrame = this.frame, externalInputs = EMPTY_INPUTS, tapOutput = EMPTY_INPUTS) {
+    this.externalEvents.count=0;
     if (!Number.isInteger(frames) || frames > MAX_BLOCK || frames > left.length || frames > right.length || frames < 0) { left.fill(0); right.fill(0); this.stats.oversizedBlocks++; return; }
     let peak = 0, squares = 0;
+    for(let ni=0;ni<this.nodes.length;ni++){const d=this.nodes[ni];if(d.fx05){for(let k=0;k<d.keys.length;k++)d.params[d.keys[k]]=d.target[d.keys[k]];d.fx05.setParams(d.params);}}
     for (let i = 0; i < frames; i++) {
       const frame = startFrame + i;
+      this.eventFrame=frame;
       this.dispatchEvents(frame); this.sequence(frame);
       for (let oi = 0; oi < this.order.length; oi++) {
         const d = this.nodes[this.order[oi]], p = d.cv.length ? d.modulated : d.params;
@@ -266,7 +293,7 @@ export class RackDSP {
           if (!Number.isFinite(a) || !Number.isFinite(b)) this.stats.nonFinite++;
           continue;
         }
-        this.smooth(d);
+        if(!d.fx05)this.smooth(d);
         for (let cv = 0; cv < d.cv.length; cv++) {
           const c = d.cv[cv], v = clamp(this.nodes[c.source].left[i], -1, 1), base = d.params[c.key];
           if (!Number.isFinite(base)) continue;
@@ -296,7 +323,10 @@ export class RackDSP {
           l = r = Math.sin(TAU * d.phase) * clamp(value(p, 'depth', 0.35), 0, 1);
           d.phase = (d.phase + clamp(value(p, 'rate', 0.3), 0.02, 20) / this.sampleRate) % 1;
         }
-        if (d.type === 'filter') {
+        if(d.fx05){
+          if(d.cv.length&&(frame&15)===0)d.fx05.setParams(p);
+          d.fx05.processSampleFloat(l,r);l=d.fx05.floatOutputL;r=d.fx05.floatOutputR;
+        } else if (d.type === 'filter') {
           if ((frame & 15) === 0 || !d.a2) {
             const cutoff = value(p, 'cutoff', 2200), q = value(p, 'q', 0.8);
             const g = Math.tan(Math.PI * clamp(cutoff, 20, this.sampleRate * 0.44) / this.sampleRate), k = 1 / clamp(q, 0.1, 16);
@@ -356,6 +386,12 @@ export class RackDSP {
       this.ramp = Math.min(1, this.ramp + 1 / (this.sampleRate * 0.01));
       l = clamp(finite(this.dcL), -0.95, 0.95) * this.ramp; r = clamp(finite(this.dcR), -0.95, 0.95) * this.ramp;
       left[i] = l; right[i] = r; peak = Math.max(peak, Math.abs(l), Math.abs(r)); squares += (l * l + r * r) * 0.5;
+      if(tapOutput.length>=2){
+        const a=this.tap?.left[i]||0,b=this.tap?.right[i]||0;
+        this.tapDcL=a-this.tapPrevL+this.dcCoefficient*this.tapDcL;this.tapPrevL=a;
+        this.tapDcR=b-this.tapPrevR+this.dcCoefficient*this.tapDcR;this.tapPrevR=b;
+        tapOutput[0][i]=clamp(finite(this.tapDcL),-.95,.95)*this.ramp;tapOutput[1][i]=clamp(finite(this.tapDcR),-.95,.95)*this.ramp;
+      }
     }
     this.frame = startFrame + frames; this.stats.frames += frames; this.stats.blocks++;
     this.stats.peak = peak; this.stats.rms = Math.sqrt(squares / Math.max(1, frames));

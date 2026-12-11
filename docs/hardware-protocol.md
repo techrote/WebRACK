@@ -39,7 +39,7 @@ Feature report ID 1 has **eight payload bytes**, with report ID passed separatel
 
 Input report ID 2 has **forty payload bytes**: version, specimen, preset and flags, followed by eight little-endian uint32 values at byte 4: playback frames, capture frames, underflow, drops, invalid bytes, resets, maximum callback microseconds and deadline misses. uint16 occupancy/high-water sit at bytes 36/38. Incompatible length/version/specimen/preset/flags are rejected.
 
-These factual contracts were inspected in `tools/fx_population/control.py` and firmware sources. WebRACK uses original JavaScript; donor source/firmware is not redistributed.
+These factual contracts were inspected in `tools/fx_population/control.py` and firmware sources. The HID adapter is original JavaScript; no donor control or firmware implementation is redistributed. The separately licensed [FX-05 DSP port](hardware-fx05.md) has its own scoped MIT provenance.
 
 ## WiDAC HID
 

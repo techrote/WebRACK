@@ -1,0 +1,54 @@
+name: Windows optional VST32 runtime
+
+# The scoped draft-branch push permits first qualification before this new
+# workflow exists on the default branch. No pull-request trigger is needed.
+on:
+  push:
+    branches:
+      - integration/heterogeneous-audio-renaissance-001
+    paths:
+      - .github/workflows/windows-optional-runtime.yml
+      - research/binary/fetch-runtime.ps1
+      - research/binary/probe_lab.py
+      - tools/qualify-windows-optional.ps1
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: windows-optional-vst32-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows-optional-runtime:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the test browser
+        shell: powershell
+        run: |
+          python -m pip install playwright==1.62.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          exit $LASTEXITCODE
+      - name: Qualify the owner-facing PowerShell runtime path
+        shell: powershell
+        run: |
+          & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\tools\qualify-windows-optional.ps1 -PlaybackSeconds 5
+          exit $LASTEXITCODE
+      - name: Retain measurements and screenshots only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-optional-vst32-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            evidence/ci-windows-optional/*.json
+            evidence/ci-windows-optional/*.png
