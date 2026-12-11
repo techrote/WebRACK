@@ -1,0 +1,268 @@
+TAP version 13
+# Subtest: manifest validator canonicalizes data and strips executable-looking extras
+ok 1 - manifest validator canonicalizes data and strips executable-looking extras
+  ---
+  duration_ms: 2.200731
+  type: 'test'
+  ...
+# Subtest: manifest rejects unsupported version, duplicate identifiers and nonfinite ranges
+ok 2 - manifest rejects unsupported version, duplicate identifiers and nonfinite ranges
+  ---
+  duration_ms: 2.223935
+  type: 'test'
+  ...
+# Subtest: manifest bounds encoded UTF-8 and choice/control ranges
+ok 3 - manifest bounds encoded UTF-8 and choice/control ranges
+  ---
+  duration_ms: 1.228911
+  type: 'test'
+  ...
+# Subtest: state validation refuses missing, extra, nonfinite and out-of-range controls
+ok 4 - state validation refuses missing, extra, nonfinite and out-of-range controls
+  ---
+  duration_ms: 1.331595
+  type: 'test'
+  ...
+# Subtest: serial parser handles every split of UTF-8, CRLF and multi-line frames
+ok 5 - serial parser handles every split of UTF-8, CRLF and multi-line frames
+  ---
+  duration_ms: 1.346778
+  type: 'test'
+  ...
+# Subtest: oversized serial frame is discarded through newline; suffix cannot be parsed
+ok 6 - oversized serial frame is discarded through newline; suffix cannot be parsed
+  ---
+  duration_ms: 0.62337
+  type: 'test'
+  ...
+# Subtest: invalid UTF-8 is refused and framing recovers
+ok 7 - invalid UTF-8 is refused and framing recovers
+  ---
+  duration_ms: 0.286006
+  type: 'test'
+  ...
+# Subtest: real control client negotiates simulator, persists parameters and transfers state
+ok 8 - real control client negotiates simulator, persists parameters and transfers state
+  ---
+  duration_ms: 3.42825
+  type: 'test'
+  ...
+# Subtest: control client never silently accepts an incompatible handshake
+ok 9 - control client never silently accepts an incompatible handshake
+  ---
+  duration_ms: 0.529849
+  type: 'test'
+  ...
+# Subtest: RPC rejects queue pressure, ignores stale replies and cleans up on unplug
+ok 10 - RPC rejects queue pressure, ignores stale replies and cleans up on unplug
+  ---
+  duration_ms: 0.684029
+  type: 'test'
+  ...
+# Subtest: stalled RPC times out, closes session and cannot accumulate future writes
+ok 11 - stalled RPC times out, closes session and cannot accumulate future writes
+  ---
+  duration_ms: 12.436889
+  type: 'test'
+  ...
+# Subtest: invalid control state cannot write to the transport
+ok 12 - invalid control state cannot write to the transport
+  ---
+  duration_ms: 1.168942
+  type: 'test'
+  ...
+# Subtest: serial open/write/close releases stream locks and never manipulates reset lines
+ok 13 - serial open/write/close releases stream locks and never manipulates reset lines
+  ---
+  duration_ms: 5.689411
+  type: 'test'
+  ...
+# Subtest: serial open completing after cancellation closes without acquiring stream locks
+ok 14 - serial open completing after cancellation closes without acquiring stream locks
+  ---
+  duration_ms: 0.470241
+  type: 'test'
+  ...
+# Subtest: FX HID decoder matches independent little-endian fixture and exact report length
+ok 15 - FX HID decoder matches independent little-endian fixture and exact report length
+  ---
+  duration_ms: 0.400396
+  type: 'test'
+  ...
+# Subtest: FX encoder emits actual feature payload without duplicate report ID
+ok 16 - FX encoder emits actual feature payload without duplicate report ID
+  ---
+  duration_ms: 0.242081
+  type: 'test'
+  ...
+# Subtest: HID identity requires product, vendor collection and exact status/control lengths
+ok 17 - HID identity requires product, vendor collection and exact status/control lengths
+  ---
+  duration_ms: 0.662968
+  type: 'test'
+  ...
+# Subtest: actual HID adapter reads status before allowing bounded commands
+ok 18 - actual HID adapter reads status before allowing bounded commands
+  ---
+  duration_ms: 2.3482
+  type: 'test'
+  ...
+# Subtest: HID no-status timeout closes the selected device without sending commands
+ok 19 - HID no-status timeout closes the selected device without sending commands
+  ---
+  duration_ms: 10.807579
+  type: 'test'
+  ...
+# Subtest: cancelling HID chooser never opens the later selected device
+ok 20 - cancelling HID chooser never opens the later selected device
+  ---
+  duration_ms: 0.556389
+  type: 'test'
+  ...
+# Subtest: cancelling a pending HID open closes it after late completion
+ok 21 - cancelling a pending HID open closes it after late completion
+  ---
+  duration_ms: 1.973051
+  type: 'test'
+  ...
+# Subtest: HID adapter refuses already-owned device and stale control status
+ok 22 - HID adapter refuses already-owned device and stale control status
+  ---
+  duration_ms: 1.396371
+  type: 'test'
+  ...
+# Subtest: WiDAC report parses signed correction and rejects incompatible versions
+ok 23 - WiDAC report parses signed correction and rejects incompatible versions
+  ---
+  duration_ms: 0.327248
+  type: 'test'
+  ...
+# Subtest: PCM ring preserves stereo order through wrap, counts pressure and zeros underruns
+ok 24 - PCM ring preserves stereo order through wrap, counts pressure and zeros underruns
+  ---
+  duration_ms: 0.580024
+  type: 'test'
+  ...
+# Subtest: PCM ring contains nonfinite input and clears old-epoch samples
+ok 25 - PCM ring contains nonfinite input and clears old-epoch samples
+  ---
+  duration_ms: 0.244455
+  type: 'test'
+  ...
+# Subtest: clock estimator recovers +/-200 ppm independently and handles uint32 wrap
+ok 26 - clock estimator recovers +/-200 ppm independently and handles uint32 wrap
+  ---
+  duration_ms: 3.670282
+  type: 'test'
+  ...
+# Subtest: clock resets and nonmonotonic host observations cannot masquerade as drift
+ok 27 - clock resets and nonmonotonic host observations cannot masquerade as drift
+  ---
+  duration_ms: 0.304113
+  type: 'test'
+  ...
+# Subtest: 48 kHz stereo PCM16 budget distinguishes payload from bus throughput
+ok 28 - 48 kHz stereo PCM16 budget distinguishes payload from bus throughput
+  ---
+  duration_ms: 0.148892
+  type: 'test'
+  ...
+# Subtest: controller supports unplug and explicit reconnect without stale identity activation
+ok 29 - controller supports unplug and explicit reconnect without stale identity activation
+  ---
+  duration_ms: 1.241321
+  type: 'test'
+  ...
+# Subtest: serial controller requires known-firmware confirmation before invoking chooser
+ok 30 - serial controller requires known-firmware confirmation before invoking chooser
+  ---
+  duration_ms: 0.307218
+  type: 'test'
+  ...
+# Subtest: browser capability detection does not infer support from browser name
+ok 31 - browser capability detection does not infer support from browser name
+  ---
+  duration_ms: 0.086679
+  type: 'test'
+  ...
+# Subtest: audio capture requests unprocessed input, starts muted and releases tracks
+ok 32 - audio capture requests unprocessed input, starts muted and releases tracks
+  ---
+  duration_ms: 0.662468
+  type: 'test'
+  ...
+# Subtest: cancelled audio chooser cannot attach a late stream
+ok 33 - cancelled audio chooser cannot attach a late stream
+  ---
+  duration_ms: 0.159277
+  type: 'test'
+  ...
+# Subtest: rack routing hook owns the monitor source and context stop releases capture
+ok 34 - rack routing hook owns the monitor source and context stop releases capture
+  ---
+  duration_ms: 0.275601
+  type: 'test'
+  ...
+# Subtest: async rack routing waits for acceptance before exposing a monitor
+ok 35 - async rack routing waits for acceptance before exposing a monitor
+  ---
+  duration_ms: 2.747385
+  type: 'test'
+  ...
+# Subtest: late async route acceptance cleans its capture without dropping a newer input
+ok 36 - late async route acceptance cleans its capture without dropping a newer input
+  ---
+  duration_ms: 2.361941
+  type: 'test'
+  ...
+# Subtest: context shutdown releases capture while async graph acceptance is pending
+ok 37 - context shutdown releases capture while async graph acceptance is pending
+  ---
+  duration_ms: 1.672443
+  type: 'test'
+  ...
+# Subtest: rejected async graph routing releases capture instead of opening a direct path
+ok 38 - rejected async graph routing releases capture instead of opening a direct path
+  ---
+  duration_ms: 0.430762
+  type: 'test'
+  ...
+# Subtest: explicit async route refusal installs only a muted standalone fallback
+ok 39 - explicit async route refusal installs only a muted standalone fallback
+  ---
+  duration_ms: 0.45635
+  type: 'test'
+  ...
+# Subtest: separate hardware send starts muted and only disconnects its own source branch
+ok 40 - separate hardware send starts muted and only disconnects its own source branch
+  ---
+  duration_ms: 0.87215
+  type: 'test'
+  ...
+# Subtest: cancelled separate send cannot play after pending sink selection
+ok 41 - cancelled separate send cannot play after pending sink selection
+  ---
+  duration_ms: 1.027862
+  type: 'test'
+  ...
+# Subtest: MIDI output sends channel 1 only and releases only its owned notes
+ok 42 - MIDI output sends channel 1 only and releases only its owned notes
+  ---
+  duration_ms: 1.250834
+  type: 'test'
+  ...
+# Subtest: MIDI output open completing after disconnect cannot become active
+ok 43 - MIDI output open completing after disconnect cannot become active
+  ---
+  duration_ms: 1.101182
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247.449209

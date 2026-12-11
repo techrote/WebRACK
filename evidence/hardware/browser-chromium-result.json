@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "Actual chromium DOM and browser AudioContext; deterministic protocol simulation only",
+  "browser": "159.0.8154.59",
+  "checks": [
+    "Real module mount and asynchronous manifest negotiation",
+    "Manifest-generated control acknowledges value 2400",
+    "Explicit simulation telemetry",
+    "Device-state JSON download and import round trip",
+    "Hot-unplug disables controls; explicit reconnect negotiates again",
+    "Real AudioContext opens at 48000 Hz without hardware access",
+    "640 px layout has no horizontal page overflow"
+  ],
+  "audioContextObservation": "running \u00b7 48000 Hz",
+  "pageErrors": [],
+  "capabilities": {
+    "secureContext": true,
+    "serial": true,
+    "hid": true,
+    "midi": true,
+    "capture": true,
+    "output": true
+  },
+  "physicalSerial": "NOT-RUN",
+  "physicalHid": "NOT-RUN",
+  "physicalMidi": "NOT-RUN",
+  "physicalAudio": "NOT-RUN",
+  "audibleListening": "NOT-RUN"
+}

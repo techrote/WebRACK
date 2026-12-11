@@ -1,4 +1,4 @@
-name: Foundation checks
+name: WebRACK qualification
 on:
   push:
   pull_request:
@@ -6,12 +6,56 @@ on:
 permissions:
   contents: read
 jobs:
-  model:
-    runs-on: ubuntu-latest
+  unit:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node --test
-      - run: node --check src/app.js && node --check src/audio.js && node --check src/graph.js
+          node-version: '24'
+      - run: npm test
+      - run: npm run check
+      - name: Windows built-in launcher
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tools\test-launcher.ps1
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Chromium live-worklet and cumulative UI
+        if: matrix.browser == 'chromium'
+        run: python tools/qualify-browser.py --browser chromium --output evidence/ci-chromium --seconds 15
+      - name: Firefox actual offline-worklet and cumulative UI
+        if: matrix.browser == 'firefox'
+        run: python tools/qualify-musical-ui.py --browser firefox --offline-only --output evidence/ci-firefox/browser-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.browser }}-${{ github.sha }}
+          path: evidence/ci-${{ matrix.browser }}/
+  evaluator:
+    needs: [unit, browsers]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebRACK-001-${{ github.sha }}
+          path: dist/*
