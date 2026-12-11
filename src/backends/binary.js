@@ -28,19 +28,26 @@ export class EmulatedVST{
     this.commandTimeoutMs=Math.max(100,Math.min(120000,commandTimeoutMs));
     this.frame=null;this.region=null;this.base=0;this.node=null;this.description=null;this.plugin=null;
     this.state='missing';this.stage='runtime';this.pendingCommands=0;this.commands=Promise.resolve();this.epoch=0;this.metrics={};
+    this.parameterSeq=0;this.parameterRestore=null;
   }
   status(state,stage,reason=''){
     this.state=state;this.stage=stage;
     this.onStatus({state,stage,backend:BINARY_CANDIDATE.id,reason,metrics:{...this.metrics},architecture:'x86-32'});
   }
   async boot(){
-    if(this.frame)throw Error('Emulator already opened');
+    if(this.frame||this.state==='initializing')throw Error('Emulator already opened');
     const caps=binaryCapabilities();if(!caps.available)throw Error(caps.missing.join('; '));
     const epoch=++this.epoch;this.status('initializing','runtime','Checking optional runtime');
     try{
-      const receipt=await fetch(this.runtimeUrl+'webrack-receipt.json',{cache:'no-store'});
-      if(!receipt.ok)throw Error('Optional VST runtime is missing. Run research/binary/fetch_runtime.py first.');
-      const identity=await receipt.json();
+      const controller=this.bootAbort=new AbortController();
+      const receiptTimer=setTimeout(()=>controller.abort(),Math.min(10000,this.bootTimeoutMs));
+      let identity;
+      try{
+        const receipt=await fetch(this.runtimeUrl+'webrack-receipt.json',{cache:'no-store',signal:controller.signal});
+        if(!receipt.ok)throw Error('Optional VST runtime is missing. Run research/binary/000INSTALL-VST-RUNTIME.bat or fetch_runtime.py first.');
+        identity=await receipt.json();
+      }finally{clearTimeout(receiptTimer);if(this.bootAbort===controller)this.bootAbort=null;}
+      if(this.epoch!==epoch)throw Error('Emulator boot cancelled');
       if(identity.commit!==BINARY_CANDIDATE.commit||identity.archiveSha256!==BINARY_CANDIDATE.runtimeSha256)throw Error('Optional runtime identity differs from the qualified candidate');
       const query=new URLSearchParams({root:'vstpoc-prefix',overlay:'TinyCore15Wine11.0',app:'vstpoc.zip',p:'vsthost.exe',args:'--bridge',storage:'memory',sound:'false'});
       const frame=document.createElement('iframe');frame.title='Experimental 32-bit Windows plugin emulator';
@@ -68,7 +75,7 @@ export class EmulatedVST{
         await pause(100);
       }
       throw Error(this.epoch===epoch?'Emulator boot timed out':'Emulator boot cancelled');
-    }catch(error){this.dispose();this.status('failed','runtime',error.message);throw error;}
+    }catch(error){if(this.epoch===epoch){this.dispose();this.status('failed','runtime',error.message);}throw error;}
   }
   command(op,channel,payload=''){
     if(!this.region)return Promise.reject(Error('Emulator is not ready'));
@@ -107,46 +114,89 @@ export class EmulatedVST{
     if(this.description)throw Error('Unload the current plugin before loading another');
     checkConfiguration({sampleRate,blockFrames,latencyFrames:blockFrames*4});
     this.status('initializing','plugin',`Loading ${plugin} (32-bit Windows binary)`);
-    const started=performance.now();
+    const started=performance.now(),epoch=this.epoch;
     try{
       const reply=await this.command(BRIDGE.ops.load,1,`rate=${sampleRate} block=${blockFrames} warmup=${warmup?1:0} path=C:\\files\\${plugin}`);
+      if(this.epoch!==epoch)throw Error('Plugin load cancelled');
       this.description=JSON.parse(reply.text);this.plugin=plugin;this.sampleRate=sampleRate;this.blockFrames=blockFrames;
       this.metrics.loadMs=performance.now()-started;
       if(!Array.isArray(this.description.inPorts)||!Array.isArray(this.description.outPorts)||this.description.outPorts.length<1)throw Error('Invalid plugin ports');
       if(this.description.inPorts.length>BRIDGE.maxPorts||this.description.outPorts.length>BRIDGE.maxPorts)throw Error('Unsupported plugin port count');
       this.channel=new BinaryChannel(this.buffer,this.base,1);
       this.status('ready','plugin',`${this.description.name} instantiated`);return this.description;
-    }catch(error){this.status('failed','plugin',error.message);throw error;}
+    }catch(error){if(this.epoch===epoch)this.status('failed','plugin',error.message);throw error;}
   }
   async createAudioNode(ctx,{latencyFrames=2048,tempo=112,sequence=false}={}){
     if(!this.description)throw Error('Load a plugin first');if(this.node)throw Error('Plugin already streaming');
     if(ctx.sampleRate!==this.sampleRate)throw Error('Plugin and AudioContext sample rates must match');
     checkConfiguration({sampleRate:ctx.sampleRate,blockFrames:this.blockFrames,latencyFrames});
+    const epoch=this.epoch,description=this.description;
     await ctx.audioWorklet.addModule(new URL('./binary-worklet.js',import.meta.url));
+    if(this.epoch!==epoch||this.description!==description)throw Error('Plugin stream creation cancelled');
+    if(this.node)throw Error('Plugin already streaming');
     const node=new AudioWorkletNode(ctx,'webrack-emulated-vst',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],
       processorOptions:{buffer:this.buffer,base:this.base,channel:1,blockFrames:this.blockFrames,latencyFrames,inputPorts:this.description.inPorts.length,tempo,sequence}});
     this.node=node;this.metrics.bufferingFrames=latencyFrames;this.metrics.pluginLatencyFrames=this.description.latency||0;
-    node.port.onmessage=({data:m})=>{
-      if(m.type==='stats'){this.metrics.stream=m;this.status('active','streaming',`${this.description.name} is processing`);}
-      if(m.type==='fault'){node.disconnect();this.status('failed','streaming',m.reason);}
+    const fault=reason=>{
+      if(this.epoch!==epoch||this.node!==node)return;
+      try{node.port.postMessage({type:'stop'});node.disconnect();node.port.close();}catch{}
+      this.rejectParameterRestore(reason);
+      this.node=null;this.status('failed','streaming',reason);
     };
-    node.onprocessorerror=()=>this.status('failed','streaming','AudioWorklet stopped');
+    node.port.onmessage=({data:m})=>{
+      if(this.epoch!==epoch||this.node!==node)return;
+      if(m.type==='stats'){this.metrics.stream=m;this.status('active','streaming',`${description.name} is processing`);}
+      if(m.type==='fault')fault(m.reason);
+      if(m.type==='parameters-restored'&&this.parameterRestore?.id===m.id){
+        const pending=this.parameterRestore;this.parameterRestore=null;clearTimeout(pending.timer);
+        if(m.error)pending.reject(Error(m.error));else pending.resolve({parameters:m.count});
+      }
+    };
+    node.onprocessorerror=()=>fault('AudioWorklet stopped');
     this.status('active','streaming','Guest output is buffered before playback');return node;
   }
-  note(note,on,velocity=90){if(!this.node)throw Error('Stream is not active');this.node.port.postMessage({type:'note',note,on,velocity});}
-  parameter(index,value){if(!this.node)throw Error('Stream is not active');this.node.port.postMessage({type:'param',index,value});}
+  eventTiming(timing){
+    if(timing?.when===undefined)return {};
+    const frame=Math.round(timing.when*this.sampleRate);
+    if(!Number.isFinite(timing.when)||timing.when<0||!Number.isSafeInteger(frame))throw Error('Event time must be an absolute AudioContext time in seconds');
+    return {contextFrame:frame};
+  }
+  note(note,on,velocity=90,timing){if(!this.node)throw Error('Stream is not active');this.node.port.postMessage({type:'note',note,on,velocity,...this.eventTiming(timing)});}
+  parameter(index,value,timing){if(!this.node)throw Error('Stream is not active');this.node.port.postMessage({type:'param',index,value,...this.eventTiming(timing)});}
+  cancelEvents(){this.rejectParameterRestore('Pending events cancelled');this.node?.port.postMessage({type:'cancel-events'});}
+  allNotesOff(){this.rejectParameterRestore('All notes stopped');this.node?.port.postMessage({type:'all-notes-off'});}
+  restoreParameters(values){
+    if(!this.node)return Promise.reject(Error('Stream is not active'));
+    if(this.parameterRestore)return Promise.reject(Error('A parameter restore is already pending'));
+    if(!Array.isArray(values)||values.length<1||values.length>256||values.some(v=>!Number.isFinite(v)||v<0||v>1))return Promise.reject(Error('Expected 1–256 normalized parameter values'));
+    const id=++this.parameterSeq;
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{this.dispose();this.status('failed','control','Parameter restore timed out; runtime discarded');},5000);
+      this.parameterRestore={id,resolve,reject,timer};this.node.port.postMessage({type:'parameters',id,values});
+    });
+  }
+  rejectParameterRestore(reason){
+    if(!this.parameterRestore)return;
+    const pending=this.parameterRestore;this.parameterRestore=null;clearTimeout(pending.timer);pending.reject(Error(reason));
+  }
   async describe(){const reply=await this.command(BRIDGE.ops.describe,1);return JSON.parse(reply.text);}
   async getState(){return (await this.command(BRIDGE.ops.getState,1)).bytes;}
   async setState(bytes){if(!(bytes instanceof Uint8Array))throw Error('Plugin state must be bytes');await this.command(BRIDGE.ops.setState,1,bytes);}
   async unload(){
+    const epoch=this.epoch;
+    this.rejectParameterRestore('Plugin unloaded');
     if(this.node){this.node.port.postMessage({type:'stop'});this.node.disconnect();this.node.port.close();this.node=null;}
     if(this.description)await this.command(BRIDGE.ops.unload,1);
+    if(this.epoch!==epoch)return;
     this.description=null;this.plugin=null;this.status('ready','runtime','Plugin unloaded');
   }
   dispose(){
     this.epoch++;
+    this.rejectParameterRestore('Emulator disposed');
+    this.bootAbort?.abort();this.bootAbort=null;
     if(this.node){try{this.node.port.postMessage({type:'stop'});this.node.disconnect();this.node.port.close();}catch{}this.node=null;}
     this.frame?.remove();this.frame=null;this.region=null;this.description=null;this.plugin=null;
+    this.buffer=null;this.channel=null;
     this.status('disabled','runtime','Emulator disposed');
   }
 }

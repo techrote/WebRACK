@@ -10,7 +10,7 @@ function field(label,control){const wrapper=el("label",{class:"hw-field"});wrapp
 function download(name,value){const blob=new Blob([JSON.stringify(value,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 /** Mount once. getAudioContext must return the currently running rack context. */
-export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange=()=>{},onAudioSource=null,getAudioSend=null}={}){
+export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange=()=>{},onAudioSource=null,getAudioSend=null,onAudioState=()=>{}}={}){
   if(!host)throw Error("Hardware panel needs a host element");
   if(!document.querySelector("link[data-webrack-hardware]")){const link=el("link",{rel:"stylesheet",href:new URL("hardware.css",import.meta.url).href});link.dataset.webrackHardware="true";document.head.append(link);}
   host.replaceChildren();host.classList.add("hardware-panel");
@@ -97,7 +97,7 @@ export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange
 
   const audioStatus=el("p",{class:"hw-help"},"Audio capture begins muted. Start the rack before opening an input."),inputSelect=el("select",{"aria-label":"Audio input"}),outputSelect=el("select",{"aria-label":"Audio output"});
   inputSelect.append(option("","Browser-selected input"));outputSelect.append(option("","Default browser output"));
-  const audio=new BrowserAudioDevices({getAudioContext,onAudioSource,onChange:data=>{if(disposed)return;audioStatus.textContent=data.status+(data.label?" · "+data.label:"")+(data.settings?" · actual "+(data.settings.sampleRate||"unknown")+" Hz / "+(data.settings.channelCount||"unknown")+" channels":"");if(data.status==="disconnected")monitor.value="0";}});
+  const audio=new BrowserAudioDevices({getAudioContext,onAudioSource,onChange:data=>{if(disposed)return;audioStatus.textContent=data.status+(data.label?" · "+data.label:"")+(data.settings?" · actual "+(data.settings.sampleRate||"unknown")+" Hz / "+(data.settings.channelCount||"unknown")+" channels":"");if(data.status==="disconnected")monitor.value="0";else if(Number.isFinite(data.level)){if(["monitoring","capturing-muted"].includes(data.status))monitor.value=String(data.level);if(["sending","sending-muted","send-disconnected"].includes(data.status))sendGain.value=String(data.level);}onAudioState(data);}});
   const monitor=el("input",{type:"range",min:0,max:0.5,step:0.01,value:0,"aria-label":"Input monitor gain"});monitor.addEventListener("input",()=>{try{audio.monitorLevel(Number(monitor.value));}catch(error){monitor.value="0";notify(error.message);}});
   async function listAudio(){const devices=await audio.list();const old=inputSelect.value;inputSelect.replaceChildren(option("","Browser-selected input"));outputSelect.replaceChildren(option("","Default browser output"));for(const d of devices){if(d.kind==="audioinput")inputSelect.append(option(d.deviceId,d.label));else outputSelect.append(option(d.deviceId,d.label));}if([...inputSelect.options].some(o=>o.value===old))inputSelect.value=old;}
   const capture=button("Open input",run(async()=>{await audio.capture(inputSelect.value);monitor.value="0";await listAudio();notify("Input opened at zero monitor gain. Verify the selected endpoint, then raise Monitor deliberately.");}));

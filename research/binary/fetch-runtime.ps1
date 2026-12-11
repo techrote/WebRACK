@@ -20,10 +20,12 @@ if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) { throw 'Windows t
 New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
 $stage = Join-Path $parentDir ('webrack-vst-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null
+$previousProgressPreference = $ProgressPreference
 try {
+    $ProgressPreference = 'SilentlyContinue'
     $archive = Join-Path $stage 'runtime.tar.gz'
     Write-Host 'Downloading the optional 157,490,610-byte runtime from its pinned upstream release...'
-    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive -TimeoutSec 180
     if ((Get-Item $archive).Length -ne 157490610 -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {
         throw 'Runtime size or SHA-256 does not match the selected release. No extraction performed.'
     }
@@ -40,7 +42,7 @@ try {
     $pages = Get-Content (Join-Path $PSScriptRoot 'upstream-pages.json') -Raw | ConvertFrom-Json
     foreach ($entry in $pages.PSObject.Properties) {
         $dest = Join-Path $runtime (Split-Path $entry.Name -Leaf)
-        Invoke-WebRequest -UseBasicParsing -Uri ('https://raw.githubusercontent.com/dahlgrenmartin/prometheos-webclap-vstloader/' + $commit + '/' + $entry.Name) -OutFile $dest
+        Invoke-WebRequest -UseBasicParsing -Uri ('https://raw.githubusercontent.com/dahlgrenmartin/prometheos-webclap-vstloader/' + $commit + '/' + $entry.Name) -OutFile $dest -TimeoutSec 180
         if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('Experiment page identity mismatch: ' + $entry.Name) }
     }
     $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -56,5 +58,6 @@ try {
     Move-Item -LiteralPath $runtime -Destination $target
     Write-Host 'Runtime ready. Start WebRACK normally and open Binary Lab.'
 } finally {
+    $ProgressPreference = $previousProgressPreference
     if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 }

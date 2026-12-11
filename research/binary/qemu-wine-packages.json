@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "origin": "Recovered intact package receipt from the pre-reset image; every package is rechecked during each build",
+  "baseInitramfsSha256": "84fd4d99c66dc78302428ea381c14252aad2c604fc16021d19c7dd12679fc09c",
+  "packages": [
+    {
+      "name": "wine",
+      "version": "9.17-r1",
+      "architecture": "x86_64",
+      "sourceCommit": "13dcdd9ab525bd9336852aa746cc0b1eb7e633f6",
+      "license": "LGPL-2.0-or-later",
+      "sha256": "df8914e18479410821157883519a98dc1e41f1e47f457b60a3fb20ccecd7e072",
+      "bytes": 120207487,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "m088ZI2pb0tByJGok3v4MF3vHAA=",
+      "dataSha256": "223140b96268703a2bfd366735090336b66b162c608322a0365b759ae0af24b4",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/wine-9.17-r1.apk"
+    },
+    {
+      "name": "libgcc",
+      "version": "14.2.0-r4",
+      "architecture": "x86_64",
+      "sourceCommit": "1a03a2a9c9e77f1a07d48b6f6805e72c8c63c03f",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "sha256": "8675867db77b5af11b88fd19186450333202d94cccd84a76a066dccd5b6e8cf1",
+      "bytes": 81487,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "uHWWmqc39Tzyj4tdULsmbXk6VmQ=",
+      "dataSha256": "450ba26f4158d8c0acdd0c2ac25206438948a148b02a486f6c22450c3bd7e02b",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/libgcc-14.2.0-r4.apk"
+    },
+    {
+      "name": "freetype",
+      "version": "2.13.3-r0",
+      "architecture": "x86_64",
+      "sourceCommit": "9404f86086f8e5c970b156336e71c56828a1e587",
+      "license": "FTL OR GPL-2.0-or-later",
+      "sha256": "9d5156dccee736c105ad0aace167ec1212abbc80f81e2de55e96e96c46147cf1",
+      "bytes": 348724,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "xRdTdd5tdWHZWZUlc4uPGcbwxn8=",
+      "dataSha256": "e8309bd94282a648a24e3c03caa9878175b3ca34ef65951cbd07ab6be4b65c55",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/freetype-2.13.3-r0.apk"
+    },
+    {
+      "name": "libbz2",
+      "version": "1.0.8-r6",
+      "architecture": "x86_64",
+      "sourceCommit": "33283848034c9885d984c8e8697c645c57324938",
+      "license": "bzip2-1.0.6",
+      "sha256": "9d8305edec09baad972ed5ec904ab2a111a38f306e71332113799d170c1fe4fe",
+      "bytes": 32791,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "VPiLUY6S45YW9Vv/IeDDwe7EREY=",
+      "dataSha256": "132ab9f176f65ac664333fcd586b32016b23bcbb7ef5e99225539f553b35977a",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/libbz2-1.0.8-r6.apk"
+    },
+    {
+      "name": "brotli-libs",
+      "version": "1.1.1-r0",
+      "architecture": "x86_64",
+      "sourceCommit": "2e2e1c66200dbbb50a717171d1df57829ff4c264",
+      "license": "MIT",
+      "sha256": "b38110a0f60022d20f0e9c9263cc932547f3e8e82931291d937f1f370137a4a2",
+      "bytes": 414515,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "UD8Jlf7ef6rwowXB8SPnLoVFLz8=",
+      "dataSha256": "80822d19ee10d6b15c217738553b38f432e6861d8164e2c8542be8472a0b7cf4",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/brotli-libs-1.1.1-r0.apk"
+    },
+    {
+      "name": "libpng",
+      "version": "1.6.59-r0",
+      "architecture": "x86_64",
+      "sourceCommit": "8f4a3b0c259019308adff958bdd97ed114397b18",
+      "license": "Libpng",
+      "sha256": "e1c8c2ebf531729e7df1ad4dec251797aa2ab5a25548a6252956ff7b5c6925d0",
+      "bytes": 96450,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "yfpZnu3LPYlH5K/Dt8E3gGfZ2Bw=",
+      "dataSha256": "7d3951e9ceacb1980ea2f5c15a7ca82226e3b769aebbaf65fe40fea694a6d8ea",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/libpng-1.6.59-r0.apk"
+    },
+    {
+      "name": "zlib",
+      "version": "1.4-r0",
+      "architecture": "x86_64",
+      "sourceCommit": "d3332621d44c2c4cf52e52217b16674db190212c",
+      "license": "Zlib",
+      "sha256": "a88ff332b239e7efa688a04832da72687fe3701a952b92c9422b3dc985a3c220",
+      "bytes": 56213,
+      "verifiedSignatureKey": "alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+      "controlSha1Base64": "FIUlUHu70nAYKrYWsag1vxxxpK4=",
+      "dataSha256": "9040703454e6cb5ce11d5b419771bb96c1d7916b6ca825af6e11c6eb74794c41",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/zlib-1.4-r0.apk"
+    }
+  ]
+}

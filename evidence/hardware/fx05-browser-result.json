@@ -1,0 +1,35 @@
+{
+  "schema": "webrack-fx05-offline-worklet/1",
+  "status": "PASS",
+  "generatedAt": "2026-12-11T17:25:08.422777+00:00",
+  "scope": "Actual Chromium offline AudioWorklet; native PCM hash comparison, not a real-time deadline or physical USB result",
+  "portSha256": "3d51dacff6700aae0960386e9372dbc703d0263240bd2a017053410b4127a879",
+  "nativeReceiptSha256": "043c498ccb3e3614a72db6c241363e5b1d48f96685f0be4ff02201462a1e5938",
+  "testSha256": "5f13f1f14be1941c0639413eb65b05f111f0e60f3b314d66e9a9b8cbb24d2da2",
+  "pageErrors": [],
+  "physicalExecution": "NOT-RUN",
+  "audibleListening": "NOT-RUN",
+  "browser": "159.0.8154.59",
+  "cases": [
+    {
+      "name": "independent-stereo-impulses",
+      "frames": 96000,
+      "sampleRate": 48000,
+      "channels": 2,
+      "outputSha256": "151917e6eb7ed0ed81a6043f6cc71ad8d1fd5ec9f900cf6197b90ae1b167ae69",
+      "nativeOutputSha256": "151917e6eb7ed0ed81a6043f6cc71ad8d1fd5ec9f900cf6197b90ae1b167ae69",
+      "identical": true,
+      "offlineRenderWallMs": 36.40000000037253
+    },
+    {
+      "name": "exhaustive-stereo-bypass",
+      "frames": 65536,
+      "sampleRate": 48000,
+      "channels": 2,
+      "outputSha256": "87cdbc7ff2d29eaf0d3094ad3c890f241a82d53b99b66217d7bdc1db9f53f7d5",
+      "nativeOutputSha256": "87cdbc7ff2d29eaf0d3094ad3c890f241a82d53b99b66217d7bdc1db9f53f7d5",
+      "identical": true,
+      "offlineRenderWallMs": 5.899999998509884
+    }
+  ]
+}

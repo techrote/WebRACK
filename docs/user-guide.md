@@ -10,7 +10,7 @@
 - [Patch the same rack three ways](#patch-the-same-rack-three-ways) — edit audio, notes and modulation without separate project states.
 - [Write notes and chords](#write-notes-and-chords) — compose independent instrument patterns and polyphonic phrases.
 - [Draw automation](#draw-automation) — vary a parameter over the sixteen-step phrase.
-- [Explore the original devices](#explore-the-original-devices) — understand what each implemented instrument, effect and utility does.
+- [Explore the devices](#explore-the-devices) — understand the original instruments and effects plus the selected embedded delay port.
 - [Keep and record a session](#keep-and-record-a-session) — recover edits, exchange projects, render WAV and capture live output.
 - [Try physical DSP](#try-physical-dsp) — select the correct control adapter and a separate audio transport.
 - [Try the legacy-plugin lab](#try-the-legacy-plugin-lab) — launch the genuine, narrowly qualified Windows-binary experiment.
@@ -48,7 +48,10 @@ Click **PAUSE** to stop the sequencer while leaving live playing available. The 
 | Rack / Patchbay / Graph tabs | Three views of one set of devices and connections |
 | Pulse sequencer | Choose a track, edit steps or chords, and draw parameter automation |
 | Keyboard | Play the selected instrument using pointer input or computer keys |
+| Output monitor | Switch between the actual output waveform and logarithmic frequency spectrum |
 | Bottom bar | Current action status, Physical DSP, Plugin lab, Diagnostics and Help |
+
+Click **WAVEFORM / SPECTRUM** beside the output display to change its view. The spectrum groups FFT bins on a logarithmic frequency axis; its frequency labels help you inspect harmonic content. Meters show digital peak level, not physical loudness at your speakers. Display updates run independently of audio processing.
 
 The rack scrolls independently of the composer, keeping the musical phrase accessible while you adjust devices. Each rack view remembers its own scroll position during the session. On narrow screens, **+ Device** opens the searchable instrument room as a drawer, retaining access to every device while preserving space for the rack and keyboard.
 
@@ -130,7 +133,7 @@ Choose **Automation**, select a device parameter and click **Add lane**. The six
 
 Automation is indexed by the local audio sample clock on the AudioWorklet path. Its graphical display is a lower-rate observation of that transport. The optional Web Audio reference path uses main-thread lookahead and has different timing limits.
 
-## Explore the original devices
+## Explore the devices
 
 | Device | Implemented role | Useful starting point |
 |---|---|---|
@@ -141,18 +144,22 @@ Automation is indexed by the local audio sample clock on the AudioWorklet path. 
 | **HALL** | Four-line diffuse stereo reverberation in the original worklet | Observatory for short space; Long hall for sustained tails |
 | **TIDAL** | Modulated stereo delay / chorus | Slow tide on PHASE or a triangle voice |
 | **EMBER** | Soft saturation with drive and wet mix | Warm tape after a resonant filter |
+| **RELAY / FX05** | Browser port of the selected ESP32-S3 stereo delay, retaining PCM16 history, independent times, cross feedback and damping | Stereo echo, Slapback or Evolving cross echo; AudioWorklet at 48 kHz |
 | **BUS** | Stereo summing, level and pan | Combine two instrument/effect chains |
 | **ORBIT** | Bipolar LFO with rate and depth | Small depth into filter cutoff before stronger modulation |
 | **PULSE** | Sixteen-step note/chord source, gate, velocity and transpose | Connect its violet notes output to an instrument |
 | **OUTPUT** | Master level, finite-value containment and bounded local output | Keep conservative while establishing your external listening level |
 
-The three included complete sessions provide contrasting examples:
+The four included complete sessions provide contrasting examples:
 
 - **Copper at midnight** combines a subtractive sequence, slow filter modulation, delay and a separate FM chord phrase.
 - **Glass observatory** slows the phrase, broadens the FM harmony and adds chorus after a longer reverb.
 - **Voltage garden** uses a tighter pulse voice, resonant filter, saturation and a programmed cutoff lane.
+- **The relay room** combines the embedded delay algorithm with a changing subtractive phrase, FM chords and low/high percussive voices. It is entirely browser DSP and does not require a physical board.
 
-These are original browser DSP implementations. The explicit Web Audio reference engine uses browser-provided oscillators, filters and a convolver; its sound is not asserted to be numerically identical. The current catalogue is a focused subset, not a sampler, granular workstation or complete commercial synthesizer collection.
+The original browser devices and the explicitly attributed RELAY port share one graph. RELAY derives from the selected MIT-covered FX-05 DSP source; exact donor identity, native PCM comparisons and licence scope are documented in [the FX-05 qualification](hardware-fx05.md). Software execution of that algorithm does not establish physical firmware or USB transport qualification.
+
+The explicit **Web Audio reference** engine uses browser-provided oscillators, filters and a convolver. Its sound is not asserted to be numerically identical to the AudioWorklet engine. HALL size and damping changes rebuild its reference impulse response on the control thread, coalescing rapid motion and crossfading responses. RELAY requires the AudioWorklet path: in reference mode its faceplate reports that requirement and its output stays silent, while unrelated branches keep playing. The current catalogue is a focused subset, without sample import or granular playback.
 
 ## Keep and record a session
 

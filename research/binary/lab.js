@@ -13,6 +13,13 @@ function status(s){
   $('record').textContent=JSON.stringify({phase:result.phase,plugin:result.plugin,bootMs:s.metrics.bootMs,loadMs:s.metrics.loadMs,stream:s.metrics.stream,state:result.stateTest},null,2);
 }
 function fail(error){result.error=error.message;result.phase='failed';$('status').textContent=error.message;}
+function within(promise,ms,reason){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(reason)),ms);})]).finally(()=>clearTimeout(timer));
+}
+async function closeContext(context){
+  if(context&&context.state!=='closed')await within(context.close(),2000,'AudioContext close timed out').catch(()=>{});
+}
 function parameters(description){
   $('parameters').replaceChildren();
   description.params.forEach((p,index)=>{
@@ -30,23 +37,32 @@ function parameters(description){
 async function start(){
   const generation=++run;$('start').disabled=true;$('stop').disabled=false;
   ['plugin','block','latency'].forEach(id=>$(id).disabled=true);
+  let ownedContext,ownedAdapter;delete result.error;
   try{
-    ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});await ctx.resume();
-    adapter=new EmulatedVST({onStatus:status});window.webrackBinaryAdapter=adapter;
-    await adapter.boot();if(generation!==run)return;
-    const description=await adapter.load({plugin:$('plugin').value,sampleRate:ctx.sampleRate,blockFrames:Number($('block').value)});if(generation!==run)return;
+    ctx=ownedContext=new AudioContext({sampleRate:48000,latencyHint:'interactive'});
+    await within(ctx.resume(),8000,'Audio output did not start within 8 seconds. Check browser output availability and permissions.');
+    if(generation!==run)return;
+    adapter=ownedAdapter=new EmulatedVST({onStatus:s=>{if(generation===run)status(s);}});window.webrackBinaryAdapter=adapter;
+    await ownedAdapter.boot();if(generation!==run)return;
+    const description=await ownedAdapter.load({plugin:$('plugin').value,sampleRate:ctx.sampleRate,blockFrames:Number($('block').value)});if(generation!==run)return;
     result.plugin=$('plugin').value;result.description=description;result.sampleRate=ctx.sampleRate;
     node=await adapter.createAudioNode(ctx,{latencyFrames:Number($('latency').value),sequence:$('sequence').checked});
+    if(generation!==run){node.disconnect();return;}
     monitor=ctx.createGain();monitor.gain.value=Number($('level').value);node.connect(monitor).connect(ctx.destination);
     if(description.inPorts.length){source=ctx.createOscillator();source.frequency.value=220;const attenuator=ctx.createGain();attenuator.gain.value=.1;source.connect(attenuator).connect(node);source.start();}
     parameters(description);$('save-state').disabled=false;
     $('state-note').textContent=description.format==='vst3'?'This PoC VST3 fixture has empty component state. WebRACK snapshots also retain and explicitly restore its controller parameters.':'';
     result.audioContextState=ctx.state;
-  }catch(error){fail(error);adapter?.dispose();if(ctx)await ctx.close();ctx=null;$('start').disabled=false;$('stop').disabled=true;['plugin','block','latency'].forEach(id=>$(id).disabled=false);}
+  }catch(error){
+    ownedAdapter?.dispose();await closeContext(ownedContext);if(generation!==run)return;
+    fail(error);if(adapter===ownedAdapter)adapter=null;if(ctx===ownedContext)ctx=null;node=null;
+    $('start').disabled=false;$('stop').disabled=true;['plugin','block','latency'].forEach(id=>$(id).disabled=false);
+  }
 }
 async function stop(){
   ++run;source?.stop();source=null;adapter?.dispose();adapter=null;node=null;
-  if(ctx&&ctx.state!=='closed')await ctx.close();ctx=null;
+  const oldContext=ctx;ctx=null;await closeContext(oldContext);
+  status({state:'disabled',stage:'runtime',reason:'Emulator stopped',metrics:result.metrics||{}});
   $('start').disabled=false;$('stop').disabled=true;$('save-state').disabled=true;$('restore-state').disabled=true;
   ['plugin','block','latency'].forEach(id=>$(id).disabled=false);
 }
@@ -62,8 +78,7 @@ $('save-state').addEventListener('click',async()=>{try{
 $('restore-state').addEventListener('click',async()=>{try{
   if(!snapshot||snapshot.plugin!==result.plugin)throw Error('Snapshot belongs to a different plugin');
   await adapter.setState(new Uint8Array(snapshot.opaque));
-  snapshot.parameters.forEach((value,index)=>adapter.parameter(index,value));
-  await new Promise(resolve=>setTimeout(resolve,150));
+  await adapter.restoreParameters(snapshot.parameters);
   const actual=await adapter.describe();parameters(actual);
   const error=Math.max(0,...actual.params.map((p,i)=>Math.abs(p.value-snapshot.parameters[i])));
   result.stateTest={...result.stateTest,restoredParameters:actual.params.map(p=>p.value),maxParameterError:error};

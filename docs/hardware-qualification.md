@@ -9,6 +9,9 @@ node --test test/hardware.test.js
 node research/hardware/qualify.mjs
 WR_BROWSER_BINARY=/path/to/chromium python test/hardware-browser.py
 WR_BROWSER=firefox WR_BROWSER_BINARY=/path/to/firefox python test/hardware-browser.py
+WR_BROWSER_BINARY=/path/to/chromium python test/hardware-rack-browser.py
+WR_BROWSER_BINARY=/path/to/chromium python test/hardware-workstation-browser.py
+WR_BROWSER_BINARY=/path/to/chromium python test/hardware-audio-ui-browser.py
 ```
 
 The browser check requires Playwright Python and an installed browser. It starts its own server and never opens a physical chooser. The ordinary evaluator does not require this test environment. A partial browser result exits 2, preserving its failed/blocked audio observation.
@@ -31,6 +34,18 @@ The Chromium run exposed an imported-state display bug: a focused slider could r
 Additional lifecycle checks close a cancelled native Serial open before stream locks are acquired, close a cancelled MIDI output open, preserve HID devices already owned by another connection and refuse controls after compatible status becomes stale. The numerical receipt retains the exact source hashes of the preceding `ae3dac5` checkpoint; these later lifecycle changes are covered by the updated unit/fault receipt.
 
 Five focused asynchronous-routing scenarios verify that graph acceptance is awaited, a rejected route never opens the standalone path, explicit refusal creates only a muted fallback, late acceptance cannot release a newer capture, and context shutdown releases tracks while graph cleanup is still pending.
+
+### Cumulative rack boundary evaluators
+
+The three additional browser scripts require the cumulative application. Set `WR_RACK_ROOT=/path/to/cumulative/WebRACK` when running them from a specialist worktree. Each starts a local server, records the exact application commit and relevant file hashes, and fails if those source files change during its run. Receipts are written beside the specialist evidence. A receipt with a failed or incomplete status is not a qualification pass.
+
+`hardware-rack-browser.py` generates a 440 Hz browser stream and substitutes only the capture source. It exercises the actual `BrowserAudioDevices` adapter, awaited `RackAudio.attachExternal`, native filter, AudioWorklet and master at 48 kHz. It checks muted start, nonzero connected PCM, silence after cable removal, restored PCM after repatching, and complete owned-track/context cleanup on Stop. This proves a software routing boundary. It neither measures physical latency nor claims audible listening. Its receipt is `evidence/hardware/rack-audio-browser-result.json`.
+
+`hardware-workstation-browser.py` uses the explicit control simulator in the common rack. Nine scenarios cover manifest-driven node creation, drawer/front-control acknowledgement, keyboard and pointer editing, telemetry readback during an active drag, project export/import, simulated unplug and recovery after reload. Physical permission calls are intercepted and forbidden; audio is never started. Its receipt is `evidence/hardware/workstation-browser-result.json`.
+
+`hardware-audio-ui-browser.py` opens a generated capture fixture through the actual hardware drawer in a master-only project. It checks the labelled, muted return node and cable; front-rack gain acknowledgement; generated PCM reaching the master; cable removal causing silence; and Stop releasing tracks. A factory rack then supplies the actual native send tap. An added zero-gain observation branch checks that the tap follows visible cable rewiring, becomes silent after cable deletion, and refuses a physical return-to-send loop. No OS playback endpoint is opened. These ten scenarios qualify UI-to-engine ownership and routing, not a physical effect insert. Its receipt is `evidence/hardware/audio-ui-browser-result.json`.
+
+The recovered evaluators must be rerun against the recovered integration checkpoint before their receipt status is used. The FX-05 native and direct Chromium AudioWorklet comparison have separate fresh receipts and documented scope in [hardware-fx05.md](hardware-fx05.md).
 
 ## Measurement scope
 
@@ -57,4 +72,4 @@ The first physical pass should qualify one useful effect and one synth. Multi-de
 
 ## Continuation assessment
 
-The actual HID and MIDI/UAC adapters are ready for a small physical experiment on identified images. A new serial firmware contract is optional and should not block it. The highest-value software follow-up is measured send/return latency, state reconciliation and integration of physical returns into the graph. A distributed-DSP mission is premature until a useful single-device route is demonstrated physically.
+The actual HID and MIDI/UAC adapters are ready for a small physical experiment on identified images. A new serial firmware contract is optional and should not block it. The cumulative graph can preserve physical return/send and manifest-driven control nodes; the browser evaluators above check those software boundaries. The next useful experiment is one FX-05 effect insert and one Copperline MIDI/UAC synth on known images, with real loopback latency, disconnect behavior and listening observations. The [FX-05 native-conformant browser reference](hardware-fx05.md) supplies a concrete numerical comparison target. Multi-device drift correction and a distributed-DSP mission are premature until a useful single-device route is demonstrated physically.

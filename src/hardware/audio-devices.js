@@ -44,7 +44,7 @@ export class BrowserAudioDevices {
       record.routingRequested=record.routedExternally;this.routedExternally=record.routedExternally;
       if(!record.routedExternally)record.monitor.connect(ctx.destination);
       record.ready=true;
-      this.onChange({status:"capturing-muted",label:this.inputLabel,settings:this.inputSettings,source:this.source});
+      this.onChange({status:"capturing-muted",label:this.inputLabel,settings:this.inputSettings,source:this.source,level:0});
       return this.inputSettings;
     }catch(error){if(record){if(this.captureRecord===record)this.releaseCurrent();else this.releaseCapture(record);}else if(this.stream===stream)this.releaseCurrent();else for(const track of stream.getTracks())track.stop();throw error;}
   }
@@ -52,7 +52,7 @@ export class BrowserAudioDevices {
     if(!this.monitor||!this.captureRecord?.ready||!Number.isFinite(value)||value<0||value>0.5)throw Error("Invalid monitor gain or audio input is not ready");
     const ctx=this.getAudioContext();if(!ctx||ctx.state==="closed"){this.disconnect();throw Error("Rack audio context closed");}
     this.monitor.gain.setTargetAtTime(value,ctx.currentTime,0.02);
-    this.onChange({status:value?"monitoring":"capturing-muted",label:this.inputLabel,settings:this.inputSettings});
+    this.onChange({status:value?"monitoring":"capturing-muted",label:this.inputLabel,settings:this.inputSettings,level:value});
   }
   async chooseOutput(){
     const ctx=this.getAudioContext();if(!ctx||ctx.state!=="running")throw Error("Start rack audio before selecting its output");
@@ -86,12 +86,12 @@ export class BrowserAudioDevices {
       if(generation!==this.sendGeneration||ctx.state!=="running")throw Error("Hardware send request cancelled");
       await element.play();
       if(generation!==this.sendGeneration||ctx.state!=="running")throw Error("Hardware send request cancelled");
-      this.onChange({status:"sending-muted",label:endpoint.label,latency:"unmeasured",clockReconciliation:"browser/OS owned"});return {deviceId,label:endpoint.label,gain:0,latencyFrames:null};
+      this.onChange({status:"sending-muted",label:endpoint.label,latency:"unmeasured",clockReconciliation:"browser/OS owned",level:0});return {deviceId,label:endpoint.label,gain:0,latencyFrames:null};
     }catch(error){if(generation===this.sendGeneration)this.detachSend();else{element.pause();element.srcObject=null;}throw error;}
   }
   sendLevel(value){
     if(!this.sendGain||!Number.isFinite(value)||value<0||value>0.5)throw Error("Invalid send gain or no hardware send");
-    this.sendGain.gain.setTargetAtTime(value,this.sendContext.currentTime,0.02);this.onChange({status:value?"sending":"sending-muted",latency:"unmeasured"});
+    this.sendGain.gain.setTargetAtTime(value,this.sendContext.currentTime,0.02);this.onChange({status:value?"sending":"sending-muted",latency:"unmeasured",level:value});
   }
   detachSend(){
     this.sendGeneration++;
@@ -100,6 +100,7 @@ export class BrowserAudioDevices {
     try{this.sendElement?.pause();}catch{}if(this.sendElement)this.sendElement.srcObject=null;
     for(const track of this.sendDestination?.stream?.getTracks()||[])track.stop();
     this.sendSource=null;this.sendGain=null;this.sendDestination=null;this.sendElement=null;
+    this.onChange({status:"send-disconnected",level:0});
   }
   notifyAudioRelease(record){
     // Cleanup return values are ignored. Awaiting a graph detach while that graph

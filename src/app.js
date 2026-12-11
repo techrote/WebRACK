@@ -1,5 +1,8 @@
 import {catalog, defaultProject, makeNode, cable, validateProject, importProject, nodeSpec, portSpecs, waves} from './graph.js';
 import {RackAudio} from './audio.js';
+import {detectCapabilities, backendSupport} from './capabilities.js';
+import {OutputMonitor} from './visualizer.js';
+import {factoryProject} from './factories.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -8,7 +11,7 @@ const option = (value, label) => { const n = el('option', label); n.value = valu
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = obj => JSON.parse(JSON.stringify(obj));
 const signalColors = {audio: '#d4ac78', midi: '#b49ad3', cv: '#7ab9af', clock: '#98b98d', gate: '#98b98d', trigger: '#98b98d', hardware: '#7baacf'};
-const glyphs = {synth: 'ϟ', fm: '∿', filter: '⌁', delay: '⋮', reverb: '≋', chorus: '≈', drive: '∩', mixer: '☷', lfo: '∿', sequencer: '▥', master: '◧'};
+const glyphs = {synth: 'ϟ', fm: '∿', filter: '⌁', delay: '⋮', fx05: '⋈', reverb: '≋', chorus: '≈', drive: '∩', mixer: '☷', lfo: '∿', sequencer: '▥', master: '◧'};
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const noteName = note => `${names[note % 12]}${Math.floor(note / 12) - 1}`;
 const localNode = n => ['audio-worklet', 'web-audio'].includes(n.backend) && Object.hasOwn(catalog, n.type);
@@ -22,7 +25,8 @@ const format = (key, v, def) => {
 let p = defaultProject(), view = 'front', editor = 'steps', trackId = 'seq', engine = null, busy = false, editing = false;
 let currentStep = -1, selectedCable = -1, patchStart = null, pointerPoint = null, zoom = 1, selectedNode = null;
 const viewScroll = {front: {x: 0, y: 0}, rear: {x: 0, y: 0}, graph: {x: 0, y: 0}};
-let octave = 3, recorder = null, recordingTimer = null, renderWorker = null, hardware = null, hardwareSnapshot = null, binaryMounted = false;
+let octave = 3, recorder = null, recordingTimer = null, renderWorker = null, hardware = null, hardwareSnapshot = null, binaryPanel = null;
+const externalStates = new Map(), activeParameters = new Map(), deferredReadback = new Map(), controlViews = new Map();
 let midiAccess = null, sustain = false, sustainNotes = new Set();
 const midiHeld = new Map();
 const heldKeys = new Map(), history = [], future = [];
@@ -41,6 +45,55 @@ function persist() {
     catch { $('save-state').textContent = 'Export to keep changes'; }
   }, 120);
 }
+function executionLabel(n) {
+  if (n.enabled === false) return 'DEVICE MUTED';
+  if (localNode(n)) {
+    if (n.type === 'fx05' && engine?.mode === 'Web Audio reference') return 'REQUIRES AUDIOWORKLET · SILENT';
+    return engine ? `${engine.mode.toUpperCase()} · LOCAL` : 'BROWSER DSP · READY';
+  }
+  const binding = engine?.externalStatus(n.id), external = externalStates.get(n.id);
+  if (binding?.state === 'failed' || external?.state === 'failed') return 'FAILED · OUTPUT MUTED';
+  const physical = hardware?.stateFor(n); if (physical) return physical;
+  if (binding?.state === 'active') return n.type === 'audio-input' ? 'ACTIVE INPUT · LATENCY UNMEASURED' : 'ACTIVE GUEST DSP · BUFFERED';
+  if (external?.state === 'initializing') return 'INITIALIZING · OUTPUT SILENT';
+  return `UNAVAILABLE · ${n.backend.toUpperCase()}`;
+}
+function retainParameters(id, values) {
+  const n = p.nodes.find(n => n.id === id); if (!n) return;
+  let changed = false;
+  for (const [key, value] of Object.entries(values)) {
+    if (!Object.hasOwn(n.params, key) || !Number.isFinite(value)) continue;
+    const def = nodeSpec(n).params[key]; if (!def || value < def.min || value > def.max) continue;
+    const identity = `${id}|${key}`;
+    if (activeParameters.has(identity)) { deferredReadback.set(identity, value); continue; }
+    if (n.params[key] !== value) { n.params[key] = value; changed = true; }
+    controlViews.get(identity)?.();
+  }
+  if (changed) persist(); updateButtons();
+}
+function retainState(id, changes) {
+  const n = p.nodes.find(n => n.id === id); if (!n) return;
+  const state = {...n.state, ...changes};
+  if (JSON.stringify(state) === JSON.stringify(n.state)) return;
+  validateProject({...p, nodes: p.nodes.map(item => item === n ? {...n, state} : item)});
+  n.state = state; persist();
+}
+async function upsertExternalDevice(node, {connect = false, sequence = false} = {}) {
+  return edit(q => {
+    const old = q.nodes.find(n => n.id === node.id), descriptor = clone(node);
+    if (old) { descriptor.position = old.position; descriptor.collapsed = old.collapsed; descriptor.enabled = old.enabled; q.nodes[q.nodes.indexOf(old)] = descriptor; }
+    else q.nodes.push(descriptor);
+    if (connect && !q.edges.some(e => e.from === node.id && e.kind === 'audio')) {
+      const output = portSpecs(descriptor, 'outputs').find(port => port.kind === 'audio');
+      const dest = descriptor.type === 'audio-input' ? q.nodes.find(n => n.type === 'master') : q.nodes.find(n => n.type === 'mixer') || q.nodes.find(n => n.type === 'master');
+      if (output && dest) q.edges.push(cable(node.id, dest.id, 'audio', output.id, 'in'));
+    }
+    if (sequence && !q.edges.some(e => e.to === node.id && e.kind === 'midi')) {
+      const sequencer = q.nodes.find(n => n.type === 'sequencer');
+      if (sequencer) q.edges.push(cable(sequencer.id, node.id, 'midi', 'notes', 'notes'));
+    }
+  }, `${node.name || node.type} retained in the shared rack.`);
+}
 function updateButtons() {
   $('play').disabled = busy; $('stop').disabled = busy || !engine; $('engine-mode').disabled = !!engine || busy;
   $('play').classList.toggle('playing', !!engine?.playing); $('play-label').textContent = engine?.playing ? 'PAUSE' : 'PLAY';
@@ -50,8 +103,9 @@ function updateButtons() {
   $('undo').disabled = busy || !history.length; $('redo').disabled = busy || !future.length;
   for (const module of document.querySelectorAll('.module')) {
     const n = p.nodes.find(n => n.id === module.dataset.nodeId), badge = module.querySelector('.backend-badge'); if (!n || !badge) continue;
-    badge.textContent = !localNode(n) ? `UNAVAILABLE · ${n.backend.toUpperCase()}` : n.enabled === false ? 'DEVICE MUTED' : engine ? `${engine.mode.toUpperCase()} · LOCAL` : 'BROWSER DSP · READY';
+    badge.textContent = executionLabel(n);
   }
+  for (const label of document.querySelectorAll('[data-runtime-label]')) { const n = p.nodes.find(n => n.id === label.dataset.runtimeLabel); if (n) label.textContent = `${n.id} · ${executionLabel(n)}`; }
 }
 function displayStep(step) {
   if (step === currentStep) return; currentStep = step;
@@ -79,7 +133,7 @@ async function ensureAudio(transport = false) {
 async function stopAudio() {
   if (busy) return; busy = true; updateButtons(); stopRecording();
   const old = engine; engine = null; heldKeys.clear(); sustain = false; sustainNotes.clear(); midiHeld.clear(); document.querySelectorAll('.piano-key.held').forEach(n => n.classList.remove('held'));
-  try { await old?.stop(); hardware?.audio?.disconnect?.(); status('Audio stopped. Your session is saved locally.'); }
+  try { await binaryPanel?.stop(); await old?.stop(); hardware?.audio?.disconnect?.(); hardware?.audio?.detachSend?.(); await hardware?.midi?.disconnect?.(); status('Audio stopped. Your session is saved locally.'); }
   catch (error) { status(error.message, true); }
   finally { busy = false; displayStep(-1); updateButtons(); meterUpdate({nodes: p.nodes.map(n => ({id: n.id, peak: 0}))}); }
 }
@@ -108,19 +162,19 @@ async function edit(change, message = 'Rack updated.', {audio = true} = {}) {
   finally { editing = false; }
 }
 async function replace(project, message = 'Project loaded.', addHistory = true) {
-  if (editing) { status('A rack change is already being prepared.'); return; }
+  if (busy || editing) { status('A rack change is already being prepared.'); return false; }
   editing = true;
   try {
     validateProject(project);
     if (engine) await engine.replaceProject(project);
     if (addHistory) remember(); p = project;
     selectedCable = -1; patchStart = null;
-    persist(); renderAll(); status(message);
-  } catch (error) { status(`Project could not load: ${error.message}`, true); }
-  finally { editing = false; }
+    persist(); renderAll(); status(message); return true;
+  } catch (error) { status(`Project could not load: ${error.message}`, true); return false; }
+  finally { editing = false; updateButtons(); }
 }
-$('undo').onclick = () => { if (!history.length) return; future.push(JSON.stringify(p)); replace(importProject(history.pop()), 'Undo.', false); };
-$('redo').onclick = () => { if (!future.length) return; history.push(JSON.stringify(p)); replace(importProject(future.pop()), 'Redo.', false); };
+$('undo').onclick = async () => { if (!history.length || busy || editing) return; const previous = JSON.stringify(p), saved = history.at(-1); if (await replace(importProject(saved), 'Undo.', false)) { history.pop(); future.push(previous); updateButtons(); } };
+$('redo').onclick = async () => { if (!future.length || busy || editing) return; const previous = JSON.stringify(p), saved = future.at(-1); if (await replace(importProject(saved), 'Redo.', false)) { future.pop(); history.push(previous); updateButtons(); } };
 const uniqueId = type => { let i = 1; while (p.nodes.some(n => n.id === type + i)) i++; return type + i; };
 function addDevice(type) {
   edit(q => { const n = makeNode(uniqueId(type), type); n.position = {x: 70 + q.nodes.length % 4 * 300, y: 70 + Math.floor(q.nodes.length / 4) * 220}; q.nodes.push(n); }, `${catalog[type].name.split(' / ')[0]} added. Open Patchbay to connect its ports.`).then(ok => { if (ok && view === 'front') $('panel').scrollTo({top: $('panel').scrollHeight, behavior: 'smooth'}); });
@@ -128,7 +182,7 @@ function addDevice(type) {
 function renderLibrary() {
   const root = $('device-library'); root.replaceChildren();
   const search = $('device-search').value.toLowerCase();
-  const groups = [['INSTRUMENTS', ['synth', 'fm']], ['EFFECTS', ['filter', 'delay', 'reverb', 'chorus', 'drive']], ['UTILITIES', ['mixer', 'lfo', 'sequencer']]];
+  const groups = [['INSTRUMENTS', ['synth', 'fm']], ['EFFECTS', ['filter', 'delay', 'fx05', 'reverb', 'chorus', 'drive']], ['UTILITIES', ['mixer', 'lfo', 'sequencer']]];
   for (const [name, types] of groups) {
     const group = el('section', undefined, 'library-group'); group.append(el('h3', name)); let count = 0;
     for (const type of types) {
@@ -175,14 +229,23 @@ function control(n, key, def) {
   input.type = 'range'; input.min = def.min; input.max = def.max; input.step = def.step || .01; input.value = n.params[key];
   input.setAttribute('aria-label', `${nodeSpec(n).name.split(' / ')[0]} ${def.label || key}`); input.dataset.param = key; input.dataset.node = n.id;
   const updateView = () => { input.value = n.params[key]; out.textContent = format(key, n.params[key], def); face.style.setProperty('--rotation', `${-137 + (n.params[key] - def.min) / (def.max - def.min) * 274}deg`); input.setAttribute('aria-valuetext', out.textContent); };
-  let snapshot = null;
-  const begin = () => { snapshot ||= JSON.stringify(p); };
-  const finish = () => { if (snapshot && snapshot !== JSON.stringify(p)) remember(snapshot); snapshot = null; persist(); };
-  const set = value => {
-    const snapped = Math.round((value - def.min) / (def.step || .01)) * (def.step || .01) + def.min;
-    n.params[key] = Number(clamp(snapped, def.min, def.max).toFixed(6)); engine?.update(n); updateView(); persist();
+  const identity = `${n.id}|${key}`; controlViews.set(identity, updateView);
+  let snapshot = null, token = null;
+  const begin = () => { if (!snapshot) { snapshot = JSON.stringify(p); token = {}; activeParameters.set(identity, token); deferredReadback.delete(identity); } };
+  const finish = async () => {
+    if (!snapshot) return; const mine = token;
+    if (snapshot !== JSON.stringify(p)) remember(snapshot); snapshot = null; persist();
+    try { if (['hardware', 'audio-input', 'audio-send'].includes(n.type)) await hardware?.setParameters(n, [key]); }
+    catch (error) { status(`Device control: ${error.message}`, true); }
+    finally { if (activeParameters.get(identity) === mine) { activeParameters.delete(identity); if (deferredReadback.has(identity)) { const value = deferredReadback.get(identity); deferredReadback.delete(identity); retainParameters(n.id, {[key]: value}); } } }
   };
-  input.onpointerdown = begin; input.onkeydown = begin; input.oninput = () => { begin(); set(Number(input.value)); }; input.onchange = finish;
+  const set = value => {
+    if (busy || editing) return;
+    const snapped = Math.round((value - def.min) / (def.step || .01)) * (def.step || .01) + def.min;
+    n.params[key] = Number(clamp(snapped, def.min, def.max).toFixed(6));
+    if (!['hardware', 'audio-input', 'audio-send'].includes(n.type)) engine?.update(n); updateView(); persist();
+  };
+  input.onpointerdown = begin; input.onkeydown = begin; input.oninput = () => { begin(); set(Number(input.value)); }; input.onchange = finish; input.onblur = finish;
   dial.onpointerdown = event => {
     if (event.button !== 0) return; event.preventDefault(); begin(); const y = event.clientY, start = n.params[key], factor = event.shiftKey ? .15 : 1;
     dial.setPointerCapture(event.pointerId);
@@ -194,17 +257,23 @@ function control(n, key, def) {
   dial.append(face); label.append(title, dial, out, input); updateView(); return label;
 }
 function renderFront() {
+  controlViews.clear();
   const root = $('panel'), rack = el('div', undefined, 'rack');
   for (const [index, n] of p.nodes.entries()) {
     const spec = nodeSpec(n), module = el('article', undefined, `module${n.enabled === false ? ' disabled' : ''}${n.collapsed ? ' collapsed' : ''}`);
     module.dataset.nodeId = n.id; module.style.setProperty('--device', spec.color || '#9eaaa9');
     const heading = el('div', undefined, 'module-heading'), titleParts = spec.name.split(' / ');
     heading.append(el('span', `WR—${titleParts[1] || 'EXT'}  /  ${n.id.toUpperCase()}`, 'model'), el('h3', titleParts[0]), el('span', spec.description, 'description'));
-    const badgeText = !localNode(n) ? `UNAVAILABLE · ${n.backend.toUpperCase()}` : n.enabled === false ? 'DEVICE MUTED' : engine ? `${engine.mode.toUpperCase()} · LOCAL` : 'BROWSER DSP · READY';
+    const badgeText = executionLabel(n);
     heading.append(el('span', badgeText, `backend-badge${!localNode(n) ? ' unavailable' : ''}`));
     const controls = el('div', undefined, 'module-controls');
-    if (localNode(n)) for (const [key, def] of Object.entries(spec.params)) controls.append(control(n, key, def));
-    else controls.append(el('p', 'This device and its saved state are preserved. Connect its qualified backend to hear it; its current output is silent.', 'module-placeholder'));
+    const defs = Object.entries(spec.params || {}).filter(([, def]) => Number.isFinite(def.min) && Number.isFinite(def.max) && def.max > def.min);
+    for (const [key, def] of localNode(n) ? defs : defs.slice(0, 8)) controls.append(control(n, key, def));
+    if (!localNode(n)) {
+      const text = n.type === 'hardware' ? 'Device controls share the connected profile. Its described audio ports remain silent until you open an explicit audio return.' : n.type === 'audio-input' || n.type === 'audio-send' ? 'Audio endpoints connect explicitly and start muted. Loopback latency is unmeasured.' : 'The saved device is preserved. Start its optional backend explicitly; its output is silent while unavailable.';
+      controls.append(el('p', text, 'module-placeholder'));
+      controls.append(button(n.backend === 'boxedwine' ? 'Full plugin controls / connection' : 'Physical connection / controls', () => openDrawer(n.backend === 'boxedwine' ? 'binary' : 'hardware'), 'external-open'));
+    }
     const side = el('div', undefined, 'module-side'), actions = el('div', undefined, 'module-actions');
     const act = (symbol, title, fn, disabled = false) => { const b = button(symbol, fn); b.title = title; b.setAttribute('aria-label', `${title} ${titleParts[0]}`); b.disabled = disabled; actions.append(b); };
     act(n.collapsed ? '▸' : '▾', 'Collapse or expand', () => { remember(); n.collapsed = !n.collapsed; persist(); renderRack(); });
@@ -292,7 +361,7 @@ function renderRear() {
   const world = el('div', undefined, 'cable-world'), rack = el('div', undefined, 'rear-rack');
   for (const n of p.nodes) {
     const spec = nodeSpec(n), module = el('article', undefined, 'rear-module'); module.style.setProperty('--device', spec.color || '#aaa');
-    const title = el('h3', spec.name.split(' / ')[0]); title.append(el('small', `${n.id} · ${localNode(n) ? 'BROWSER DSP' : 'UNAVAILABLE'}`)); module.append(title);
+    const title = el('h3', spec.name.split(' / ')[0]), state = el('small', `${n.id} · ${executionLabel(n)}`, 'runtime-label'); state.dataset.runtimeLabel = n.id; title.append(state); module.append(title);
     for (const direction of ['inputs', 'outputs']) {
       const bank = el('div', undefined, `port-bank ${direction}`);
       for (const port of portSpecs(n, direction)) bank.append(portElement(n, port, direction)); module.append(bank);
@@ -307,7 +376,7 @@ function renderGraph() {
     const spec = nodeSpec(n), node = el('article', undefined, `graph-node${selectedNode === n.id ? ' selected' : ''}`);
     node.dataset.graphNode = n.id; node.style.setProperty('--device', spec.color || '#aaa');
     node.style.left = `${n.position?.x ?? 50 + i % 4 * 300}px`; node.style.top = `${n.position?.y ?? 50 + Math.floor(i / 4) * 230}px`;
-    const header = el('div', undefined, 'node-handle'); header.append(el('h3', spec.name.split(' / ')[0]), el('small', `${n.id} / ${!localNode(n) ? 'UNAVAILABLE' : n.enabled === false ? 'MUTED' : 'LOCAL DSP'}`));
+    const header = el('div', undefined, 'node-handle'), state = el('small', `${n.id} · ${executionLabel(n)}`, 'runtime-label'); state.dataset.runtimeLabel = n.id; header.append(el('h3', spec.name.split(' / ')[0]), state);
     header.tabIndex = 0; header.setAttribute('aria-label', `Move graph node ${n.id} with arrow keys`);
     let keyboardSnapshot;
     header.onkeydown = event => {
@@ -393,7 +462,7 @@ function changePattern(change, message) {
 }
 function renderTracks() {
   const select = $('track'); select.replaceChildren(option('global', 'Global notes'));
-  for (const n of p.nodes) if (['synth', 'fm', 'sequencer'].includes(n.type)) select.append(option(n.id, `${nodeSpec(n).name.split(' / ')[0]} · ${n.id}`));
+  for (const n of p.nodes) if (['synth', 'fm', 'sequencer', 'vst2', 'vst3'].includes(n.type)) select.append(option(n.id, `${nodeSpec(n).name.split(' / ')[0]} · ${n.id}`));
   if (![...select.options].some(o => o.value === trackId)) trackId = select.options[1]?.value || 'global'; select.value = trackId;
 }
 $('track').onchange = () => { trackId = $('track').value; renderEditor(); };
@@ -462,9 +531,9 @@ document.querySelectorAll('[data-editor]').forEach(b => b.onclick = () => { edit
 $('clear-pattern').onclick = () => changePattern(a => a.fill(null), 'Pattern cleared. Undo restores it.');
 
 function instrumentId() {
-  const n = selectedTrack(); if (n && ['synth', 'fm'].includes(n.type)) return n.id;
+  const n = selectedTrack(); if (n && ['synth', 'fm', 'vst2', 'vst3'].includes(n.type)) return n.id;
   if (n?.type === 'sequencer') return p.edges.find(e => e.from === n.id && e.kind === 'midi')?.to || null;
-  return p.nodes.find(n => ['synth', 'fm'].includes(n.type) && localNode(n) && n.enabled !== false)?.id || null;
+  return p.nodes.find(n => ['synth', 'fm', 'vst2', 'vst3'].includes(n.type) && (localNode(n) || engine?.externalStatus(n.id)?.state === 'active') && n.enabled !== false)?.id || null;
 }
 async function press(note, key) {
   if (heldKeys.has(key)) return;
@@ -564,37 +633,19 @@ $('record').onclick = async () => {
   } catch (error) { status(`Recording failed: ${error.message}`, true); }
 };
 
-function factoryProject(kind) {
-  const project = defaultProject(), get = id => project.nodes.find(n => n.id === id);
-  if (kind === 'glass') {
-    project.name = 'Glass observatory'; project.tempo = 86;
-    get('s1').params = {...get('s1').params, wave: 1, attack: .04, decay: .6, release: .5, detune: 4, level: .21};
-    get('f1').params.cutoff = 3900; get('f1').params.q = .6;
-    get('seq').pattern = [48, null, 60, null, 55, null, 63, null, 46, null, 58, null, 53, null, 62, null];
-    get('fm1').params = {...get('fm1').params, ratio: 3.5, index: 1.7, decay: 1.4, level: .16};
-    get('fm1').pattern = [[60, 67, 72], null, null, null, null, null, null, null, [58, 65, 70], null, null, null, null, null, null, null];
-    get('r1').params = {size: .9, damping: .4, mix: .45}; get('d1').params = {time: .349, feedback: .48, mix: .32}; get('mod1').params = {rate: .08, depth: .16};
-    const chorus = makeNode('ch1', 'chorus'); chorus.position = {x: 1040, y: 200}; project.nodes.splice(6, 0, chorus); project.edges = project.edges.filter(e => !(e.from === 'r1' && e.to === 'mix')); project.edges.push(cable('r1', 'ch1'), cable('ch1', 'mix'));
-  } else if (kind === 'acid') {
-    project.name = 'Voltage garden'; project.tempo = 128; get('s1').params = {...get('s1').params, wave: 3, decay: .11, release: .06, detune: 0, level: .23};
-    get('seq').pattern = [36, 36, null, 48, 39, null, 43, 46, 36, null, 48, 43, 39, 46, 43, null];
-    get('seq').params.gate = .45; get('f1').params = {cutoff: 800, q: 4.2}; get('mod1').params = {rate: .53, depth: .2};
-    get('d1').params = {time: .234, feedback: .44, mix: .28}; get('fm1').params.level = .08; get('fm1').params.index = 5;
-    get('fm1').pattern = [null, null, 72, null, null, null, 79, null, null, null, 75, null, null, null, 70, null];
-    const drive = makeNode('drv1', 'drive'); drive.params = {amount: .35, mix: .6}; drive.position = {x: 1040, y: 200}; project.nodes.splice(3, 0, drive); project.edges = project.edges.filter(e => !(e.from === 'f1' && e.to === 'd1')); project.edges.push(cable('f1', 'drv1'), cable('drv1', 'd1'));
-    project.automation = [{id: 'cutoff_motion', nodeId: 'f1', param: 'cutoff', enabled: true, values: [400, 500, 650, 1300, 600, 800, 1800, 2600, 400, 500, 1400, 1000, 1800, 2600, 3200, 750]}];
-  }
-  validateProject(project); return project;
-}
 $('load-factory').onclick = () => replace(factoryProject($('factory').value), 'Factory session loaded. Previous work is available through Undo.');
 
 function capabilities() {
-  return {secureContext: isSecureContext, audioContext: !!(window.AudioContext || window.webkitAudioContext), audioWorklet: !!window.AudioWorkletNode, webAssembly: typeof WebAssembly === 'object', sharedArrayBuffer: typeof SharedArrayBuffer === 'function', crossOriginIsolated: window.crossOriginIsolated, webSerial: !!navigator.serial, webHID: !!navigator.hid, webUSB: !!navigator.usb, webMIDI: !!navigator.requestMIDIAccess, mediaDevices: !!navigator.mediaDevices, liveRecording: !!window.MediaRecorder};
+  const c = detectCapabilities(); return {...c, audioContext:c.audio, webAssembly:c.wasm, sharedArrayBuffer:c.sharedMemory, webSerial:c.serial, webHID:c.hid, webMIDI:c.midi, webUSB:!!navigator.usb, mediaDevices:c.mediaCapture, liveRecording:c.audioRecording};
 }
 function diagnostics() {
-  return {project: clone(p), view, editor, trackId, playing: !!engine?.playing, recording: recorder?.state || 'inactive', engine: {mode: engine?.mode || 'stopped', state: engine?.ctx?.state || 'closed', sampleRate: engine?.ctx?.sampleRate || null, baseLatency: engine?.ctx?.baseLatency ?? null, outputLatency: engine?.ctx?.outputLatency ?? null, stats: clone(engine?.stats || {})}, capabilities: capabilities(), hardware: hardwareSnapshot ? clone(hardwareSnapshot) : null};
+  return {project:clone(p),view,editor,trackId,playing:!!engine?.playing,recording:recorder?.state||'inactive',
+    engine:{mode:engine?.mode||'stopped',state:engine?.ctx?.state||'closed',sampleRate:engine?.ctx?.sampleRate||null,baseLatency:engine?.ctx?.baseLatency??null,outputLatency:engine?.ctx?.outputLatency??null,
+      compensationSamples:engine?.stage?.latencySamples||0,stats:clone(engine?.stats||{}),externalMetrics:clone(engine?.externalMetrics||{}),
+      bindings:p.nodes.filter(n=>!localNode(n)).map(n=>({id:n.id,label:executionLabel(n),binding:engine?.externalStatus(n.id)||null}))},
+    capabilities:capabilities(),backends:backendSupport(),hardware:hardwareSnapshot?clone(hardwareSnapshot):null,binary:binaryPanel?.snapshot()||null};
 }
-Object.defineProperty(window, '__webrackDiagnostics', {value: diagnostics, writable: false});
+Object.defineProperty(window,'__webrackDiagnostics',{value:diagnostics,writable:false});
 function renderDiagnostics() {
   const root = $('diagnostics-panel'); root.replaceChildren(); const data = diagnostics();
   root.append(el('h3', 'Browser capabilities'), el('p', 'Feature detection is performed locally. Opening this panel does not request device permissions.'));
@@ -604,11 +655,11 @@ function renderDiagnostics() {
   for (const [key, value] of [['Engine', data.engine.mode], ['Context state', data.engine.state], ['Sample rate', data.engine.sampleRate ? `${data.engine.sampleRate} Hz` : 'Not started'], ['Reported base latency', data.engine.baseLatency === null ? 'Unavailable' : `${(data.engine.baseLatency * 1000).toFixed(2)} ms`], ['Reported output latency', data.engine.outputLatency === null ? 'Unavailable' : `${(data.engine.outputLatency * 1000).toFixed(2)} ms`], ['Rendered frames', data.engine.stats.frames || 0], ['Live voices', data.engine.stats.voices || 0], ['Contained non-finite values', data.engine.stats.nonFinite || 0], ['Dropped control events', data.engine.stats.eventDrops || 0]]) { const row = el('tr'); row.append(el('th', key), el('td', String(value))); table.append(row); } root.append(table);
   root.append(el('p', 'Browser-reported latency is not a physical loopback measurement. Hardware xruns and end-to-end acoustic latency are not instrumented by these counters. Offline render throughput does not establish glitch-free real-time playback.'));
   root.append(el('h3', 'Saved backend state'));
-  for (const n of p.nodes) root.append(el('p', `${n.id}: ${n.enabled === false ? 'disabled' : localNode(n) ? engine ? 'active local processing' : 'ready, audio off' : 'missing dependency; preserved and silent'} · ${n.backend}`));
+  for (const n of p.nodes) root.append(el('p', `${n.id}: ${executionLabel(n)} · ${n.backend}`));
   root.append(button('Refresh diagnostics', renderDiagnostics));
 }
 function renderHelp() {
-  const root = $('help-panel'); root.innerHTML = '<h3>Make your first sound</h3><p>Press <strong>Play</strong> to hear the included factory session. Use the piano keys or A W S E D F T G Y H U J on your computer keyboard to play the selected instrument. The audio engine starts only after an explicit interaction.</p><h3>Shape and patch</h3><p>Drag knobs vertically, use their sliders or arrow keys, and hold Shift while dragging for fine control. Double-click a knob to restore its default. Device presets provide starting points. Power mutes a device; it does not bypass it.</p><p>In <strong>Patchbay</strong>, click an output jack and then a compatible input, or drag between them. Audio is amber, notes are violet and CV modulation is mint. The dropdowns provide the same connections with keyboard access. Click a cable, then Remove cable or Delete. Cycles require a future explicit feedback processor; internal effect feedback is already bounded.</p><p><strong>Graph</strong> shows the same project. Drag device headers to arrange it, use Zoom to explore, and Arrange to organise the signal flow. Each node exposes a selectable modulation jack for its continuous controls.</p><h3>Compose a phrase</h3><p>Choose a PULSE or instrument track. Toggle pads and change their MIDI pitch in Steps; add chords by clicking cells in Piano roll. Global notes are monophonic. Automation lanes hold sixteen step-indexed parameter values with smoothing. Modulation and note timing are driven by the audio sample clock on the worklet path.</p><h3>Keep what you make</h3><p>Edits are recovered locally in this browser. <strong>Save project</strong> exports portable JSON; Open imports it. Undo and Redo retain fifty edits in this session. Factory loading can be undone. <strong>Render WAV</strong> exports four bars of the original browser DSP, including notes, effects and automation. The red Record button records live output as WebM or Ogg, including live playing, for up to two minutes.</p><h3>Hardware and plugins</h3><p>Physical DSP and Plugin lab are separate qualification panels. Unavailable backend devices retain their state and routing with silent outputs. A simulated device is labelled explicitly. AudioWorklet needs no shared memory or cross-origin isolation for the core rack. The explicit Web Audio reference mode uses main-thread lookahead and different built-in filter and reverb algorithms.</p><h3>Evaluation notes</h3><p>Start with a low external monitor level. The software output stage is bounded but cannot determine your amplifier or headphone level. The current product is Experimental / Draft / HOLD. MIDI, USB and serial support are capability-detected; their availability depends on the browser and device.</p><p><a href="docs/user-guide.md" target="_blank" rel="noopener">User guide</a> · <a href="docs/architecture.md" target="_blank" rel="noopener">Architecture</a> · <a href="https://github.com/techrote/WebRACK" target="_blank" rel="noopener">Source repository</a></p>';
+  const root = $('help-panel'); root.innerHTML = '<h3>Make your first sound</h3><p>Press <strong>Play</strong> to hear the included factory session. Use the piano keys or A W S E D F T G Y H U J on your computer keyboard to play the selected instrument. The audio engine starts only after an explicit interaction.</p><h3>Shape and patch</h3><p>Drag knobs vertically, use their sliders or arrow keys, and hold Shift while dragging for fine control. Double-click a knob to restore its default. Device presets provide starting points. Power mutes a device; it does not bypass it.</p><p>In <strong>Patchbay</strong>, click an output jack and then a compatible input, or drag between them. Audio is amber, notes are violet and CV modulation is mint. The dropdowns provide the same connections with keyboard access. Click a cable, then Remove cable or Delete. Cycles require a future explicit feedback processor; internal effect feedback is already bounded.</p><p><strong>Graph</strong> shows the same project. Drag device headers to arrange it, use Zoom to explore, and Arrange to organise the signal flow. Each node exposes a selectable modulation jack for its continuous controls.</p><h3>Compose a phrase</h3><p>Choose a PULSE or instrument track. Toggle pads and change their MIDI pitch in Steps; add chords by clicking cells in Piano roll. Global notes are monophonic. Automation lanes hold sixteen step-indexed parameter values with smoothing. Modulation and note timing are driven by the audio sample clock on the worklet path.</p><h3>Keep what you make</h3><p>Edits are recovered locally in this browser. <strong>Save project</strong> exports portable JSON; Open imports it. Undo and Redo retain fifty edits in this session. Factory loading can be undone. <strong>Render WAV</strong> exports four bars of the original browser DSP, including notes, effects and automation. The red Record button records live output as WebM or Ogg, including live playing, for up to two minutes.</p><h3>Hardware and plugins</h3><p>Physical DSP controls, explicit audio returns and optional Windows instruments share this rack and its cables. Unavailable backend devices retain their state and routing with silent outputs. A simulated device is labelled explicitly. AudioWorklet needs no shared memory or cross-origin isolation for the core rack. The explicit Web Audio reference mode uses main-thread lookahead and different built-in filter and reverb algorithms.</p><h3>Evaluation notes</h3><p>Start with a low external monitor level. The software output stage is bounded but cannot determine your amplifier or headphone level. The current product is Experimental / Draft / HOLD. MIDI, USB and serial support are capability-detected; their availability depends on the browser and device.</p><p><a href="docs/user-guide.md" target="_blank" rel="noopener">User guide</a> · <a href="docs/architecture.md" target="_blank" rel="noopener">Architecture</a> · <a href="https://github.com/techrote/WebRACK" target="_blank" rel="noopener">Source repository</a></p>';
 }
 async function openDrawer(name) {
   for (const item of ['library', 'hardware', 'binary', 'diagnostics', 'help']) $(`${item}-panel`).hidden = item !== name;
@@ -616,39 +667,36 @@ async function openDrawer(name) {
   if (!$('drawer').open) $('drawer').showModal();
   if (name === 'library') renderLibraryDrawer();
   if (name === 'hardware' && !hardware) {
-    try { const {mountHardwarePanel} = await import('./hardware/index.js'); hardware = mountHardwarePanel($('hardware-panel'), {getAudioContext: () => engine?.ctx, onDeviceChange: snapshot => { hardwareSnapshot = snapshot; }}); }
-    catch (error) { $('hardware-panel').replaceChildren(el('h3', 'Hardware adapter unavailable'), el('p', `This checkout does not contain the physical DSP adapter: ${error.message}`)); }
+    try { const {mountHardwareRackPanel} = await import('./runtime/hardware-rack-panel.js');
+      hardware = mountHardwareRackPanel($('hardware-panel'), {getEngine:()=>engine,getProject:()=>p,upsertDevice:upsertExternalDevice,editProject:edit,retainParameters,retainState,
+        onState:snapshot=>{hardwareSnapshot=snapshot;updateButtons();},onError:message=>status(message,true)});
+    } catch (error) { $('hardware-panel').replaceChildren(el('h3','Hardware adapter unavailable'),el('p',error.message)); }
   }
-  if (name === 'binary' && !binaryMounted) {
-    try { const {mountBinaryPanel} = await import('./backends/binary-panel.js'); await mountBinaryPanel($('binary-panel')); binaryMounted = true; }
-    catch (error) { $('binary-panel').replaceChildren(el('h3', 'Binary execution experiment'), el('p', `Optional binary runtime panel is not installed in this checkout: ${error.message}. Browser-native devices remain available.`)); }
+  if (name === 'hardware') hardware?.refresh();
+  if (name === 'binary' && !binaryPanel) {
+    try { const {mountPluginRackPanel} = await import('./runtime/plugin-rack-panel.js');
+      binaryPanel = mountPluginRackPanel($('binary-panel'), {getEngine:()=>engine,ensureAudio,getProject:()=>p,upsertDevice:upsertExternalDevice,retainState,
+        onParameterChange:(id,key,value)=>{const n=p.nodes.find(n=>n.id===id);if(!n||!Object.hasOwn(n.params,key))return;n.params[key]=value;engine?.update(n);controlViews.get(id+'|'+key)?.();persist();},
+        onState:(id,state)=>{externalStates.set(id,state);updateButtons();}});
+    } catch (error) { $('binary-panel').replaceChildren(el('h3','Binary experiment unavailable'),el('p',error.message)); }
   }
+  if (name === 'binary') binaryPanel?.refresh();
   if (name === 'diagnostics') renderDiagnostics(); if (name === 'help') renderHelp();
 }
 document.querySelectorAll('[data-drawer]').forEach(b => b.onclick = () => openDrawer(b.dataset.drawer));
 $('close-drawer').onclick = () => $('drawer').close();
 $('drawer').addEventListener('click', event => { if (event.target === $('drawer')) { const rect = $('drawer').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('drawer').close(); } });
 
-const scopeData = new Float32Array(2048); let lastDraw = 0;
-function animate(time) {
-  requestAnimationFrame(animate); if (document.hidden || time - lastDraw < 40) return; lastDraw = time;
-  const canvas = $('scope'), ctx = canvas.getContext('2d'), width = canvas.width, height = canvas.height;
-  ctx.clearRect(0, 0, width, height); ctx.strokeStyle = '#35554855'; ctx.lineWidth = 1;
-  ctx.beginPath(); for (let x = 0; x < width; x += 25) { ctx.moveTo(x, 0); ctx.lineTo(x, height); } for (let y = 9; y < height; y += 18) { ctx.moveTo(0, y); ctx.lineTo(width, y); } ctx.stroke();
-  let peak = 0, squares = 0;
-  if (engine?.analyser) engine.analyser.getFloatTimeDomainData(scopeData); else scopeData.fill(0);
-  for (let i = 0; i < scopeData.length; i++) { peak = Math.max(peak, Math.abs(scopeData[i])); squares += scopeData[i] * scopeData[i]; }
-  const gain = peak > .00001 ? Math.min(10, .7 / peak) : 1; ctx.strokeStyle = engine ? '#91bfa0' : '#4f7765'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); for (let x = 0; x < width; x++) { const i = Math.floor(x / width * scopeData.length), y = height * .42 - scopeData[i] * height * .36 * gain; if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
-  const db = peak > 1e-6 ? 20 * Math.log10(peak) : -Infinity;
-  $('peak-readout').textContent = Number.isFinite(db) ? `${db.toFixed(1)} dBFS` : '−∞ dBFS';
-  const meter = clamp((db + 60) / 60 * 100, 0, 100); $('meter-left').style.height = `${meter}%`; $('meter-right').style.height = `${meter}%`;
-  if (engine?.mode === 'Web Audio reference') engine.stats = {...engine.stats, peak, rms: Math.sqrt(squares / scopeData.length)};
-}
+const outputMonitor = new OutputMonitor($('scope'), {getAnalyser:()=>engine?.analyser,label:document.querySelector('.scope-caption span'),
+  onMeter:({peak,rms,db})=>{
+    $('peak-readout').textContent=Number.isFinite(db)?db.toFixed(1)+' dBFS':'−∞ dBFS';
+    const meter=clamp((db+60)/60*100,0,100);$('meter-left').style.height=meter+'%';$('meter-right').style.height=meter+'%';
+    if(engine?.mode==='Web Audio reference')engine.stats={...engine.stats,peak,rms};
+  }});
 function renderAll() {
   $('project-name').value = p.name || 'Untitled rack'; $('tempo').value = p.tempo;
-  $('session-description').textContent = p.name === 'Glass observatory' ? 'A slow constellation of phase, glass and stereo space.' : p.name === 'Voltage garden' ? 'Resonant motion, saturated pulses and deliberate little accidents.' : 'Warm subtractive motion meets a little FM glass.';
+  $('session-description').textContent = p.name === 'The relay room' ? 'Percussive copper, glass chords and a firmware-matched stereo echo.' : p.name === 'Glass observatory' ? 'A slow constellation of phase, glass and stereo space.' : p.name === 'Voltage garden' ? 'Resonant motion, saturated pulses and deliberate little accidents.' : 'Warm subtractive motion meets a little FM glass.';
   renderTracks(); renderRack(); renderEditor(); updateButtons();
 }
-renderLibrary(); renderAll(); renderKeyboard(); requestAnimationFrame(animate); if (recoveryMessage) status(recoveryMessage);
+renderLibrary(); renderAll(); renderKeyboard(); if (recoveryMessage) status(recoveryMessage);
 window.addEventListener('beforeunload', () => { try { localStorage.setItem('webrack-project-v2', JSON.stringify(p)); } catch {} });

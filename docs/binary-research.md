@@ -85,9 +85,12 @@ const descriptor = await backend.load({ plugin: 'PoCSynth.vst3', sampleRate: 480
 const node = await backend.createAudioNode(context, { latencyFrames: 2048, sequence: true });
 node.connect(yourGainOrMixer);
 backend.note(60, true, 90);
+backend.note(60, false, 0, {when: context.currentTime + 0.5}); // absolute audible AudioContext time
 backend.parameter(0, 0.5);
 const opaque = await backend.getState();
 await backend.setState(opaque); // semantic correctness is plugin-specific
+await backend.restoreParameters(savedNormalizedValues); // bounded, acknowledged batches
+backend.allNotesOff(); // cancels queued controls and silences buffered output
 await backend.unload();
 backend.dispose();
 ```
@@ -97,6 +100,14 @@ Status callbacks have `{state, stage, backend, reason, metrics, architecture}`. 
 The AudioWorklet does not execute emulator/guest code. It copies bounded PCM, writes fixed-size request slots, publishes with Atomics and reads completed output. It never synchronously waits. The live event queue holds at most 256 messages, the per-block ABI holds at most 120 events, and queue overflow is counted. Guest lag cannot overwrite unconsumed ring capacity: exceeding the bounded backlog faults and mutes the stream. Generation changes and stopped channels fault the worklet. Control operations have bounded queues and deadlines; a timed-out control command discards the runtime. Disposing removes its iframe and closes the worklet port. Offline qualification may wait only inside its dedicated Worker, with a three-second per-block deadline.
 
 The trusted upstream runtime can share the app origin and memory; this is an opt-in trusted-runtime boundary. WASM and the guest filesystem isolate the inspected Windows fixtures from native host execution. This evaluator does not claim that a browser is a universal sandbox for every malicious emulator or plugin.
+
+Timestamped notes use absolute AudioContext seconds in the optional fourth argument. The worklet submits them to the guest `latencyFrames` before their intended audible position. Applications must allow this render-ahead plus control-message margin; late arrivals are applied immediately and exposed as `lateEventCount` and `maxLateFrames`. The bounded queue sorts timestamped events so that a future note-off submitted first cannot block an earlier note-on. `cancelEvents()` clears queued controls; `allNotesOff()` additionally sends all-sound-off and all-notes-off on all sixteen MIDI channels and temporarily mutes buffered audio. These guarantees concern the browser's render timeline, not physical output latency or arbitrary nonzero plugin latency.
+
+Parameter snapshots contain at most 256 normalized values. Restoration sends at most 32 parameters per guest block and resolves only after the guest reports completion of the final block. This prevents a 155-parameter Dexed snapshot from overflowing the 120-event request ABI. Processor failure disconnects and closes its stream, rejects pending restoration, and ignores late messages after disposal. Binary Lab bounds AudioContext resume at eight seconds and close at two seconds, preserving a usable Stop/retry path when an audio device cannot start.
+
+### Recovery and evidence integrity
+
+The execution host reset during this mission and discarded temporary files and unpublished local checkpoints. The already published records listed above survived. The timestamped-event, batched-state and lifecycle source changes were reconstructed after the reset; seventeen focused unit tests pass, including sorted future events, late counters, all-channel panic, 155-parameter completion, cancellation during worklet creation and disposal races. New browser records are collected by fresh reruns. Lost raw timing or Dexed measurements are not recreated from recollection or presented as preserved evidence.
 
 ## Other investigated paths
 
