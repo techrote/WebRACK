@@ -53,7 +53,7 @@ Feature reports 3–8 contain richer diagnostics but are not decoded here. Their
 
 ## MIDI and audio
 
-The synth donor accepts channel-1 notes, program changes and selected CCs. WebRACK requests MIDI without SysEx and writes only to the selected output. Disconnect releases this session's owned notes. Labels do not authenticate USB identity.
+The synth donor accepts channel-1 notes, program changes and selected CCs. WebRACK requests MIDI without SysEx and writes only to the explicitly selected output. Its common-rack `web-midi` binding has one notes input and no audio ports. Sample-frame note events are translated through the running AudioContext's output-clock pair to Web MIDI performance timestamps, with an explicitly reported current-time fallback when that pair is unavailable. At most 256 future events and a 1000 ms scheduling horizon are accepted. Panic clears pending sends and releases only owned pitches; Stop closes the port. Reconnection requires another explicit selection. See [hardware-midi.md](hardware-midi.md) for ownership, diagnostics and fixtures. Labels do not authenticate USB identity, and browser scheduling does not establish physical delivery latency.
 
 UAC PCM travels through `getUserMedia`, Web Audio and selected media sinks. Serial/HID carry no PCM here. Echo cancellation, noise suppression and automatic gain control are requested off; `getSettings()` reports the actual result. Device clocks, browser resampling and OS buffering remain separate from control negotiation.
 

@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "6420db879310d55b1954415d1bfc5a9df79aee16",
+  "scope": "Node deterministic model, scalar DSP, protocol and lifecycle fixtures; no physical-device or browser-live claim",
+  "receipt": "unit-integration.tap",
+  "receiptSHA256": "8b0f3a495110db8e055d2443bc74ea0eef11edf8880edefcbe67ddfa3fc751b6",
+  "tests": 174,
+  "pass": 174,
+  "fail": 0,
+  "skipped": 0
+}

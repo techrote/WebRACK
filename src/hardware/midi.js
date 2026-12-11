@@ -17,7 +17,7 @@ export function audioFrameTimestamp(context, frame, {now = performance.now(), ma
     // The API returns two zeroes before the output has processed its first block.
     // Stale/invalid anchors are not used to schedule a burst in another epoch.
     if (clock && Number.isFinite(clock.contextTime) && clock.contextTime >= 0 && Number.isFinite(clock.performanceTime) && clock.performanceTime > 0 &&
-        clock.contextTime <= context.currentTime + 1 / context.sampleRate && Math.abs(now - clock.performanceTime) <= 1000) {
+        clock.contextTime <= context.currentTime + 1 / context.sampleRate && clock.performanceTime <= now + 20 && now - clock.performanceTime <= 1000) {
       timestamp = clock.performanceTime + (eventTime - clock.contextTime) * 1000;
       mode = 'output-timestamp';
     }
@@ -33,6 +33,7 @@ export class HardwareMidiOutput {
     this.navigator = navigator; this.onChange = onChange; this.performance = performance;
     this.maxPending = maxPending; this.maxAheadMs = maxAheadMs;
     this.access = null; this.output = null; this.notes = new Set(); this.pending = [];
+    this.opening = null; this.portClosures = new WeakMap();
     this.generation = 0; this.eventGeneration = 0; this.status = 'disconnected'; this.lastError = '';
     this.stats = {messages: 0, scheduled: 0, lateEvents: 0, maxLateMs: 0, queueDrops: 0, invalidEvents: 0,
       panics: 0, clearFailures: 0, sendFailures: 0, clockFallbacks: 0, timestampMode: 'not scheduled'};
@@ -42,7 +43,7 @@ export class HardwareMidiOutput {
         try { old.clear?.(); } catch { this.stats.clearFailures++; }
         this.notes.clear(); this.pending.length = 0; this.status = 'disconnected';
         // Closing the disconnected port cancels its implicit pending reopen.
-        try { Promise.resolve(old.close()).catch(() => {}); } catch {}
+        void this.closePort(old).catch(() => {});
         this.emit({reason: 'Selected MIDI output unplugged; reconnect explicitly'});
       }
     };
@@ -75,6 +76,7 @@ export class HardwareMidiOutput {
     try { Promise.resolve(this.onChange(data)).catch(() => {}); } catch {}
   }
   async request() {
+    if (this.access) return this.outputs();
     if (!this.navigator?.requestMIDIAccess) throw Error('Web MIDI unavailable in this browser');
     const generation = this.generation, access = await this.navigator.requestMIDIAccess({sysex: false});
     if (generation !== this.generation) throw Error('MIDI access request cancelled');
@@ -84,17 +86,39 @@ export class HardwareMidiOutput {
   outputs() {
     return this.access ? [...this.access.outputs.values()].map(output => ({id: output.id, name: output.name || 'Unnamed MIDI output', manufacturer: output.manufacturer || '', state: output.state})) : [];
   }
+  closePort(output) {
+    const pending = this.portClosures.get(output); if (pending) return pending;
+    let closing;
+    try { closing = Promise.resolve(output.close()); } catch (error) { closing = Promise.reject(error); }
+    const tracked = closing.finally(() => { if (this.portClosures.get(output) === tracked) this.portClosures.delete(output); });
+    this.portClosures.set(output, tracked); return tracked;
+  }
+  async retireOpen(output, opening) {
+    if (this.opening === opening) this.opening = null;
+    // A newer explicit selection may own the same MIDIPort object, either
+    // already open or still opening. A stale completion owns neither lifetime.
+    if (this.output !== output && this.opening?.output !== output) {
+      try { await this.closePort(output); } catch {}
+    }
+  }
   async select(id) {
     if (!this.access) throw Error('Allow MIDI access first');
     const output = this.access.outputs.get(id);
     if (!output || output.state !== 'connected') throw Error('MIDI output not connected');
     const generation = this.generation + 1;
     await this.disconnect(); if (generation !== this.generation) throw Error('MIDI selection cancelled');
-    await output.open();
+    // A previous close may still be pending even though output was cleared.
+    // Reopening waits for that port-specific close instead of racing its result.
+    const closing = this.portClosures.get(output); if (closing) { try { await closing; } catch {} }
+    if (generation !== this.generation || output.state !== 'connected') throw Error('MIDI selection cancelled or output disconnected');
+    const opening = {output, generation}; this.opening = opening;
+    try { await output.open(); }
+    catch (error) { await this.retireOpen(output, opening); throw error; }
     if (generation !== this.generation || output.state !== 'connected') {
-      try { await output.close(); } catch {}
+      await this.retireOpen(output, opening);
       throw Error('MIDI selection cancelled or output disconnected');
     }
+    if (this.opening === opening) this.opening = null;
     this.output = output; this.status = 'connected-unqualified'; this.lastError = '';
     this.emit({name: output.name}); return this.snapshot();
   }
@@ -162,11 +186,11 @@ export class HardwareMidiOutput {
     if (failure) { this.lastError = failure.message; throw failure; }
   }
   async disconnect() {
-    this.generation++;
+    this.generation++; this.opening = null;
     const output = this.output;
     try { this.panic(); } catch {}
     this.output = null; this.status = 'disconnected'; this.emit({reason: 'MIDI output released'});
-    if (output) { try { await output.close(); } catch {} }
+    if (output) { try { await this.closePort(output); } catch {} }
   }
   async destroy() {
     await this.disconnect(); this.access?.removeEventListener('statechange', this.handleState); this.access = null;

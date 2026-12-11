@@ -10,7 +10,7 @@ function field(label,control){const wrapper=el("label",{class:"hw-field"});wrapp
 function download(name,value){const blob=new Blob([JSON.stringify(value,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 /** Mount once. getAudioContext must return the currently running rack context. */
-export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange=()=>{},onAudioSource=null,getAudioSend=null,onAudioState=()=>{}}={}){
+export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange=()=>{},onAudioSource=null,getAudioSend=null,onAudioState=()=>{},onMidiState=()=>{}}={}){
   if(!host)throw Error("Hardware panel needs a host element");
   if(!document.querySelector("link[data-webrack-hardware]")){const link=el("link",{rel:"stylesheet",href:new URL("hardware.css",import.meta.url).href});link.dataset.webrackHardware="true";document.head.append(link);}
   host.replaceChildren();host.classList.add("hardware-panel");
@@ -125,13 +125,28 @@ export function mountHardwarePanel(host,{getAudioContext=()=>null,onDeviceChange
   const sendActions=el("div",{class:"hw-actions"});sendActions.append(sendConnect,sendDisconnect);
   sendDetails.append(el("summary",{},"Separate effect send / return"),el("p",{class:"hw-help"},getAudioSend?"Uses the selected rack send tap and the listed output endpoint. Keep the return outside the send path. Latency compensation requires a measured loopback.":"A rack send tap must be provided by the workstation. This standalone panel cannot create an insert from the master output."),sendActions,field("Send gain (starts at zero)",sendGain));audioSide.append(sendDetails);
 
-  const midi=new HardwareMidiOutput({onChange:data=>notify("MIDI "+data.status+(data.name?" · "+data.name:""))}),midiDetails=el("details"),midiSelect=el("select",{"aria-label":"Physical synthesizer MIDI output"});midiSelect.append(option("","Choose an output after allowing MIDI"));
+  const midi=new HardwareMidiOutput({onChange:data=>{
+    if(disposed)return;const name=data.name||data.output?.name;
+    notify("MIDI "+data.status+(name?" · "+name:""));
+    void Promise.resolve().then(()=>onMidiState({...data,explicitSelection:false})).catch(error=>notify("MIDI rack: "+error.message));
+  }}),midiDetails=el("details"),midiSelect=el("select",{"aria-label":"Physical synthesizer MIDI output"});midiSelect.append(option("","Choose an output after allowing MIDI"));
   const midiAllow=button("Allow MIDI outputs",run(async()=>{const ports=await midi.request();midiSelect.replaceChildren(option("","Select output"));for(const port of ports)midiSelect.append(option(port.id,port.name));notify(ports.length?"Select the exact synthesizer MIDI output.":"No MIDI output is currently available.");}));midiAllow.disabled=!caps.midi;
-  const midiConnect=button("Use MIDI output",run(()=>midi.select(midiSelect.value)));
-  const testNote=button("Play test C3",run(async()=>{midi.sendNote(48,80,true);await new Promise(resolve=>setTimeout(resolve,250));if(midi.output)midi.sendNote(48,0,false);}));
+  const midiConnect=button("Use MIDI output",run(async()=>{
+    midiConnect.disabled=true;
+    try{const selected=await midi.select(midiSelect.value);await onMidiState({...selected,explicitSelection:true});
+      if(midi.generation===selected.generation&&midi.output)notify("MIDI output selected. Use the rack's note connections for performance; capture audio separately.");
+    }finally{midiConnect.disabled=false;}
+  }));
+  const testNote=button("Play test C3",run(async()=>{
+    const output=midi.output,generation=midi.generation,events=midi.eventGeneration;
+    midi.sendNote(48,80,true);await new Promise(resolve=>setTimeout(resolve,250));
+    if(midi.output===output&&midi.generation===generation&&midi.eventGeneration===events)midi.sendNote(48,0,false);
+  }));
   const midiStop=button("Release MIDI",run(()=>midi.disconnect()));
   const midiActions=el("div",{class:"hw-actions"});midiActions.append(midiAllow,midiConnect,testNote,midiStop);
-  midiDetails.append(el("summary",{},"USBaudio synthesizer / standard MIDI"),el("p",{class:"hw-help"},"For the donor's optional MIDI firmware profiles. Channel 1 notes are sent only to your selected output. Firmware identity and audible capture are separate checks."),midiSelect,midiActions);audioSide.append(midiDetails);
+  const midiTiming=el("details"),midiStatus=el("pre",{class:"hw-telemetry"},"No MIDI timing observations yet.");
+  midiTiming.append(el("summary",{},"MIDI timing & ownership"),button("Read MIDI timing",()=>{midiStatus.textContent=JSON.stringify(midi.snapshot(),null,2);}),midiStatus);
+  midiDetails.append(el("summary",{},"USBaudio synthesizer / standard MIDI"),el("p",{class:"hw-help"},"For the donor's optional MIDI firmware profiles. Channel 1 notes are sent only to your selected output. Use MIDI output explicitly binds the common rack where available. Firmware identity, device response latency and audible capture remain separate checks."),midiSelect,midiActions,midiTiming);audioSide.append(midiDetails);
   columns.append(controlSide,audioSide);host.append(header,message,columns);
   return {controller,audio,midi,destroy:async()=>{disposed=true;await controller.disconnect();audio.destroy();await midi.destroy();host.replaceChildren();}};
 }

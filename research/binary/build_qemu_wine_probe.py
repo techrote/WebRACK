@@ -170,6 +170,27 @@ exec /bin/sh </dev/console >/dev/console 2>&1
             if digest(artifact)!=item['sha256'] or artifact.stat().st_size!=item['bytes']:raise ValueError('VST artifact differs from build receipt: '+name)
             entries[name]=(stat.S_IFREG|0o755,artifact.read_bytes(),0,0)
         init=init.replace('echo WR-WINE-PROBE-END','echo WR-X64-VST-WALL-BEGIN\ntimeout 120 /usr/bin/wine64 /webrack-host64.exe >/tmp/webrack-vst-output 2>/tmp/webrack-vst-errors\nwebrack_vst_status=$?\necho WR-X64-VST-WALL-END\ncat /tmp/webrack-vst-output\ncat /tmp/webrack-vst-errors\necho WR-VST-HOST-STATUS=$webrack_vst_status\necho WR-WINE-PROBE-END')
+        if vst_receipt.get('exportsPCM'):
+            init=init.replace('echo WR-WINE-PROBE-END','''if [ -f /webrack-output.f32 ]; then
+ echo 1 >/proc/sys/kernel/printk
+ stty -echo
+ gzip -c /webrack-output.f32 >/tmp/webrack-output.gz
+ base64 /tmp/webrack-output.gz >/tmp/webrack-output.b64
+ webrack_bytes=$(wc -c </tmp/webrack-output.b64)
+ webrack_chunk=0
+ echo WR-X64-PCM-BEGIN
+ while [ "$((webrack_chunk * 8192))" -lt "$webrack_bytes" ]; do
+  dd if=/tmp/webrack-output.b64 bs=8192 skip="$webrack_chunk" count=1 2>/dev/null
+  echo
+  echo WR-X64-PCM-CHUNK:$webrack_chunk
+  if ! read -r -t 10 webrack_ack; then echo WR-X64-PCM-ERROR=ack-timeout; break; fi
+  if [ "$webrack_ack" != "WR-NEXT:$webrack_chunk" ]; then echo WR-X64-PCM-ERROR=bad-ack; break; fi
+  webrack_chunk=$((webrack_chunk + 1))
+ done
+ echo WR-X64-PCM-END
+ stty echo
+fi
+echo WR-WINE-PROBE-END''')
     entries['webrack-wine-init']=(stat.S_IFREG|0o755,init.encode(),0,0);add_parents(entries)
     image=a.assets/'webrack-wine-initramfs.gz';image.write_bytes(gzip.compress(pack_cpio(entries),compresslevel=6,mtime=0))
     result={'scope':'Selected signed Alpine Wine x86-64 components; build receipt alone makes no execution claim','baseInitramfsSha256':manifest['baseInitramfsSha256'],'packages':verified,'initramfsSha256':digest(image),'initramfsBytes':image.stat().st_size,'selectedWindowsModules':sorted(name for name in entries if name.startswith(WINDOWS)),'unresolvedStaticImports':sorted(imports-found),'reconstructedBuilder':True,'winebootDisabled':a.skip_wineboot,'commandTimeoutSeconds':20 if a.skip_wineboot else 90,'smokeBuild':smoke_receipt,'vstBuild':vst_receipt}

@@ -1,0 +1,10 @@
+{
+  "repository": "techrote/WebRACK",
+  "runId": 48842178533,
+  "jobId": 150184853426,
+  "sourceCommit": "f7508a746d78a6f9d430b8f4041784313b39f54a",
+  "conclusion": "cancelled",
+  "artifactId": 16555222320,
+  "artifactZipSha256": "384435ee3200e93e3f3710078ee3fc4172b9518411e799ee27ac4e427b733a96",
+  "scope": "Retained actual Windows CI failure. Three subprocess tests passed; installer and repeat verification passed; last phase was starting-server. No browser probe occurred in this retry."
+}

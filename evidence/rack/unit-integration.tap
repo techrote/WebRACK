@@ -1,0 +1,1054 @@
+TAP version 13
+# Subtest: failed source connection disposes the whole staged graph and restores the binding map
+ok 1 - failed source connection disposes the whole staged graph and restores the binding map
+  ---
+  duration_ms: 15.57787
+  type: 'test'
+  ...
+# Subtest: concurrent attachments are serialized without rolling back a later graph
+ok 2 - concurrent attachments are serialized without rolling back a later graph
+  ---
+  duration_ms: 5.807406
+  type: 'test'
+  ...
+# Subtest: shutdown cancels a graph that is awaiting readiness and rejects stale attachment callbacks
+ok 3 - shutdown cancels a graph that is awaiting readiness and rejects stale attachment callbacks
+  ---
+  duration_ms: 4.867476
+  type: 'test'
+  ...
+# Subtest: detach disconnects the actual source even when replacement preparation fails
+ok 4 - detach disconnects the actual source even when replacement preparation fails
+  ---
+  duration_ms: 1.256773
+  type: 'test'
+  ...
+# Subtest: expectedNode prevents a stale detach from disconnecting a replacement device
+ok 5 - expectedNode prevents a stale detach from disconnecting a replacement device
+  ---
+  duration_ms: 2.50921
+  type: 'test'
+  ...
+# Subtest: synchronous parameter callback failure is contained, muted and reported
+ok 6 - synchronous parameter callback failure is contained, muted and reported
+  ---
+  duration_ms: 2.1061
+  type: 'test'
+  ...
+# Subtest: synchronous adapter disposal cannot roll back a successfully selected project
+ok 7 - synchronous adapter disposal cannot roll back a successfully selected project
+  ---
+  duration_ms: 1.292117
+  type: 'test'
+  ...
+# Subtest: external MIDI needs a panic handler and forwards only the counted current-stage events
+ok 8 - external MIDI needs a panic handler and forwards only the counted current-stage events
+  ---
+  duration_ms: 3.799825
+  type: 'test'
+  ...
+# Subtest: panic drops queued old-generation notes while preserving the next live generation
+ok 9 - panic drops queued old-generation notes while preserving the next live generation
+  ---
+  duration_ms: 1.296483
+  type: 'test'
+  ...
+# Subtest: persistent hardware send follows graph cables, mutes on removal and refuses return ancestry
+ok 10 - persistent hardware send follows graph cables, mutes on removal and refuses return ancestry
+  ---
+  duration_ms: 4.540568
+  type: 'test'
+  ...
+# Subtest: an AudioContext that cannot resume times out and releases all staging resources
+ok 11 - an AudioContext that cannot resume times out and releases all staging resources
+  ---
+  duration_ms: 25.393982
+  type: 'test'
+  ...
+# Subtest: a delayed panic finishes before notes in the new generation are submitted
+ok 12 - a delayed panic finishes before notes in the new generation are submitted
+  ---
+  duration_ms: 1004.268319
+  type: 'test'
+  ...
+# Subtest: compensated replacement keeps the old graph selected until its actual audio clock has warmed
+ok 13 - compensated replacement keeps the old graph selected until its actual audio clock has warmed
+  ---
+  duration_ms: 17.805972
+  type: 'test'
+  ...
+# Subtest: external status stays initializing through prewarm and becomes active only on the selected stage
+ok 14 - external status stays initializing through prewarm and becomes active only on the selected stage
+  ---
+  duration_ms: 17.527166
+  type: 'test'
+  ...
+# Subtest: detach cancels scheduled notes even when the adapter retains source ownership
+ok 15 - detach cancels scheduled notes even when the adapter retains source ownership
+  ---
+  duration_ms: 1.868095
+  type: 'test'
+  ...
+# Subtest: late prewarm MIDI batches cannot reactivate a pre-commit note or release a new live note
+ok 16 - late prewarm MIDI batches cannot reactivate a pre-commit note or release a new live note
+  ---
+  duration_ms: 2.201832
+  type: 'test'
+  ...
+# Subtest: physical MIDI attaches as an event-only binding without a fabricated PCM node
+ok 17 - physical MIDI attaches as an event-only binding without a fabricated PCM node
+  ---
+  duration_ms: 1.500076
+  type: 'test'
+  ...
+# Subtest: stale MIDI ownership cannot detach a subsequently selected physical output
+ok 18 - stale MIDI ownership cannot detach a subsequently selected physical output
+  ---
+  duration_ms: 0.796928
+  type: 'test'
+  ...
+# Subtest: event-only attachment rejects audio descriptors and a stopped preparation cannot revive it
+ok 19 - event-only attachment rejects audio descriptors and a stopped preparation cannot revive it
+  ---
+  duration_ms: 0.875545
+  type: 'test'
+  ...
+# Subtest: late worklet messages cannot revive a disposed emulator or retain its buffer
+ok 20 - late worklet messages cannot revive a disposed emulator or retain its buffer
+  ---
+  duration_ms: 1.418405
+  type: 'test'
+  ...
+# Subtest: processor failure disconnects and mutes the stream and rejects pending restore
+ok 21 - processor failure disconnects and mutes the stream and rejects pending restore
+  ---
+  duration_ms: 0.69118
+  type: 'test'
+  ...
+# Subtest: disposal while addModule waits prevents creation of a new stream
+ok 22 - disposal while addModule waits prevents creation of a new stream
+  ---
+  duration_ms: 0.282391
+  type: 'test'
+  ...
+# Subtest: parameter restore waits for the matching guest completion receipt
+ok 23 - parameter restore waits for the matching guest completion receipt
+  ---
+  duration_ms: 0.985399
+  type: 'test'
+  ...
+# Subtest: worklet mutes missing guest output and counts actual underruns without waiting
+ok 24 - worklet mutes missing guest output and counts actual underruns without waiting
+  ---
+  duration_ms: 2.082394
+  type: 'test'
+  ...
+# Subtest: worklet rejects non-finite input and output and guards replaced generations
+ok 25 - worklet rejects non-finite input and output and guards replaced generations
+  ---
+  duration_ms: 2.504974
+  type: 'test'
+  ...
+# Subtest: stalled emulator cannot cause unbounded queueing or ring overwrite
+ok 26 - stalled emulator cannot cause unbounded queueing or ring overwrite
+  ---
+  duration_ms: 2.906803
+  type: 'test'
+  ...
+# Subtest: control flood stays bounded, timestamps are sorted, and distant events are rejected
+ok 27 - control flood stays bounded, timestamps are sorted, and distant events are rejected
+  ---
+  duration_ms: 4.323053
+  type: 'test'
+  ...
+# Subtest: 155-parameter restoration is batched and acknowledged after guest completion
+ok 28 - 155-parameter restoration is batched and acknowledged after guest completion
+  ---
+  duration_ms: 1.573726
+  type: 'test'
+  ...
+# Subtest: timestamped notes produce an impulse at the exact AudioContext frame for each guest block size
+ok 29 - timestamped notes produce an impulse at the exact AudioContext frame for each guest block size
+  ---
+  duration_ms: 23.409033
+  type: 'test'
+  ...
+# Subtest: late event accounting and panic are bounded and silence buffered output
+ok 30 - late event accounting and panic are bounded and silence buffered output
+  ---
+  duration_ms: 0.779963
+  type: 'test'
+  ...
+# Subtest: binary capabilities report missing isolation without substituting a backend
+ok 31 - binary capabilities report missing isolation without substituting a backend
+  ---
+  duration_ms: 5.068034
+  type: 'test'
+  ...
+# Subtest: guest framing configuration remains within a finite ring
+ok 32 - guest framing configuration remains within a finite ring
+  ---
+  duration_ms: 1.133189
+  type: 'test'
+  ...
+# Subtest: shared bridge protocol refuses untrusted layouts and truncated regions
+ok 33 - shared bridge protocol refuses untrusted layouts and truncated regions
+  ---
+  duration_ms: 0.361228
+  type: 'test'
+  ...
+# Subtest: sample-indexed events encode exactly and publication is bounded
+ok 34 - sample-indexed events encode exactly and publication is bounded
+  ---
+  duration_ms: 0.411423
+  type: 'test'
+  ...
+# Subtest: event overflow is counted, rejected and cannot write beyond the fixed request
+ok 35 - event overflow is counted, rejected and cannot write beyond the fixed request
+  ---
+  duration_ms: 0.294499
+  type: 'test'
+  ...
+# Subtest: binary discovery inspects PE architecture without executing it
+ok 36 - binary discovery inspects PE architecture without executing it
+  ---
+  duration_ms: 0.238346
+  type: 'test'
+  ...
+# Subtest: FX-05 PCM boundary saturates and rounds ties away from zero
+ok 37 - FX-05 PCM boundary saturates and rounds ties away from zero
+  ---
+  duration_ms: 1.334109
+  type: 'test'
+  ...
+# Subtest: FX-05 bypass preserves every PCM code independently in stereo
+ok 38 - FX-05 bypass preserves every PCM code independently in stereo
+  ---
+  duration_ms: 6.573318
+  type: 'test'
+  ...
+# Subtest: FX-05 independent delay times place only the intended channel impulses
+ok 39 - FX-05 independent delay times place only the intended channel impulses
+  ---
+  duration_ms: 3.392537
+  type: 'test'
+  ...
+# Subtest: FX-05 cross feedback produces a bounded alternating geometric echo
+ok 40 - FX-05 cross feedback produces a bounded alternating geometric echo
+  ---
+  duration_ms: 0.528638
+  type: 'test'
+  ...
+# Subtest: FX-05 bypass transitions and reset discard old tails
+ok 41 - FX-05 bypass transitions and reset discard old tails
+  ---
+  duration_ms: 10.871444
+  type: 'test'
+  ...
+# Subtest: FX-05 guards rate, PCM buffer ownership and malformed controls
+ok 42 - FX-05 guards rate, PCM buffer ownership and malformed controls
+  ---
+  duration_ms: 1.12021
+  type: 'test'
+  ...
+# Subtest: FX-05 planar bridge contains non-finite samples without retaining invalid state
+ok 43 - FX-05 planar bridge contains non-finite samples without retaining invalid state
+  ---
+  duration_ms: 0.226027
+  type: 'test'
+  ...
+# Subtest: FX-05 sample-wise bridge retains the same tail as block processing
+ok 44 - FX-05 sample-wise bridge retains the same tail as block processing
+  ---
+  duration_ms: 36.883688
+  type: 'test'
+  ...
+# Subtest: Stop cancels held physical notes when the event adapter has no optional dispose callback
+ok 45 - Stop cancels held physical notes when the event adapter has no optional dispose callback
+  ---
+  duration_ms: 8.293032
+  type: 'test'
+  ...
+# Subtest: replacing physical output ownership cancels notes belonging to the previous owner
+ok 46 - replacing physical output ownership cancels notes belonging to the previous owner
+  ---
+  duration_ms: 1.91233
+  type: 'test'
+  ...
+# Subtest: old selected-stage note-offs cannot reach a replacement owner awaiting preparation
+ok 47 - old selected-stage note-offs cannot reach a replacement owner awaiting preparation
+  ---
+  duration_ms: 2.30728
+  type: 'test'
+  ...
+# Subtest: same-owner reattachment waits for the old note before Panic without closing its transport
+ok 48 - same-owner reattachment waits for the old note before Panic without closing its transport
+  ---
+  duration_ms: 2.918791
+  type: 'test'
+  ...
+# Subtest: Stop during replacement preparation still cancels the previously selected physical owner
+ok 49 - Stop during replacement preparation still cancels the previously selected physical owner
+  ---
+  duration_ms: 1.723449
+  type: 'test'
+  ...
+# Subtest: a held live key release cannot cancel a newer owner under the same saved device ID
+ok 50 - a held live key release cannot cancel a newer owner under the same saved device ID
+  ---
+  duration_ms: 1.528749
+  type: 'test'
+  ...
+# Subtest: external PCM follows actual cables through the native filter
+ok 51 - external PCM follows actual cables through the native filter
+  ---
+  duration_ms: 3.658804
+  type: 'test'
+  ...
+# Subtest: missing, unplugged and disabled external inputs yield silence
+ok 52 - missing, unplugged and disabled external inputs yield silence
+  ---
+  duration_ms: 21.657208
+  type: 'test'
+  ...
+# Subtest: external PCM finite guards preserve stereo and duplicate mono explicitly
+ok 53 - external PCM finite guards preserve stereo and duplicate mono explicitly
+  ---
+  duration_ms: 1.166929
+  type: 'test'
+  ...
+# Subtest: declared parallel transport latency is compensated by actual fixed delay lines
+ok 54 - declared parallel transport latency is compensated by actual fixed delay lines
+  ---
+  duration_ms: 8.239071
+  type: 'test'
+  ...
+# Subtest: external adapter and compensation storage are bounded before processing
+ok 55 - external adapter and compensation storage are bounded before processing
+  ---
+  duration_ms: 0.785441
+  type: 'test'
+  ...
+# Subtest: five-hertz DC rejection preserves the low bass band
+ok 56 - five-hertz DC rejection preserves the low bass band
+  ---
+  duration_ms: 88.420709
+  type: 'test'
+  ...
+# Subtest: hardware capability descriptions round-trip without connecting or pretending audio
+ok 57 - hardware capability descriptions round-trip without connecting or pretending audio
+  ---
+  duration_ms: 4.461319
+  type: 'test'
+  ...
+# Subtest: physical profile and simulated profile cannot masquerade as each other
+ok 58 - physical profile and simulated profile cannot masquerade as each other
+  ---
+  duration_ms: 0.430512
+  type: 'test'
+  ...
+# Subtest: audio input and binary plugin descriptions remain unavailable after import
+ok 59 - audio input and binary plugin descriptions remain unavailable after import
+  ---
+  duration_ms: 0.696949
+  type: 'test'
+  ...
+# Subtest: shared sequencer emits exact chord note times to a connected guest without inventing audio
+ok 60 - shared sequencer emits exact chord note times to a connected guest without inventing audio
+  ---
+  duration_ms: 43.125332
+  type: 'test'
+  ...
+# Subtest: guest note-on/off pairs are admitted atomically within the fixed queue
+ok 61 - guest note-on/off pairs are admitted atomically within the fixed queue
+  ---
+  duration_ms: 0.629118
+  type: 'test'
+  ...
+# Subtest: an unpatched external instrument has no implicit default sequence
+ok 62 - an unpatched external instrument has no implicit default sequence
+  ---
+  duration_ms: 0.331985
+  type: 'test'
+  ...
+# Subtest: hardware sends reject direct and indirect physical-return ancestry
+ok 63 - hardware sends reject direct and indirect physical-return ancestry
+  ---
+  duration_ms: 0.725832
+  type: 'test'
+  ...
+# Subtest: independent send output excludes a return routed only to master
+ok 64 - independent send output excludes a return routed only to master
+  ---
+  duration_ms: 1.443261
+  type: 'test'
+  ...
+# Subtest: note-only hardware receives exact sequencer events and contributes no PCM
+ok 65 - note-only hardware receives exact sequencer events and contributes no PCM
+  ---
+  duration_ms: 1.555228
+  type: 'test'
+  ...
+# Subtest: rack FX05 preserves the firmware-port output through block boundaries
+ok 66 - rack FX05 preserves the firmware-port output through block boundaries
+  ---
+  duration_ms: 98.824631
+  type: 'test'
+  ...
+# Subtest: relay factory produces bounded finite audio with firmware delay and percussion
+ok 67 - relay factory produces bounded finite audio with firmware delay and percussion
+  ---
+  duration_ms: 233.768692
+  type: 'test'
+  ...
+# Subtest: factory graph is typed, deterministic and round-trips
+ok 68 - factory graph is typed, deterministic and round-trips
+  ---
+  duration_ms: 6.960375
+  type: 'test'
+  ...
+# Subtest: foundation projects migrate while preserving exact musical values
+ok 69 - foundation projects migrate while preserving exact musical values
+  ---
+  duration_ms: 1.236032
+  type: 'test'
+  ...
+# Subtest: missing backend is retained losslessly and identified in plan
+ok 70 - missing backend is retained losslessly and identified in plan
+  ---
+  duration_ms: 1.71766
+  type: 'test'
+  ...
+# Subtest: known module on uninstalled backend is never silently changed
+ok 71 - known module on uninstalled backend is never silently changed
+  ---
+  duration_ms: 0.512034
+  type: 'test'
+  ...
+# Subtest: duplicate and dangling identities rejected
+ok 72 - duplicate and dangling identities rejected
+  ---
+  duration_ms: 1.259387
+  type: 'test'
+  ...
+# Subtest: typed connections reject MIDI/audio and CV/audio confusions
+ok 73 - typed connections reject MIDI/audio and CV/audio confusions
+  ---
+  duration_ms: 1.541899
+  type: 'test'
+  ...
+# Subtest: continuous cutoff accepts CV while waveform enum does not
+ok 74 - continuous cutoff accepts CV while waveform enum does not
+  ---
+  duration_ms: 0.095262
+  type: 'test'
+  ...
+# Subtest: duplicate cables rejected without accidental counter drift
+ok 75 - duplicate cables rejected without accidental counter drift
+  ---
+  duration_ms: 0.156173
+  type: 'test'
+  ...
+# Subtest: external audio and control cycles are rejected
+ok 76 - external audio and control cycles are rejected
+  ---
+  duration_ms: 0.274809
+  type: 'test'
+  ...
+# Subtest: fan-in restricted to summing inputs
+ok 77 - fan-in restricted to summing inputs
+  ---
+  duration_ms: 0.483671
+  type: 'test'
+  ...
+# Subtest: channel layout changes require an explicit adapter
+ok 78 - channel layout changes require an explicit adapter
+  ---
+  duration_ms: 0.407077
+  type: 'test'
+  ...
+# Subtest: parallel latency plan aligns shorter paths but is not an execution claim
+ok 79 - parallel latency plan aligns shorter paths but is not an execution claim
+  ---
+  duration_ms: 0.492023
+  type: 'test'
+  ...
+# Subtest: feedback, non-finite and discrete parameter domains enforced
+ok 80 - feedback, non-finite and discrete parameter domains enforced
+  ---
+  duration_ms: 0.358455
+  type: 'test'
+  ...
+# Subtest: tempo and chord bounds enforced
+ok 81 - tempo and chord bounds enforced
+  ---
+  duration_ms: 0.357172
+  type: 'test'
+  ...
+# Subtest: automation round-trips and rejects missing targets/duplicate lanes
+ok 82 - automation round-trips and rejects missing targets/duplicate lanes
+  ---
+  duration_ms: 1.40877
+  type: 'test'
+  ...
+# Subtest: opaque state is bounded portable JSON without prototype keys
+ok 83 - opaque state is bounded portable JSON without prototype keys
+  ---
+  duration_ms: 1.845981
+  type: 'test'
+  ...
+# Subtest: unknown noncontract fields are discarded while state is retained
+ok 84 - unknown noncontract fields are discarded while state is retained
+  ---
+  duration_ms: 0.444903
+  type: 'test'
+  ...
+# Subtest: master required exactly once, optional devices may be disabled
+ok 85 - master required exactly once, optional devices may be disabled
+  ---
+  duration_ms: 0.148091
+  type: 'test'
+  ...
+# Subtest: oversized import rejected before parsing
+ok 86 - oversized import rejected before parsing
+  ---
+  duration_ms: 0.040961
+  type: 'test'
+  ...
+# Subtest: MIDI reference frequency
+ok 87 - MIDI reference frequency
+  ---
+  duration_ms: 0.034542
+  type: 'test'
+  ...
+# Subtest: MIDI maps absolute sample frames with the actual output clock pair
+ok 88 - MIDI maps absolute sample frames with the actual output clock pair
+  ---
+  duration_ms: 1.47599
+  type: 'test'
+  ...
+# Subtest: MIDI clock fallback is explicit for missing, zero, stale and invalid anchors
+ok 89 - MIDI clock fallback is explicit for missing, zero, stale and invalid anchors
+  ---
+  duration_ms: 0.373857
+  type: 'test'
+  ...
+# Subtest: MIDI frame conversion reports lateness and refuses invalid or excessive schedules
+ok 90 - MIDI frame conversion reports lateness and refuses invalid or excessive schedules
+  ---
+  duration_ms: 0.647295
+  type: 'test'
+  ...
+# Subtest: scheduled MIDI note-off remains owned until its timestamp and Panic cancels it safely
+ok 91 - scheduled MIDI note-off remains owned until its timestamp and Panic cancels it safely
+  ---
+  duration_ms: 2.799132
+  type: 'test'
+  ...
+# Subtest: future chord events are retained in timestamp order with bounded note ownership
+ok 92 - future chord events are retained in timestamp order with bounded note ownership
+  ---
+  duration_ms: 1.442179
+  type: 'test'
+  ...
+# Subtest: MIDI queue pressure clears scheduled events and releases only session-owned pitches
+ok 93 - MIDI queue pressure clears scheduled events and releases only session-owned pitches
+  ---
+  duration_ms: 0.566604
+  type: 'test'
+  ...
+# Subtest: frame-based sends expose actual clock mode and counted late events
+ok 94 - frame-based sends expose actual clock mode and counted late events
+  ---
+  duration_ms: 0.529409
+  type: 'test'
+  ...
+# Subtest: unplug cancels the pending MIDI port instead of automatically reopening it
+ok 95 - unplug cancels the pending MIDI port instead of automatically reopening it
+  ---
+  duration_ms: 0.79161
+  type: 'test'
+  ...
+# Subtest: invalid MIDI messages cannot reach the output, and uncancellable output cannot accept future work
+ok 96 - invalid MIDI messages cannot reach the output, and uncancellable output cannot accept future work
+  ---
+  duration_ms: 0.663138
+  type: 'test'
+  ...
+# Subtest: a failed MIDI send attempts bounded owned-note cleanup before surfacing the fault
+ok 97 - a failed MIDI send attempts bounded owned-note cleanup before surfacing the fault
+  ---
+  duration_ms: 3.810119
+  type: 'test'
+  ...
+# Subtest: MIDI rack descriptions persist identity and patterns without any audio ports or executable permission
+ok 98 - MIDI rack descriptions persist identity and patterns without any audio ports or executable permission
+  ---
+  duration_ms: 0.436721
+  type: 'test'
+  ...
+# Subtest: passive MIDI enumeration and connected status never start audio or attach a rack device
+ok 99 - passive MIDI enumeration and connected status never start audio or attach a rack device
+  ---
+  duration_ms: 1.461419
+  type: 'test'
+  ...
+# Subtest: explicit MIDI selection creates one event-only binding and sends sample-indexed notes
+ok 100 - explicit MIDI selection creates one event-only binding and sends sample-indexed notes
+  ---
+  duration_ms: 4.272358
+  type: 'test'
+  ...
+# Subtest: disabled saved MIDI devices suppress note-on while still accepting note-off cleanup
+ok 101 - disabled saved MIDI devices suppress note-on while still accepting note-off cleanup
+  ---
+  duration_ms: 3.629019
+  type: 'test'
+  ...
+# Subtest: an old MIDI binding disposer cannot close or send into a newer explicit selection
+ok 102 - an old MIDI binding disposer cannot close or send into a newer explicit selection
+  ---
+  duration_ms: 0.628587
+  type: 'test'
+  ...
+# Subtest: suspending the audio clock releases queued MIDI immediately and requires explicit reattachment
+ok 103 - suspending the audio clock releases queued MIDI immediately and requires explicit reattachment
+  ---
+  duration_ms: 16.709367
+  type: 'test'
+  ...
+# Subtest: Stop during MIDI project preparation closes the selected port and cannot attach later
+ok 104 - Stop during MIDI project preparation closes the selected port and cannot attach later
+  ---
+  duration_ms: 2.660846
+  type: 'test'
+  ...
+# Subtest: a rejected MIDI project edit stays unbound and never manufactures a PCM route
+ok 105 - a rejected MIDI project edit stays unbound and never manufactures a PCM route
+  ---
+  duration_ms: 3.014203
+  type: 'test'
+  ...
+# Subtest: manifest validator canonicalizes data and strips executable-looking extras
+ok 106 - manifest validator canonicalizes data and strips executable-looking extras
+  ---
+  duration_ms: 1.594907
+  type: 'test'
+  ...
+# Subtest: manifest rejects unsupported version, duplicate identifiers and nonfinite ranges
+ok 107 - manifest rejects unsupported version, duplicate identifiers and nonfinite ranges
+  ---
+  duration_ms: 1.494388
+  type: 'test'
+  ...
+# Subtest: manifest bounds encoded UTF-8 and choice/control ranges
+ok 108 - manifest bounds encoded UTF-8 and choice/control ranges
+  ---
+  duration_ms: 0.7178
+  type: 'test'
+  ...
+# Subtest: state validation refuses missing, extra, nonfinite and out-of-range controls
+ok 109 - state validation refuses missing, extra, nonfinite and out-of-range controls
+  ---
+  duration_ms: 0.630691
+  type: 'test'
+  ...
+# Subtest: serial parser handles every split of UTF-8, CRLF and multi-line frames
+ok 110 - serial parser handles every split of UTF-8, CRLF and multi-line frames
+  ---
+  duration_ms: 0.688917
+  type: 'test'
+  ...
+# Subtest: oversized serial frame is discarded through newline; suffix cannot be parsed
+ok 111 - oversized serial frame is discarded through newline; suffix cannot be parsed
+  ---
+  duration_ms: 2.384104
+  type: 'test'
+  ...
+# Subtest: invalid UTF-8 is refused and framing recovers
+ok 112 - invalid UTF-8 is refused and framing recovers
+  ---
+  duration_ms: 0.217695
+  type: 'test'
+  ...
+# Subtest: real control client negotiates simulator, persists parameters and transfers state
+ok 113 - real control client negotiates simulator, persists parameters and transfers state
+  ---
+  duration_ms: 4.242313
+  type: 'test'
+  ...
+# Subtest: delayed old parameter acknowledgement cannot overwrite newer acknowledged device state
+ok 114 - delayed old parameter acknowledgement cannot overwrite newer acknowledged device state
+  ---
+  duration_ms: 0.582538
+  type: 'test'
+  ...
+# Subtest: state and parameter acknowledgements preserve receive-order intent independently per key
+ok 115 - state and parameter acknowledgements preserve receive-order intent independently per key
+  ---
+  duration_ms: 1.025368
+  type: 'test'
+  ...
+# Subtest: control client never silently accepts an incompatible handshake
+ok 116 - control client never silently accepts an incompatible handshake
+  ---
+  duration_ms: 0.276903
+  type: 'test'
+  ...
+# Subtest: RPC rejects queue pressure, ignores stale replies and cleans up on unplug
+ok 117 - RPC rejects queue pressure, ignores stale replies and cleans up on unplug
+  ---
+  duration_ms: 0.228321
+  type: 'test'
+  ...
+# Subtest: stalled RPC times out, closes session and cannot accumulate future writes
+ok 118 - stalled RPC times out, closes session and cannot accumulate future writes
+  ---
+  duration_ms: 10.40543
+  type: 'test'
+  ...
+# Subtest: invalid control state cannot write to the transport
+ok 119 - invalid control state cannot write to the transport
+  ---
+  duration_ms: 0.648907
+  type: 'test'
+  ...
+# Subtest: serial open/write/close releases stream locks and never manipulates reset lines
+ok 120 - serial open/write/close releases stream locks and never manipulates reset lines
+  ---
+  duration_ms: 9.343487
+  type: 'test'
+  ...
+# Subtest: serial open completing after cancellation closes without acquiring stream locks
+ok 121 - serial open completing after cancellation closes without acquiring stream locks
+  ---
+  duration_ms: 0.316001
+  type: 'test'
+  ...
+# Subtest: FX HID decoder matches independent little-endian fixture and exact report length
+ok 122 - FX HID decoder matches independent little-endian fixture and exact report length
+  ---
+  duration_ms: 0.292386
+  type: 'test'
+  ...
+# Subtest: FX encoder emits actual feature payload without duplicate report ID
+ok 123 - FX encoder emits actual feature payload without duplicate report ID
+  ---
+  duration_ms: 0.178365
+  type: 'test'
+  ...
+# Subtest: HID identity requires product, vendor collection and exact status/control lengths
+ok 124 - HID identity requires product, vendor collection and exact status/control lengths
+  ---
+  duration_ms: 0.469259
+  type: 'test'
+  ...
+# Subtest: actual HID adapter reads status before allowing bounded commands
+ok 125 - actual HID adapter reads status before allowing bounded commands
+  ---
+  duration_ms: 1.130214
+  type: 'test'
+  ...
+# Subtest: HID no-status timeout closes the selected device without sending commands
+ok 126 - HID no-status timeout closes the selected device without sending commands
+  ---
+  duration_ms: 11.212854
+  type: 'test'
+  ...
+# Subtest: cancelling HID chooser never opens the later selected device
+ok 127 - cancelling HID chooser never opens the later selected device
+  ---
+  duration_ms: 0.397813
+  type: 'test'
+  ...
+# Subtest: cancelling a pending HID open closes it after late completion
+ok 128 - cancelling a pending HID open closes it after late completion
+  ---
+  duration_ms: 0.478584
+  type: 'test'
+  ...
+# Subtest: HID adapter refuses already-owned device and stale control status
+ok 129 - HID adapter refuses already-owned device and stale control status
+  ---
+  duration_ms: 0.548938
+  type: 'test'
+  ...
+# Subtest: WiDAC report parses signed correction and rejects incompatible versions
+ok 130 - WiDAC report parses signed correction and rejects incompatible versions
+  ---
+  duration_ms: 0.203584
+  type: 'test'
+  ...
+# Subtest: PCM ring preserves stereo order through wrap, counts pressure and zeros underruns
+ok 131 - PCM ring preserves stereo order through wrap, counts pressure and zeros underruns
+  ---
+  duration_ms: 0.26142
+  type: 'test'
+  ...
+# Subtest: PCM ring contains nonfinite input and clears old-epoch samples
+ok 132 - PCM ring contains nonfinite input and clears old-epoch samples
+  ---
+  duration_ms: 0.108351
+  type: 'test'
+  ...
+# Subtest: clock estimator recovers +/-200 ppm independently and handles uint32 wrap
+ok 133 - clock estimator recovers +/-200 ppm independently and handles uint32 wrap
+  ---
+  duration_ms: 1.176103
+  type: 'test'
+  ...
+# Subtest: clock resets and nonmonotonic host observations cannot masquerade as drift
+ok 134 - clock resets and nonmonotonic host observations cannot masquerade as drift
+  ---
+  duration_ms: 0.23427
+  type: 'test'
+  ...
+# Subtest: 48 kHz stereo PCM16 budget distinguishes payload from bus throughput
+ok 135 - 48 kHz stereo PCM16 budget distinguishes payload from bus throughput
+  ---
+  duration_ms: 0.089043
+  type: 'test'
+  ...
+# Subtest: controller supports unplug and explicit reconnect without stale identity activation
+ok 136 - controller supports unplug and explicit reconnect without stale identity activation
+  ---
+  duration_ms: 0.988553
+  type: 'test'
+  ...
+# Subtest: serial controller requires known-firmware confirmation before invoking chooser
+ok 137 - serial controller requires known-firmware confirmation before invoking chooser
+  ---
+  duration_ms: 0.236012
+  type: 'test'
+  ...
+# Subtest: browser capability detection does not infer support from browser name
+ok 138 - browser capability detection does not infer support from browser name
+  ---
+  duration_ms: 0.155913
+  type: 'test'
+  ...
+# Subtest: audio capture requests unprocessed input, starts muted and releases tracks
+ok 139 - audio capture requests unprocessed input, starts muted and releases tracks
+  ---
+  duration_ms: 0.743018
+  type: 'test'
+  ...
+# Subtest: cancelled audio chooser cannot attach a late stream
+ok 140 - cancelled audio chooser cannot attach a late stream
+  ---
+  duration_ms: 0.137796
+  type: 'test'
+  ...
+# Subtest: rack routing hook owns the monitor source and context stop releases capture
+ok 141 - rack routing hook owns the monitor source and context stop releases capture
+  ---
+  duration_ms: 0.313076
+  type: 'test'
+  ...
+# Subtest: async rack routing waits for acceptance before exposing a monitor
+ok 142 - async rack routing waits for acceptance before exposing a monitor
+  ---
+  duration_ms: 3.872682
+  type: 'test'
+  ...
+# Subtest: late async route acceptance cleans its capture without dropping a newer input
+ok 143 - late async route acceptance cleans its capture without dropping a newer input
+  ---
+  duration_ms: 1.54318
+  type: 'test'
+  ...
+# Subtest: context shutdown releases capture while async graph acceptance is pending
+ok 144 - context shutdown releases capture while async graph acceptance is pending
+  ---
+  duration_ms: 1.378335
+  type: 'test'
+  ...
+# Subtest: rejected async graph routing releases capture instead of opening a direct path
+ok 145 - rejected async graph routing releases capture instead of opening a direct path
+  ---
+  duration_ms: 0.200529
+  type: 'test'
+  ...
+# Subtest: explicit async route refusal installs only a muted standalone fallback
+ok 146 - explicit async route refusal installs only a muted standalone fallback
+  ---
+  duration_ms: 0.10077
+  type: 'test'
+  ...
+# Subtest: separate hardware send starts muted and only disconnects its own source branch
+ok 147 - separate hardware send starts muted and only disconnects its own source branch
+  ---
+  duration_ms: 0.510491
+  type: 'test'
+  ...
+# Subtest: cancelled separate send cannot play after pending sink selection
+ok 148 - cancelled separate send cannot play after pending sink selection
+  ---
+  duration_ms: 1.713914
+  type: 'test'
+  ...
+# Subtest: MIDI output sends channel 1 only and releases only its owned notes
+ok 149 - MIDI output sends channel 1 only and releases only its owned notes
+  ---
+  duration_ms: 2.053541
+  type: 'test'
+  ...
+# Subtest: MIDI output open completing after disconnect cannot become active
+ok 150 - MIDI output open completing after disconnect cannot become active
+  ---
+  duration_ms: 1.664532
+  type: 'test'
+  ...
+# Subtest: factory render is exactly invariant to 128/256/512 sample partitioning
+ok 151 - factory render is exactly invariant to 128/256/512 sample partitioning
+  ---
+  duration_ms: 331.340364
+  type: 'test'
+  ...
+# Subtest: all native effects preserve true silence
+ok 152 - all native effects preserve true silence
+  ---
+  duration_ms: 68.065518
+  type: 'test'
+  ...
+# Subtest: delay impulse arrives at configured frame with geometric bounded feedback
+ok 153 - delay impulse arrives at configured frame with geometric bounded feedback
+  ---
+  duration_ms: 1.773834
+  type: 'test'
+  ...
+# Subtest: delay dry path is immediate and feedback state survives block boundaries
+ok 154 - delay dry path is immediate and feedback state survives block boundaries
+  ---
+  duration_ms: 10.120085
+  type: 'test'
+  ...
+# Subtest: resonant low-pass attenuates a high-frequency sine without altering stereo order
+ok 155 - resonant low-pass attenuates a high-frequency sine without altering stereo order
+  ---
+  duration_ms: 28.891385
+  type: 'test'
+  ...
+# Subtest: filter remains finite at its high-resonance limits under a sweep
+ok 156 - filter remains finite at its high-resonance limits under a sweep
+  ---
+  duration_ms: 19.504574
+  type: 'test'
+  ...
+# Subtest: reverb has a stereo tail that decays after the input ends
+ok 157 - reverb has a stereo tail that decays after the input ends
+  ---
+  duration_ms: 39.607268
+  type: 'test'
+  ...
+# Subtest: saturator is odd-symmetric, continuous and bounded
+ok 158 - saturator is odd-symmetric, continuous and bounded
+  ---
+  duration_ms: 0.820954
+  type: 'test'
+  ...
+# Subtest: mixer hard pan isolates the intended channel
+ok 159 - mixer hard pan isolates the intended channel
+  ---
+  duration_ms: 0.610009
+  type: 'test'
+  ...
+# Subtest: non-finite processor input is counted and contained
+ok 160 - non-finite processor input is counted and contained
+  ---
+  duration_ms: 3.247751
+  type: 'test'
+  ...
+# Subtest: sample-indexed live events do not sound before their frame
+ok 161 - sample-indexed live events do not sound before their frame
+  ---
+  duration_ms: 1.071116
+  type: 'test'
+  ...
+# Subtest: out-of-order timestamped events and queue pressure stay bounded
+ok 162 - out-of-order timestamped events and queue pressure stay bounded
+  ---
+  duration_ms: 0.574016
+  type: 'test'
+  ...
+# Subtest: polyphony has a fixed voice cap and panic releases held notes
+ok 163 - polyphony has a fixed voice cap and panic releases held notes
+  ---
+  duration_ms: 36.383543
+  type: 'test'
+  ...
+# Subtest: unknown or disabled instruments stay silent instead of using a substitute
+ok 164 - unknown or disabled instruments stay silent instead of using a substitute
+  ---
+  duration_ms: 9.28481
+  type: 'test'
+  ...
+# Subtest: automation affects the rendered signal and survives project restoration
+ok 165 - automation affects the rendered signal and survives project restoration
+  ---
+  duration_ms: 23.459558
+  type: 'test'
+  ...
+# Subtest: oversized callback is muted and counted instead of overrunning fixed storage
+ok 166 - oversized callback is muted and counted instead of overrunning fixed storage
+  ---
+  duration_ms: 0.444693
+  type: 'test'
+  ...
+# Subtest: PCM WAV headers and interleaving describe actual samples
+ok 167 - PCM WAV headers and interleaving describe actual samples
+  ---
+  duration_ms: 0.27501
+  type: 'test'
+  ...
+# Subtest: capability detection has no permission side effects and needs isolation for SAB
+ok 168 - capability detection has no permission side effects and needs isolation for SAB
+  ---
+  duration_ms: 1.238616
+  type: 'test'
+  ...
+# Subtest: dependency identity is preserved and fallback is explicit
+ok 169 - dependency identity is preserved and fallback is explicit
+  ---
+  duration_ms: 0.352255
+  type: 'test'
+  ...
+# Subtest: late initializer is disposed once after explicit stop
+ok 170 - late initializer is disposed once after explicit stop
+  ---
+  duration_ms: 4.606025
+  type: 'test'
+  ...
+# Subtest: initialization timeout preserves failure and disposes late completion
+ok 171 - initialization timeout preserves failure and disposes late completion
+  ---
+  duration_ms: 5.879244
+  type: 'test'
+  ...
+# Subtest: active and simulated sessions are explicit and cannot double-start
+ok 172 - active and simulated sessions are explicit and cannot double-start
+  ---
+  duration_ms: 0.307618
+  type: 'test'
+  ...
+# Subtest: loopback server serves modules with isolation and refuses hidden/traversal paths
+ok 173 - loopback server serves modules with isolation and refuses hidden/traversal paths
+  ---
+  duration_ms: 28.035499
+  type: 'test'
+  ...
+# Subtest: plain server deliberately omits COOP/COEP for reference qualification
+ok 174 - plain server deliberately omits COOP/COEP for reference qualification
+  ---
+  duration_ms: 2.847645
+  type: 'test'
+  ...
+1..174
+# tests 174
+# suites 0
+# pass 174
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4517.045845

@@ -68,7 +68,19 @@ try {
     $rackServerPath = Join-Path $PSScriptRoot 'serve.ps1'
     $rackStdout = Join-Path $rackOutput 'server-output.txt'
     $rackStderr = Join-Path $rackOutput 'server-error.txt'
-    $rackServer = Start-Process $rackPowerShell -ArgumentList @('-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $rackServerPath + '"'),'-Port','0') -WorkingDirectory $rackRepo -PassThru -WindowStyle Hidden -RedirectStandardOutput $rackStdout -RedirectStandardError $rackStderr
+    $rackPython = (Get-Command python -ErrorAction Stop).Source
+    $rackProcessRunner = Join-Path $PSScriptRoot 'run-captured-process.py'
+    $rackServerResult = Join-Path $rackOutput 'server-process.json'
+    # The hosted Windows retry stalled in redirected-server startup. Create
+    # only this owned server with real files
+    # and explicit non-inheritance; the actual owner-facing PS5.1 server is unchanged.
+    & $rackPython $rackProcessRunner --stdout $rackStdout --stderr $rackStderr --result $rackServerResult --start-only -- $rackPowerShell -NoLogo -NoProfile -ExecutionPolicy Bypass -File $rackServerPath -Port 0
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the owned PowerShell server process' }
+    $rackServerReceipt = Get-Content -LiteralPath $rackServerResult -Raw | ConvertFrom-Json
+    $rackReport['serverProcess'] = $rackServerReceipt
+    if (-not $rackServerReceipt.launchSucceeded -or $rackServerReceipt.processExited) { throw 'The owned PowerShell server did not remain running after launch' }
+    $rackServer = [Diagnostics.Process]::GetProcessById([int]$rackServerReceipt.pid)
+    Write-RackPhase 'server-process-started'
     $rackUrl = $null
     for ($rackWait = 0; $rackWait -lt 100; $rackWait++) {
         if ($rackServer.HasExited) { throw 'PowerShell server exited during startup' }
@@ -79,6 +91,7 @@ try {
         Start-Sleep -Milliseconds 100
     }
     if (-not $rackUrl) { throw 'PowerShell server did not report its loopback address' }
+    Write-RackPhase 'server-address-found'
     $rackIndex = Invoke-WebRequest -Uri $rackUrl -UseBasicParsing -TimeoutSec 15
     if ($rackIndex.StatusCode -ne 200 -or $rackIndex.Content -notmatch 'WebRACK') { throw 'PowerShell server did not serve the workstation' }
     if ($rackIndex.Headers['Cross-Origin-Opener-Policy'] -ne 'same-origin' -or $rackIndex.Headers['Cross-Origin-Embedder-Policy'] -ne 'require-corp') { throw 'PowerShell server did not provide the required isolation headers' }
@@ -87,9 +100,8 @@ try {
     $rackHttpReceipt = Invoke-WebRequest -Uri ($rackUrl + 'optional/vstloader/webrack-receipt.json') -UseBasicParsing -TimeoutSec 15
     if (($rackHttpReceipt.Content | ConvertFrom-Json).archiveSha256 -ne $rackArchiveHash) { throw 'Served receipt differs from installed identity' }
     $rackReport['server'] = [ordered]@{ url = $rackUrl; isolated = $true; wasmMime = $rackWasm.Headers['Content-Type']; scriptSha256 = (Get-FileHash $rackServerPath -Algorithm SHA256).Hash.ToLowerInvariant() }
+    Write-RackPhase 'server-http-verified'
     $rackProbe = Join-Path $rackRepo 'research\binary\probe_lab.py'
-    $rackPython = (Get-Command python -ErrorAction Stop).Source
-    $rackProcessRunner = Join-Path $PSScriptRoot 'run-captured-process.py'
     $rackProbeStdout = Join-Path $rackOutput 'probe-output.txt'
     $rackProbeStderr = Join-Path $rackOutput 'probe-error.txt'
     $rackProcessResult = Join-Path $rackOutput 'probe-process.json'

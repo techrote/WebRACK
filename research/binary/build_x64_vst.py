@@ -5,7 +5,7 @@ No PE/DLL is executed on the build host. The native numerical reference alone
 executes the already inspected, hash-pinned C fixture via an original driver.
 No donor repository is modified. Generated artifacts stay outside Git.
 """
-import argparse,hashlib,json,shutil,subprocess,tempfile
+import argparse,hashlib,json,shutil,struct,subprocess,tempfile
 from pathlib import Path
 from build_x64_smoke import FLAGS,run
 
@@ -34,7 +34,7 @@ def import_library(work,name,exports,logs):
     return library
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--plugin-source',type=Path,required=True);p.add_argument('--interfaces',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser();p.add_argument('--plugin-source',type=Path,required=True);p.add_argument('--interfaces',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--negative-reference',action='store_true');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     verify_repo(a.plugin_source,PLUGIN_COMMIT);verify_repo(a.interfaces,SDK_COMMIT)
     for name,digest in SOURCE_HASHES.items():
         if sha(a.plugin_source/name)!=digest:raise ValueError('Fixture source hash mismatch: '+name)
@@ -50,14 +50,18 @@ def main():
         native=work/'native-reference'
         logs.append(run(['gcc','-O2','-fno-fast-math','-ffp-contract=off','-I'+str(a.plugin_source/'include'),'-I'+str(a.plugin_source/'plugins/vst2'),str(HERE/'native_reference.c'),'-o',str(native),'-lm']))
         for block in (128,256,512):
-            path=a.out/f'webrack-reference-{block}.f32';report=json.loads(run([str(native),str(block),str(path)]));references.append({'file':path.name,'sha256':sha(path),'fnv1a32':fnv(path.read_bytes()),'bytes':path.stat().st_size,**report})
+            path=a.out/f'webrack-reference-{block}.f32';report=json.loads(run([str(native),str(block),str(path)]));mutation=None;original_sha=sha(path)
+            if a.negative_reference and block==256:
+                data=bytearray(path.read_bytes());offset=1000*8;value=struct.unpack_from('<f',data,offset)[0];struct.pack_into('<f',data,offset,value+.125);path.write_bytes(data)
+                mutation={'purpose':'Deliberate negative oracle: comparator must reject one altered native-reference sample','frame':1000,'channel':0,'added':.125,'originalPcmSha256':original_sha}
+            references.append({'file':path.name,'sha256':sha(path),'fnv1a32':fnv(path.read_bytes()),'bytes':path.stat().st_size,'controlledMutation':mutation,**report})
     images=[]
     for name in ('PoCSynth64.vst3','webrack-host64.exe'):
         path=a.out/name;headers=run(['objdump','-p',str(path)])
         if 'pei-x86-64' not in headers:raise ValueError('Expected PE32+ x86-64 image: '+name)
         images.append({'file':name,'bytes':path.stat().st_size,'sha256':sha(path),'peHeaders':headers})
     shutil.copyfile(a.plugin_source/'LICENSE',a.out/'PoCSynth-LICENSE');shutil.copyfile(a.interfaces/'LICENSE.txt',a.out/'VST3-interfaces-LICENSE.txt')
-    result={'scope':'Build only: pinned source compiled into x64 PE VST3 plus original offline host; no PE execution performed by builder','pluginSource':'https://github.com/dahlgrenmartin/prometheos-webclap-vstloader','pluginCommit':PLUGIN_COMMIT,'pluginLicense':'GPL-3.0','sdkSource':'https://github.com/steinbergmedia/vst3_pluginterfaces','sdkCommit':SDK_COMMIT,'sdkLicense':'MIT','sourceHashes':SOURCE_HASHES,'hostSourceSha256':sha(HERE/'x64_host.cpp'),'supportSourceSha256':sha(HERE/'x64_support.cpp'),'gcc':run(['g++','--version']).splitlines()[0],'ld':run(['ld','--version']).splitlines()[0],'flags':CPP_FLAGS,'images':images,'nativeReferences':references,'buildMessages':logs,'limitation':'Freestanding GCC Microsoft x64 calling convention build; not a general Windows SDK replacement or arbitrary plugin compatibility result'}
+    result={'scope':'Build only: pinned source compiled into x64 PE VST3 plus original offline host; no PE execution performed by builder','pluginSource':'https://github.com/dahlgrenmartin/prometheos-webclap-vstloader','pluginCommit':PLUGIN_COMMIT,'pluginLicense':'GPL-3.0','sdkSource':'https://github.com/steinbergmedia/vst3_pluginterfaces','sdkCommit':SDK_COMMIT,'sdkLicense':'MIT','sourceHashes':SOURCE_HASHES,'hostSourceSha256':sha(HERE/'x64_host.cpp'),'supportSourceSha256':sha(HERE/'x64_support.cpp'),'gcc':run(['g++','--version']).splitlines()[0],'ld':run(['ld','--version']).splitlines()[0],'flags':CPP_FLAGS,'images':images,'nativeReferences':references,'buildMessages':logs,'exportsPCM':True,'negativeOracle':a.negative_reference,'limitation':'Freestanding GCC Microsoft x64 calling convention build; not a general Windows SDK replacement or arbitrary plugin compatibility result'}
     (a.out/'build-receipt.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k not in ('images','flags','buildMessages')}),flush=True)
 
 if __name__=='__main__':main()

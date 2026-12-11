@@ -59,7 +59,7 @@ function executionLabel(n) {
   const binding = engine?.externalStatus(n.id), external = externalStates.get(n.id);
   if (binding?.state === 'failed' || external?.state === 'failed') return 'FAILED · OUTPUT MUTED';
   const physical = hardware?.stateFor(n); if (physical) return physical;
-  if (binding?.state === 'active') return n.type === 'audio-input' ? 'ACTIVE INPUT · LATENCY UNMEASURED' : 'ACTIVE GUEST DSP · BUFFERED';
+  if (binding?.state === 'active') return binding.kind === 'events' ? 'ACTIVE MIDI · AUDIO SEPARATE' : n.type === 'audio-input' ? 'ACTIVE INPUT · LATENCY UNMEASURED' : 'ACTIVE GUEST DSP · BUFFERED';
   if (external?.state === 'initializing' || binding?.state === 'initializing') return 'INITIALIZING · OUTPUT SILENT';
   return `UNAVAILABLE · ${n.backend.toUpperCase()}`;
 }
@@ -276,7 +276,7 @@ function renderFront() {
     const defs = Object.entries(spec.params || {}).filter(([, def]) => Number.isFinite(def.min) && Number.isFinite(def.max) && def.max > def.min);
     for (const [key, def] of localNode(n) ? defs : defs.slice(0, 8)) controls.append(control(n, key, def));
     if (!localNode(n)) {
-      const text = n.type === 'hardware' ? 'Device controls share the connected profile. Its described audio ports remain silent until you open an explicit audio return.' : n.type === 'audio-input' || n.type === 'audio-send' ? 'Audio endpoints connect explicitly and start muted. Loopback latency is unmeasured.' : 'The saved device is preserved. Start its optional backend explicitly; its output is silent while unavailable.';
+      const text = n.type === 'midi-output' ? 'Channel 1 notes reach only the explicitly selected MIDI output. Connect a separate audio return to hear its hardware sound in this rack.' : n.type === 'hardware' ? 'Device controls share the connected profile. Its described audio ports remain silent until you open an explicit audio return.' : n.type === 'audio-input' || n.type === 'audio-send' ? 'Audio endpoints connect explicitly and start muted. Loopback latency is unmeasured.' : 'The saved device is preserved. Start its optional backend explicitly; its output is silent while unavailable.';
       controls.append(el('p', text, 'module-placeholder'));
       controls.append(button(n.backend === 'boxedwine' ? 'Full plugin controls / connection' : 'Physical connection / controls', () => openDrawer(n.backend === 'boxedwine' ? 'binary' : 'hardware'), 'external-open'));
     }
@@ -469,7 +469,7 @@ function changePattern(change, message) {
 }
 function renderTracks() {
   const select = $('track'); select.replaceChildren(option('global', 'Global notes'));
-  for (const n of p.nodes) if (['synth', 'fm', 'sequencer', 'vst2', 'vst3'].includes(n.type)) select.append(option(n.id, `${nodeSpec(n).name.split(' / ')[0]} · ${n.id}`));
+  for (const n of p.nodes) if (['synth', 'fm', 'sequencer', 'vst2', 'vst3', 'midi-output'].includes(n.type)) select.append(option(n.id, `${nodeSpec(n).name.split(' / ')[0]} · ${n.id}`));
   if (![...select.options].some(o => o.value === trackId)) trackId = select.options[1]?.value || 'global'; select.value = trackId;
 }
 $('track').onchange = () => { trackId = $('track').value; renderEditor(); };
@@ -541,19 +541,19 @@ document.querySelectorAll('[data-editor]').forEach(b => b.onclick = () => { edit
 $('clear-pattern').onclick = () => changePattern(a => a.fill(null), 'Pattern cleared. Undo restores it.');
 
 function instrumentId() {
-  const n = selectedTrack(); if (n && ['synth', 'fm', 'vst2', 'vst3'].includes(n.type)) return n.id;
+  const n = selectedTrack(); if (n && ['synth', 'fm', 'vst2', 'vst3', 'midi-output'].includes(n.type)) return n.id;
   if (n?.type === 'sequencer') return p.edges.find(e => e.from === n.id && e.kind === 'midi')?.to || null;
   return p.nodes.find(n => ['synth', 'fm', 'vst2', 'vst3'].includes(n.type) && (localNode(n) || engine?.externalStatus(n.id)?.state === 'active') && n.enabled !== false)?.id || null;
 }
 async function press(note, key) {
   if (heldKeys.has(key)) return;
-  const entry = {note, id: instrumentId(), released: false}; heldKeys.set(key, entry);
+  const entry = {note, id: instrumentId(), released: false, started: false, generation: undefined}; heldKeys.set(key, entry);
   document.querySelectorAll(`[data-key-note="${note}"]`).forEach(n => n.classList.add('held'));
-  const audio = await ensureAudio(false); if (audio && !entry.released) audio.noteOn(note, .8, entry.id);
+  const audio = await ensureAudio(false); if (audio && !entry.released) { entry.generation = audio.noteOn(note, .8, entry.id); entry.started = true; }
 }
 function release(key) {
   const entry = heldKeys.get(key); if (!entry) return; entry.released = true; heldKeys.delete(key);
-  engine?.noteOff(entry.note, entry.id); document.querySelectorAll(`[data-key-note="${entry.note}"]`).forEach(n => n.classList.remove('held'));
+  if (entry.started) engine?.noteOff(entry.note, entry.id, entry.generation); document.querySelectorAll(`[data-key-note="${entry.note}"]`).forEach(n => n.classList.remove('held'));
 }
 function renderKeyboard() {
   const root = $('keyboard'); root.replaceChildren(); $('octave-label').textContent = `C${octave}–C${octave + 2}`;
@@ -593,9 +593,9 @@ $('midi').onclick = async () => {
       for (const input of midiAccess.inputs.values()) input.onmidimessage = ({data}) => {
         const command = data[0] & 0xf0, note = data[1], velocity = data[2];
         const identity = `${input.id}|${data[0] & 0x0f}|${note}`;
-        if (command === 0x90 && velocity) { const id = instrumentId(); midiHeld.set(identity, {note, id}); engine?.noteOn(note, velocity / 127, id); }
-        else if (command === 0x80 || command === 0x90) { const entry = midiHeld.get(identity); if (entry) { if (sustain) sustainNotes.add(entry); else engine?.noteOff(entry.note, entry.id); midiHeld.delete(identity); } }
-        else if (command === 0xb0 && note === 64) { sustain = velocity >= 64; if (!sustain) { for (const n of sustainNotes) engine?.noteOff(n.note, n.id); sustainNotes.clear(); } }
+        if (command === 0x90 && velocity) { const id = instrumentId(), generation = engine?.noteOn(note, velocity / 127, id); midiHeld.set(identity, {note, id, generation}); }
+        else if (command === 0x80 || command === 0x90) { const entry = midiHeld.get(identity); if (entry) { if (sustain) sustainNotes.add(entry); else engine?.noteOff(entry.note, entry.id, entry.generation); midiHeld.delete(identity); } }
+        else if (command === 0xb0 && note === 64) { sustain = velocity >= 64; if (!sustain) { for (const n of sustainNotes) engine?.noteOff(n.note, n.id, n.generation); sustainNotes.clear(); } }
         else if (command === 0xb0 && [120, 123].includes(note)) { engine?.panic(); midiHeld.clear(); sustainNotes.clear(); }
       }
       const inputs = [...midiAccess.inputs.values()].filter(input => input.state === 'connected');
@@ -678,7 +678,7 @@ async function openDrawer(name) {
   if (name === 'library') renderLibraryDrawer();
   if (name === 'hardware' && !hardware) {
     try { const {mountHardwareRackPanel} = await import('./runtime/hardware-rack-panel.js');
-      hardware = mountHardwareRackPanel($('hardware-panel'), {getEngine:()=>engine,getProject:()=>p,upsertDevice:upsertExternalDevice,editProject:edit,retainParameters,retainState,
+      hardware = mountHardwareRackPanel($('hardware-panel'), {getEngine:()=>engine,ensureAudio,getProject:()=>p,upsertDevice:upsertExternalDevice,editProject:edit,retainParameters,retainState,
         onState:snapshot=>{hardwareSnapshot=snapshot;updateButtons();},onError:message=>status(message,true)});
     } catch (error) { $('hardware-panel').replaceChildren(el('h3','Hardware adapter unavailable'),el('p',error.message)); }
   }

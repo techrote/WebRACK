@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ.get("WR_RACK_ROOT", HERE)).resolve()
 OUT = HERE / "evidence" / "hardware" / "audio-ui-browser-result.json"
-BROWSER = os.environ.get("WR_BROWSER_BINARY", "/tmp/webrack-browsers/chrome-headless-shell-linux64/chrome-headless-shell")
+BROWSER = os.environ.get("WR_BROWSER_BINARY")  # Otherwise use the installed Playwright Chromium.
 SOURCES = ["src/app.js", "src/audio.js", "src/graph.js", "src/dsp/core.js", "src/dsp/worklet.js", "src/runtime/hardware-rack-panel.js", "src/runtime/send-routing.js", "src/hardware/audio-devices.js", "src/hardware/panel.js"]
 
 

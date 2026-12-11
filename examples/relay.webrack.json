@@ -1,0 +1,386 @@
+{
+  "version": 2,
+  "name": "The relay room",
+  "tempo": 104,
+  "steps": [
+    48,
+    null,
+    55,
+    60,
+    48,
+    null,
+    58,
+    null,
+    51,
+    null,
+    55,
+    63,
+    46,
+    null,
+    53,
+    null
+  ],
+  "nodes": [
+    {
+      "id": "seq",
+      "type": "sequencer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 60
+      },
+      "params": {
+        "gate": 0.65,
+        "velocity": 0.7,
+        "transpose": 0
+      },
+      "pattern": [
+        36,
+        null,
+        43,
+        48,
+        36,
+        null,
+        46,
+        null,
+        39,
+        null,
+        43,
+        51,
+        34,
+        null,
+        41,
+        null
+      ]
+    },
+    {
+      "id": "s1",
+      "type": "synth",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 60
+      },
+      "params": {
+        "level": 0.25,
+        "attack": 0.008,
+        "decay": 0.18,
+        "release": 0.11,
+        "wave": 2,
+        "detune": 4
+      }
+    },
+    {
+      "id": "f1",
+      "type": "filter",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 60
+      },
+      "params": {
+        "cutoff": 1600,
+        "q": 1.3
+      }
+    },
+    {
+      "id": "relay",
+      "type": "fx05",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 270
+      },
+      "params": {
+        "left_ms": 288,
+        "right_ms": 433,
+        "feedback": 0.52,
+        "cross_feedback": 0.65,
+        "wet": 0.3,
+        "damping": 0.42,
+        "input_gain": 0.8,
+        "output_gain": 0.8,
+        "interpolation": 0
+      }
+    },
+    {
+      "id": "fm1",
+      "type": "fm",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 270
+      },
+      "params": {
+        "level": 0.11,
+        "ratio": 3.5,
+        "index": 1.6,
+        "decay": 0.8
+      },
+      "pattern": [
+        [
+          60,
+          67,
+          72
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          58,
+          65,
+          70
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "r1",
+      "type": "reverb",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 270
+      },
+      "params": {
+        "size": 0.55,
+        "damping": 0.5,
+        "mix": 0.22
+      }
+    },
+    {
+      "id": "mod1",
+      "type": "lfo",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 480
+      },
+      "params": {
+        "rate": 0.3,
+        "depth": 0.1
+      }
+    },
+    {
+      "id": "mix",
+      "type": "mixer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 480
+      },
+      "params": {
+        "level": 0.8,
+        "pan": 0
+      }
+    },
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 480
+      },
+      "params": {
+        "level": 0.4
+      }
+    },
+    {
+      "id": "pulse_low",
+      "type": "fm",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 550
+      },
+      "params": {
+        "level": 0.2,
+        "ratio": 0.5,
+        "index": 4.4,
+        "decay": 0.09
+      },
+      "pattern": [
+        36,
+        null,
+        null,
+        null,
+        36,
+        null,
+        null,
+        null,
+        36,
+        null,
+        null,
+        null,
+        36,
+        null,
+        36,
+        null
+      ]
+    },
+    {
+      "id": "pulse_high",
+      "type": "fm",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 360,
+        "y": 550
+      },
+      "params": {
+        "level": 0.035,
+        "ratio": 7,
+        "index": 9,
+        "decay": 0.035
+      },
+      "pattern": [
+        null,
+        null,
+        91,
+        null,
+        null,
+        null,
+        91,
+        null,
+        null,
+        null,
+        94,
+        null,
+        null,
+        null,
+        91,
+        94
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "seq",
+      "output": "notes",
+      "to": "s1",
+      "input": "notes",
+      "kind": "midi"
+    },
+    {
+      "from": "s1",
+      "output": "out",
+      "to": "f1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "fm1",
+      "output": "out",
+      "to": "r1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "r1",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "mix",
+      "output": "out",
+      "to": "out",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "mod1",
+      "output": "out",
+      "to": "f1",
+      "input": "cv:cutoff",
+      "kind": "cv"
+    },
+    {
+      "from": "f1",
+      "output": "out",
+      "to": "relay",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "relay",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "pulse_low",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "pulse_high",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    }
+  ],
+  "automation": [
+    {
+      "id": "relay_cutoff",
+      "nodeId": "f1",
+      "param": "cutoff",
+      "enabled": true,
+      "values": [
+        900,
+        1000,
+        1400,
+        2100,
+        1100,
+        1300,
+        2500,
+        1700,
+        900,
+        1200,
+        1600,
+        2400,
+        1100,
+        1900,
+        2700,
+        1500
+      ]
+    }
+  ]
+}

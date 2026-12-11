@@ -40,6 +40,7 @@ jobs:
           python -m playwright install chromium
           exit $LASTEXITCODE
       - name: Qualify the owner-facing PowerShell runtime path
+        timeout-minutes: 10
         shell: powershell
         run: |
           python .\test\test_process_runner.py

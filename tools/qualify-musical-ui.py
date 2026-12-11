@@ -9,6 +9,7 @@ import datetime
 import functools
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import tempfile
@@ -42,6 +43,9 @@ def main():
     server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=ROOT))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     report = {'browser': args.browser, 'viewport': '1440x1080', 'mode': 'offline AudioWorklet and UI' if args.offline_only else 'live browser output and UI', 'checks': [], 'pageErrors': []}
+    if os.environ.get('WEBRACK_SOFTWARE_AUDIO_SINK'):
+        report['softwareAudioSink'] = os.environ['WEBRACK_SOFTWARE_AUDIO_SINK']
+        report['physicalOutputQualified'] = False
     report['evaluatedAtUTC'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     report['sourceCommit'] = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
     report['sourceFilesSha256'] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted([ROOT / 'index.html', ROOT / 'style.css', *ROOT.joinpath('src').rglob('*.js')])}
@@ -212,7 +216,7 @@ def main():
                 fx = next(n for n in project()['nodes'] if n['type'] == 'fx05')
                 record('AudioWorklet-only FX05 is explicitly unavailable in the reference UI', page.locator(f'[data-node-id="{fx["id"]}"] .backend-badge').inner_text() == 'REQUIRES AUDIOWORKLET · SILENT')
                 page.locator('#stop').click()
-                page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
+                page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed' && !document.querySelector('#play').disabled")
                 record('audio context shutdown', diagnostics()['engine']['state'] == 'closed')
             before_unsafe = project()
             unsafe = json.loads(json.dumps(before_unsafe))
@@ -234,16 +238,24 @@ def main():
             page.wait_for_function("typeof window.__webrackDiagnostics === 'function'")
             record('unsafe local recovery opens an operable factory', not any(n['id'] == 'return_fixture' for n in project()['nodes']) and not page.locator('#play').is_disabled() and 'could not be restored' in page.locator('#status').inner_text())
             if not args.offline_only:
+                # Firefox restores form-control selections across reloads.
+                # Select the engine whose frame counter this assertion reads.
+                page.locator('#engine-mode').select_option('worklet')
                 page.locator('#play').click()
                 page.wait_for_function("window.__webrackDiagnostics().engine.stats.frames > 4096")
                 page.locator('#stop').click()
-                page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
+                page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed' && !document.querySelector('#play').disabled")
                 record('recovered factory starts and stops actual audio', not page.locator('#play').is_disabled())
             record('no uncaught page errors', not report['pageErrors'], report['pageErrors'])
             page.screenshot(path=str(output.with_suffix('.png')), full_page=True)
         except Exception as error:
             failure = error
             report['failure'] = traceback.format_exc()
+            try:
+                report['lastDiagnostics'] = diagnostics()
+                report['lastStatus'] = page.locator('#status').inner_text()
+            except Exception:
+                pass
             page.screenshot(path=str(output.with_name(output.stem + '-failure.png')), full_page=True)
         finally:
             browser.close()

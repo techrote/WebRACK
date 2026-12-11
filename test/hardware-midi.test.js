@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HardwareMidiOutput, audioFrameTimestamp} from '../src/hardware/midi.js';
+import {createMidiRackDevice, midiOutputRackNode} from '../src/runtime/midi-device.js';
+import {makeNode, validateProject} from '../src/graph.js';
 
 function clockContext(overrides = {}) {
   return {state: 'running', sampleRate: 48000, currentTime: 10.04,
@@ -38,7 +40,8 @@ test('MIDI maps absolute sample frames with the actual output clock pair', () =>
 
 test('MIDI clock fallback is explicit for missing, zero, stale and invalid anchors', () => {
   for (const anchor of [undefined, () => ({contextTime: 0, performanceTime: 0}), () => ({contextTime: 1, performanceTime: 100}),
-    () => ({contextTime: NaN, performanceTime: 10000}), () => ({contextTime: 11, performanceTime: 10000}), () => { throw Error('Unavailable'); }]) {
+    () => ({contextTime: NaN, performanceTime: 10000}), () => ({contextTime: 11, performanceTime: 10000}),
+    () => ({contextTime: 10, performanceTime: 10200}), () => { throw Error('Unavailable'); }]) {
     const mapped = audioFrameTimestamp(clockContext({getOutputTimestamp: anchor}), 482400, {now: 10000});
     assert.equal(mapped.mode, 'current-time-estimate'); assert.ok(Math.abs(mapped.timestamp - 10010) < 1e-9);
   }
@@ -129,4 +132,148 @@ test('a failed MIDI send attempts bounded owned-note cleanup before surfacing th
   assert.deepEqual(f.history.map(event => event.bytes), [[0x80, 63, 0]]);
   assert.equal(f.midi.snapshot().stats.sendFailures, 1); assert.equal(f.midi.snapshot().ownedNotes, 0);
   await f.midi.destroy();
+});
+
+test('a stale open cannot close a newer explicit selection of the same MIDI port', async () => {
+  const f = await midiFixture(); let finishOld, opens = 0;
+  f.output.open = function() {
+    if (++opens === 1) return new Promise(resolve => { finishOld = () => { this.connection = 'open'; resolve(this); }; });
+    this.connection = 'open'; return Promise.resolve(this);
+  };
+  const old = f.midi.select(f.output.id); const rejected = assert.rejects(old, /cancelled/); await tick();
+  await f.midi.select(f.output.id); const closes = f.output.closes;
+  finishOld(); await rejected;
+  assert.equal(f.midi.output, f.output); assert.equal(f.output.connection, 'open'); assert.equal(f.output.closes, closes);
+  f.midi.sendNote(60, 80); assert.deepEqual(f.history.at(-1).bytes, [0x90, 60, 80]);
+  await f.midi.destroy();
+});
+
+test('a stale open cannot close a newer still-opening selection of the same MIDI port', async () => {
+  const f = await midiFixture(), finishes = [];
+  f.output.open = function() { return new Promise(resolve => { finishes.push(() => { this.connection = 'open'; resolve(this); }); }); };
+  const old = f.midi.select(f.output.id); const rejected = assert.rejects(old, /cancelled/); await tick();
+  const newer = f.midi.select(f.output.id); await tick(); const closes = f.output.closes;
+  finishes[0](); await rejected; assert.equal(f.output.closes, closes);
+  finishes[1](); await newer;
+  assert.equal(f.midi.output, f.output); assert.equal(f.output.connection, 'open');
+  await f.midi.destroy();
+});
+
+test('explicit reselection waits for an older pending close before reopening the same MIDI port', async () => {
+  const f = await midiFixture(); let finishClose;
+  f.output.close = function() { this.closes++; return new Promise(resolve => { finishClose = () => { this.connection = 'closed'; resolve(this); }; }); };
+  const releasing = f.midi.disconnect(), selecting = f.midi.select(f.output.id); await tick();
+  assert.equal(f.output.opens, 1); finishClose(); await releasing; await selecting;
+  assert.equal(f.output.opens, 2); assert.equal(f.output.connection, 'open'); assert.equal(f.midi.output, f.output);
+  f.output.close = async function() { this.connection = 'closed'; };
+  await f.midi.destroy();
+});
+
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+async function rackFixture(options = {}) {
+  const f = await midiFixture();
+  const context = Object.assign(new EventTarget(), clockContext()), states = [], errors = [], upserts = [];
+  const project = {version: 2, name: 'Event-only MIDI fixture', tempo: 120, steps: Array(16).fill(null), nodes: [makeNode('out', 'master')], edges: [], automation: []};
+  let starts = 0;
+  const engine = {ctx: context, running: true, mode: 'AudioWorklet', binding: null, attachments: [], detachments: [],
+    async attachEventDevice(id, binding) { this.attachments.push({id, ...binding}); this.binding = {id, ...binding}; },
+    async detachEventDevice(id, {expectedOwner, dispose = true} = {}) {
+      this.detachments.push({id, expectedOwner});
+      if (this.binding?.id !== id || (expectedOwner && expectedOwner !== this.binding.owner)) return;
+      const previous = this.binding; this.binding = null;
+      if (dispose) await previous.dispose?.();
+    }};
+  const helper = createMidiRackDevice({getMidi: () => f.midi, getEngine: () => engine, getProject: () => project,
+    ensureAudio: async () => { starts++; return engine; },
+    upsertDevice: async (node, flags) => {
+      upserts.push({node, flags}); const index = project.nodes.findIndex(n => n.id === node.id);
+      if (index < 0) project.nodes.push(node); else project.nodes[index] = node;
+      validateProject(project); return true;
+    }, onState: value => states.push(value), onError: value => errors.push(value), ...options});
+  f.midi.onChange = next => { f.states.push(next); void helper.onMidiState({...next, explicitSelection: false}).catch(error => errors.push(error.message)); };
+  return {...f, helper, engine, context, project, states, errors, upserts, starts: () => starts};
+}
+
+test('MIDI rack descriptions persist identity and patterns without any audio ports or executable permission', () => {
+  const saved = {enabled: false, collapsed: true, position: {x: 12, y: 24}, pattern: [60, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]};
+  const node = midiOutputRackNode({id: 'port-id', name: 'Fixture', manufacturer: 'Test'}, {saved});
+  assert.equal(node.backend, 'web-midi'); assert.equal(node.type, 'midi-output');
+  assert.deepEqual(node.ports, {inputs: [{id: 'notes', kind: 'midi', maxConnections: 1}], outputs: []});
+  assert.deepEqual(node.params, {}); assert.equal(node.state.requiresExplicitSelection, true);
+  assert.equal(node.state.physicalLatencyMs, null); assert.equal(node.enabled, false);
+  assert.deepEqual(node.pattern, saved.pattern); assert.notEqual(node.pattern, saved.pattern);
+});
+
+test('passive MIDI enumeration and connected status never start audio or attach a rack device', async () => {
+  const f = await rackFixture();
+  await f.helper.onMidiState({...f.midi.snapshot(), explicitSelection: false});
+  assert.equal(f.starts(), 0); assert.equal(f.upserts.length, 0); assert.equal(f.engine.attachments.length, 0);
+  assert.equal(f.permissions(), 1); await f.helper.destroy(); await f.midi.destroy();
+});
+
+test('explicit MIDI selection creates one event-only binding and sends sample-indexed notes', async () => {
+  const f = await rackFixture();
+  try {
+    const result = await f.helper.onMidiState({...f.midi.snapshot(), explicitSelection: true});
+    assert.equal(result.state, 'active'); assert.equal(f.starts(), 1); assert.equal(f.permissions(), 1);
+    assert.deepEqual(f.upserts[0].flags, {connect: false, sequence: true});
+    const binding = f.engine.binding; assert.equal(binding.id, 'midi_out'); assert.ok(binding.owner);
+    assert.equal(Object.hasOwn(binding, 'node'), false); assert.equal(Object.hasOwn(binding, 'latencySamples'), false);
+    binding.onNote(60, true, .5, {frame: 481920});
+    assert.deepEqual(f.history.at(-1).bytes, [0x90, 60, 64]); assert.ok(Math.abs(f.history.at(-1).timestamp - 10040) < 1e-9);
+    binding.onPanic(); assert.equal(f.scheduled.length, 0);
+    assert.deepEqual(f.history.at(-1).bytes, [0x80, 60, 0]);
+  } finally { await f.helper.destroy(); await f.midi.destroy(); }
+});
+
+test('disabled saved MIDI devices suppress note-on while still accepting note-off cleanup', async () => {
+  const f = await rackFixture();
+  try {
+    await f.helper.attachSelected(); const binding = f.engine.binding;
+    f.project.nodes.find(node => node.id === binding.id).enabled = false;
+    const before = f.history.length; assert.equal(binding.onNote(60, true, .8, {frame: 481920}), false); assert.equal(f.history.length, before);
+    binding.onNote(60, false, 0, {frame: 481920}); assert.deepEqual(f.history.at(-1).bytes, [0x80, 60, 0]);
+  } finally { await f.helper.destroy(); await f.midi.destroy(); }
+});
+
+test('an old MIDI binding disposer cannot close or send into a newer explicit selection', async () => {
+  const f = await rackFixture();
+  try {
+    await f.helper.attachSelected(); const old = f.engine.binding;
+    await f.midi.select(f.output.id); await f.helper.attachSelected(); const newer = f.engine.binding;
+    const closes = f.output.closes, messages = f.history.length;
+    await old.dispose(); old.onNote(61, true, 1, {frame: 481920}); old.onPanic();
+    assert.equal(f.output.closes, closes); assert.equal(f.history.length, messages);
+    assert.equal(f.midi.output, f.output); assert.equal(f.engine.binding.owner, newer.owner);
+    assert.equal(f.project.nodes.filter(node => node.backend === 'web-midi').length, 1);
+  } finally { await f.helper.destroy(); await f.midi.destroy(); }
+});
+
+test('suspending the audio clock releases queued MIDI immediately and requires explicit reattachment', async () => {
+  const f = await rackFixture();
+  await f.helper.attachSelected(); f.engine.binding.onNote(60, true, .7, {frame: 481920});
+  f.context.state = 'suspended'; f.context.dispatchEvent(new Event('statechange')); await tick();
+  assert.equal(f.midi.output, null); assert.equal(f.scheduled.length, 0); assert.equal(f.helper.snapshot().state, 'disconnected');
+  const attachments = f.engine.attachments.length;
+  f.context.state = 'running'; f.context.dispatchEvent(new Event('statechange')); await tick();
+  assert.equal(f.engine.attachments.length, attachments); assert.equal(f.midi.output, null);
+  await f.helper.destroy(); await f.midi.destroy();
+});
+
+test('Stop during MIDI project preparation closes the selected port and cannot attach later', async () => {
+  let finish;
+  const f = await rackFixture({upsertDevice: () => new Promise(resolve => { finish = resolve; })});
+  const attaching = f.helper.attachSelected(); await tick();
+  f.context.state = 'closed'; f.context.dispatchEvent(new Event('statechange')); await tick();
+  assert.equal(f.midi.output, null); finish(true); assert.equal(await attaching, null);
+  assert.equal(f.engine.attachments.length, 0); assert.equal(f.helper.snapshot().state, 'disconnected');
+  await f.helper.destroy(); await f.midi.destroy();
+});
+
+test('a rejected MIDI project edit stays unbound and never manufactures a PCM route', async () => {
+  const f = await rackFixture({upsertDevice: async () => false});
+  await assert.rejects(f.helper.attachSelected(), /rejected/);
+  assert.equal(f.helper.snapshot().state, 'failed'); assert.equal(f.engine.attachments.length, 0);
+  assert.equal(f.midi.output, f.output); assert.equal(f.history.length, 0);
+  await f.helper.destroy(); await f.midi.destroy();
 });

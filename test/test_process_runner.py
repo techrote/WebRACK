@@ -54,6 +54,32 @@ class CapturedProcessTest(unittest.TestCase):
             self.assertTrue(result['processExited'])
             self.assertLess(elapsed, 5)
 
+    def test_owned_server_launch_returns_while_child_keeps_its_files_open(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            command = [sys.executable, str(RUNNER), '--stdout', str(root / 'stdout.txt'),
+                       '--stderr', str(root / 'stderr.txt'), '--result', str(root / 'process.json'),
+                       '--start-only', '--', sys.executable, '-c',
+                       "import time;print('owned-server-started',flush=True);time.sleep(2)"]
+            began = time.monotonic()
+            try:
+                process = subprocess.run(command, capture_output=True, text=True, timeout=5)
+                elapsed = time.monotonic() - began
+                result = json.loads((root / 'process.json').read_text())
+                self.assertEqual(process.returncode, 0)
+                self.assertTrue(result['startedOnly'])
+                self.assertTrue(result['launchSucceeded'])
+                self.assertFalse(result['processExited'])
+                self.assertIsNone(result['exitCode'])
+                self.assertLess(elapsed, 1.5)
+                for _ in range(30):
+                    if 'owned-server-started' in (root / 'stdout.txt').read_text():
+                        break
+                    time.sleep(.02)
+                self.assertIn('owned-server-started', (root / 'stdout.txt').read_text())
+            finally:
+                time.sleep(2.1)
+
 
 if __name__ == '__main__':
     unittest.main()

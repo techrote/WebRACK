@@ -6,12 +6,14 @@
 
 ```sh
 node --test test/hardware.test.js
+node --test test/hardware-midi.test.js
 node research/hardware/qualify.mjs
 WR_BROWSER_BINARY=/path/to/chromium python test/hardware-browser.py
 WR_BROWSER=firefox WR_BROWSER_BINARY=/path/to/firefox python test/hardware-browser.py
 WR_BROWSER_BINARY=/path/to/chromium python test/hardware-rack-browser.py
 WR_BROWSER_BINARY=/path/to/chromium python test/hardware-workstation-browser.py
 WR_BROWSER_BINARY=/path/to/chromium python test/hardware-audio-ui-browser.py
+WR_BROWSER_BINARY=/path/to/chromium python test/hardware-midi-browser.py
 ```
 
 The browser check requires Playwright Python and an installed browser. It starts its own server and never opens a physical chooser. The ordinary evaluator does not require this test environment. A partial browser result exits 2, preserving its failed/blocked audio observation.
@@ -29,8 +31,10 @@ The browser check requires Playwright Python and an installed browser. It starts
 | [Rack capture boundary](../evidence/hardware/rack-audio-browser-result.json) | Seven fresh actual Chromium adapter/AudioWorklet routing and shutdown checks pass |
 | [Common hardware control UI](../evidence/hardware/workstation-browser-result.json) | Nine fresh simulator/front-control/persistence scenarios pass; no physical permissions |
 | [Common capture/send UI](../evidence/hardware/audio-ui-browser-result.json) | Ten fresh generated-input and native-send routing scenarios pass; no OS endpoints |
+| [MIDI clock/ownership units](../evidence/hardware/midi-unit-test.tap) | 21/21 pass: bounded timestamp mapping, same-port open/close ownership, cancellation, note ownership, event-only integration and passive persistence |
+| [Common MIDI UI](../evidence/hardware/midi-browser-result.json) | Ten actual Chromium sequencer/live-key/Panic/reconnect/persistence scenarios pass against an explicitly injected MIDI output; no physical transmission |
 
-Firefox's live capabilities were Serial present, HID absent, MIDI/capture present and AudioContext sink selection absent. Its control simulator, manifest controls, state download/import, unplug/reconnect and responsive layout all executed. AudioContext construction succeeded at 48 kHz but resume stayed pending even with an active silent source and explicit autoplay test preferences. No physical-browser or Firefox audio pass is inferred. The standalone evaluator now times out clearly instead of leaving Start indefinitely pending.
+Firefox's initial standalone capability report showed Serial present, HID absent, MIDI/capture present and AudioContext sink selection absent. Its control simulator, manifest controls, state download/import, unplug/reconnect and responsive layout all executed. AudioContext construction succeeded at 48 kHz but resume stayed pending even with an active silent source and explicit autoplay test preferences. That standalone receipt remains PARTIAL, and its evaluator times out clearly instead of leaving Start indefinitely pending. A later [common-rack Firefox run](../evidence/rack/firefox-live-virtual.json) passed live AudioWorklet/UI checks using a [private PulseAudio TCP loopback null sink](../evidence/rack/firefox-null-sink.json). That supplies real browser audio execution through a software endpoint, without changing the earlier standalone observation or establishing physical hardware/listening qualification.
 
 The Chromium run exposed an imported-state display bug: a focused slider could retain an old value after the device acknowledged imported state. The corrected panel forces an authoritative refresh on import and refreshes on blur; the same round-trip test then passed. Parent review identified stale HID chooser/open activation and capture surviving rack shutdown. Targeted tests now prove late selection cannot open a cancelled connection, late open is closed, stopped contexts release capture, and removing a send disconnects only its owned branch.
 
@@ -74,6 +78,8 @@ The deterministic transport completes 1,000 acknowledged parameter writes at eac
 8. Release inputs, sends, MIDI and controls. Confirm browser permission indicators and owned tracks end. Preserve the exact WebRACK source/package identity with all evidence.
 
 The first physical pass should qualify one useful effect and one synth. Multi-device clock reconciliation, CDC PCM, vendor bulk, full-duplex WiDAC and timestamped hardware automation require separate experiments. A successful control session cannot establish them.
+
+For the common MIDI performance path, use [hardware-owner-midi.webrack.json](../examples/hardware-owner-midi.webrack.json) after the short capture-only check. It contains PULSE plus master and cannot produce native synth audio. Select the identified MIDI output explicitly, verify the new note cable, then record PULSE playback, live keys, Panic, mute, note-cable removal, Stop, unplug and explicit reopen. Save the timing diagnostic before and after a sustained pass. A zero late-event counter describes host clock mapping only; measure physical response and separately captured audio with loopback. Verify that loading the saved project leaves the port disconnected until selected again.
 
 ## Continuation assessment
 

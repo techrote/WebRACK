@@ -49,7 +49,7 @@ public:
 };
 struct Note {int frame,pitch;bool on;};
 static const Note sequence[]={{37,60,true},{5003,64,true},{11017,67,true},{32021,60,false},{33333,64,false},{35039,67,false},{48037,72,true},{65013,72,false}};
-static float left[512],right[512],reference[1024];
+static float left[512],right[512],reference[1024],exported[1024];
 
 static bool render(IPluginFactory *factory,int B){
     PClassInfo info{};require(factory->getClassInfo(0,&info)==kResultOk,10);
@@ -71,6 +71,8 @@ static bool render(IPluginFactory *factory,int B){
     require(component->setActive(true)==kResultOk&&processor->setProcessing(true)==kResultOk,24);
     const char *referencePath=B==128?"Z:\\webrack-reference-128.f32":B==256?"Z:\\webrack-reference-256.f32":"Z:\\webrack-reference-512.f32";
     Handle file=CreateFileA(referencePath,0x80000000,1,nullptr,3,0,nullptr);require(file!=(Handle)-1,25);
+    Handle capture=B==256?CreateFileA("Z:\\webrack-output.f32",0x40000000,0,nullptr,2,0,nullptr):nullptr;
+    require(B!=256||capture!=(Handle)-1,28);
     float *channels[]={left,right};AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers32=channels;
     Notes notes;ProcessData data{};data.processMode=kOffline;data.symbolicSampleSize=kSample32;data.numOutputs=1;data.outputs=&bus;data.inputEvents=&notes;
     long long begin=0,end=0,frequency=0,processingTicks=0;QueryPerformanceFrequency(&frequency);QueryPerformanceCounter(&begin);
@@ -92,14 +94,16 @@ static bool render(IPluginFactory *factory,int B){
             double absolute=value<0?-double(value):double(value);if(absolute>peak)peak=absolute;
             double error=double(value)-reference[i*2+channel];if(error<0)error=-error;if(error>maxError)maxError=error;
             for(int byte=0;byte<4;byte++){fingerprint^=(bits.bits>>(byte*8))&255;fingerprint*=16777619u;}compared++;
+            exported[i*2+channel]=value;
         }
+        if(capture){unsigned int written=0;require(WriteFile(capture,exported,count*8,&written,nullptr)&&written==(unsigned int)count*8,29);}
     }
-    QueryPerformanceCounter(&end);CloseHandle(file);processor->setProcessing(false);component->setActive(false);
+    QueryPerformanceCounter(&end);CloseHandle(file);if(capture)CloseHandle(capture);processor->setProcessing(false);component->setActive(false);
     const bool pass=nonfinite==0&&peak>.01&&maxError<=1e-6&&compared==192000&&controller->getParamNormalized(0)==original;
     text("WR-X64-VST-CASE {\"blockFrames\":");number(B);text(",\"sampleRate\":48000,\"frames\":96000,\"comparedSamples\":");number(compared);
     text(",\"nonfinite\":");number(nonfinite);text(",\"peakNano\":");number((unsigned long long)(peak*1e9+.5));
     text(",\"maxAbsErrorPico\":");number((unsigned long long)(maxError*1e12+.5));text(",\"tolerancePico\":1000000,\"fnv1a32\":");number(fingerprint);
-    text(",\"guestElapsedMicrosIncludingReferenceIO\":");number(frequency>0?(unsigned long long)((end-begin)*1000000/frequency):0);
+    text(",\"guestElapsedMicrosIncludingFileIO\":");number(frequency>0?(unsigned long long)((end-begin)*1000000/frequency):0);
     text(",\"guestProcessMicros\":");number(frequency>0?(unsigned long long)(processingTicks*1000000/frequency):0);
     text(",\"opaqueBytes\":");number(state.length);text(",\"gainAfterOpaqueMilli\":");number((unsigned long long)(afterOpaque*1000+.5));
     text(",\"gainAfterExplicitMilli\":");number((unsigned long long)(controller->getParamNormalized(0)*1000+.5));text(",\"controllerParameters\":3,\"passed\":");text(pass?"true":"false");text("}\n");

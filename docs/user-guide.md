@@ -230,7 +230,15 @@ Save the project that reproduced a failure and include the Diagnostics values, b
 
 Chrome 159 on the cloud Linux executor passed the full musical UI campaign, including actual live AudioWorklet frames, patching during playback, WAV export and live recording. Firefox 153 passed the same project-editing functions and actual **OfflineAudioContext + AudioWorklet** rendering, with exact agreement against the scalar browser DSP for the retained one-second factory fixture. These are software execution results, not physical listening tests. The fresh cumulative replay passed 27 Chromium cases and 22 Firefox offline/UI cases; see [Chromium evidence](../evidence/rack/chromium-recovered.json) and [Firefox offline evidence](../evidence/rack/firefox-recovered.json).
 
-Live Firefox output in that executor did not reach a running AudioContext, even in an independent minimal reproduction. The host had no `/dev/snd`; an isolated PulseAudio diagnostic could not create its private IPC socket under the host's policy. This is retained as a [live-output qualification gap](../evidence/rack/firefox-live-startup-blocked.json), rather than being described as a Firefox DSP failure or silently counted as a pass. Repeat live playback on the owner's Windows audio setup.
+The initial live Firefox attempt could not resume its AudioContext because this executor has no physical audio device, and its policy blocks the private UNIX socket used by a normal PulseAudio session. That [initial failure](../evidence/rack/firefox-live-startup-blocked.json) is retained. A later private PulseAudio **TCP loopback null sink** supplied an actual software audio backend: Firefox 153 then passed all 27 live musical UI cases, including AudioWorklet rendering, reference playback, recording and Stop/restart. See the [live Firefox receipt](../evidence/rack/firefox-live-virtual.json) and [software sink receipt](../evidence/rack/firefox-null-sink.json). This is live browser software qualification with a virtual output, not physical listening or a hardware latency measurement. Repeat listening and device tests on the owner's Windows audio setup.
+
+For a reproducible Linux software-only run, install the optional test dependencies (Python Playwright, Firefox and PulseAudio), then run:
+
+```sh
+python tools/with-null-audio.py --report evidence/rack/null-audio.json -- python tools/qualify-musical-ui.py --browser firefox --executable /path/to/firefox --output evidence/rack/firefox-live.json
+```
+
+The helper creates a private 48 kHz null sink, selects it only for the child evaluator and terminates it after the test. It does not change the system audio configuration.
 
 The normal render callback length must not be confused with total latency. A 128-frame quantum at 48 kHz spans about 2.67 ms, while browser buffering, device buffers, optional render-ahead, operating-system routing and physical conversion add other delays. The displayed base/output latency values are browser reports; a real loopback test is needed for end-to-end latency. No software gain or limiter can guarantee the listening level of an external amplifier.
 

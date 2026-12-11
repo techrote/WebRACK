@@ -1,0 +1,205 @@
+{
+  "browser": "firefox",
+  "viewport": "1440x1080",
+  "mode": "live browser output and UI",
+  "checks": [
+    {
+      "name": "live worklet renders actual frames",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "filter control updates saved model",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "audio patch changes while transport plays",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected cable rerouting",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected cable removal",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "graph drag persists spatial coordinates",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "graph header keyboard movement",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "connected output jack remains clickable",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "CV patch preserves distinct port identities",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "polyphonic piano-roll editing",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "automation lane edit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "offline stereo 48k WAV download",
+      "passed": true,
+      "detail": {
+        "bytes": 1645760
+      }
+    },
+    {
+      "name": "live output recording download",
+      "passed": true,
+      "detail": {
+        "name": "webrack-live.webm",
+        "bytes": 14785
+      }
+    },
+    {
+      "name": "portable project export",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "factory session swap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project import restores complete state",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "invalid import preserves active project",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "missing backend state and routing are preserved explicitly",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "device duplication",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "undo graph edit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "explicit Web Audio reference playback",
+      "passed": true,
+      "detail": {
+        "mode": "Web Audio reference",
+        "state": "running",
+        "sampleRate": 48000,
+        "baseLatency": 0,
+        "outputLatency": 0.024479166,
+        "compensationSamples": 0,
+        "stats": {
+          "peak": 0.03890495002269745,
+          "rms": 0.015755110105120936
+        },
+        "externalMetrics": {
+          "eventDrops": 0,
+          "faults": 0
+        },
+        "bindings": []
+      }
+    },
+    {
+      "name": "AudioWorklet-only FX05 is explicitly unavailable in the reference UI",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "audio context shutdown",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unsafe send import preserves the stopped project and controls",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unsafe local recovery opens an operable factory",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "recovered factory starts and stops actual audio",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no uncaught page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "pageErrors": [],
+  "softwareAudioSink": "PulseAudio48k-null-TCP-loopback",
+  "physicalOutputQualified": false,
+  "evaluatedAtUTC": "2026-12-11T18:06:23.814246+00:00",
+  "sourceCommit": "6420db879310d55b1954415d1bfc5a9df79aee16",
+  "sourceFilesSha256": {
+    "index.html": "0ecf74f24e9e9196e4f623998df83d1bec7c953579cef0af58e1a4a00b04a253",
+    "src/app.js": "f21d453766d3492277f9dd3000955b7a070099f87672b1e8202de693fdba1512",
+    "src/audio.js": "9474bb6995013f7c44b6a4a4b364594c71d12f1ae4012897547abedab330fb8c",
+    "src/backends/binary-offline-worker.js": "308911b94a88200c926210a4a43daaba1795a3437247d3ac8c58d6bb434793f4",
+    "src/backends/binary-panel.js": "d8f214e5a854f35d9770a6cd6805b416b5e310ccdc96ab60d81f5cd682a309a0",
+    "src/backends/binary-protocol.js": "93e734f1592b1c546e61422f105e20dc3b27293a2b3bc42e593bfdeaca4fa758",
+    "src/backends/binary-worklet.js": "7d6822dc022c681ace52ce511559fc6f470526890557cb5b40da28dd6ab73e0c",
+    "src/backends/binary.js": "6883535128cb187c3ee2ba694b12e7b1c9e22eadc1c9e2b2e95f37d00ecb97e3",
+    "src/capabilities.js": "04fa5619c9017d51476a115e4ebe014d2b8f95d636de7c8871a0467626b636e8",
+    "src/dsp/core.js": "a0437d51b5db94daa201fbc112fd47eee91fac110e4a461e817cf727afdc2b44",
+    "src/dsp/embedded-delay.js": "3d51dacff6700aae0960386e9372dbc703d0263240bd2a017053410b4127a879",
+    "src/dsp/render-worker.js": "ab185ae0fc39551aa742a123e7a8b9aa91040ea79ade282ebf2ff8e65ce9d8f5",
+    "src/dsp/worklet.js": "3e82ae71d1e351c3b17835cb44c795cd972fdf3cbe391abc8d1c6143c30e688d",
+    "src/factories.js": "6f1357d6b1c6e9b52c1bff77bebef8ccd65d5a88c19385ab711927008dce6ba3",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/hardware/audio-devices.js": "b912afdd1b003124a7404a412113e6d824a15584a37591ba7ba5d4d9ac8954cf",
+    "src/hardware/buffering.js": "863cf26fe4bae9d80df3c82b731f82f8826ec2c99d46451dbc210e4d6cbe49d1",
+    "src/hardware/controller.js": "0bb1d676b7a81304c08fb389fcd0bf0d47144061ea601df03d06abde5ddf032b",
+    "src/hardware/hid.js": "117cf3f6912403c74fb01faa78396d4c6402d15afa540bf7c93071fb41748c61",
+    "src/hardware/index.js": "a0df751a0eb9da1a14fb91904e8ef8a79e330bf1b6e80b532234a75787f0c769",
+    "src/hardware/manifest.js": "4f8d580f9ec04865f35eef450f939c077f311a9cfc1d1168e2eda6ac328c7169",
+    "src/hardware/midi.js": "181e3f403bfbb4b4a751dc380fcd53e9797c4f6dbce7c7ecbf83340b824d919d",
+    "src/hardware/panel.js": "631a1e4626c3c2f23051ef311d77b008fe776cd30c2773ff11e14a44b63dcfb2",
+    "src/hardware/protocol.js": "bed6177f5a34a324cf74acc5c85a220a8b7ec1c8ac50554236a9d95f5cf610be",
+    "src/hardware/serial.js": "ff2e9f6d5277fa43df41aae09709b61e93a3a59b54e02e8d9cd29897e033b3ca",
+    "src/hardware/simulator.js": "3a2e875ce503382dd7ca2d8a553460ee978d4d54d727191d5d275268e09eca26",
+    "src/runtime/backend-registry.js": "ac3b7d785914812eb5bc66af92504f85510c4061e7d82c784ace38d99715eb02",
+    "src/runtime/external-devices.js": "fdfbd649330a7b0fe2e5f2df31f34ec517d11b31bcf8ea3893613913e0b94493",
+    "src/runtime/hardware-rack-panel.js": "e3627a66ca64d97de14f7fdfbb7ed0fe65f516146d6e17312c329427cf6ccb24",
+    "src/runtime/midi-device.js": "6b2ebac6c487469fa5169f4fdabfcdc6dd663ce491c7c727b0f8af4b78bc10b8",
+    "src/runtime/plugin-rack-panel.js": "238cac86d09d6f52385bde4bda24491633eb808f94aa9ca2a8bc543f3fb11f6c",
+    "src/runtime/send-routing.js": "ac20756bfa80dba0edc36237bfa000b5e81184444bc7d302bb6b61ae82472be2",
+    "src/visualizer.js": "84939844530bec27bdf697acb880889f39c9c57f5f352acc327eb2469c2ffb71",
+    "style.css": "45f03980889c584340911662823d704bdcd65f8dcff0f804f8877f8dfe1483d0"
+  },
+  "browserVersion": "153.0"
+}

@@ -9,7 +9,7 @@
 | Control simulator | Version negotiation, manifest controls, parameter acknowledgement, state download/import, telemetry and unplug/reconnect | In-process simulation; produces no PCM |
 | USBaudio FX-05…FX-10 | WebHID selection; product/descriptor/live-report checks; actual preset/bypass feature reports; live counters | Protocol fixtures pass; physical board unqualified |
 | WiDAC Source / Sink | WebHID selection and actual version-2 status decoding | Read-only telemetry; inspected firmware ignores control writes |
-| USBaudio synth MIDI profiles | Selected MIDI output, channel-1 notes and preset messages | MIDI labels cannot authenticate firmware; physical notes untested |
+| USBaudio synth MIDI profiles | Explicitly selected channel-1 output; common-rack PULSE, live keys, note cables, Panic and persistence | Actual browser integration uses a labelled fixture; physical transmission and sound untested |
 | USB Audio input | OS/browser capture; requested stereo 48 kHz with speech processing disabled; actual settings; muted initial monitor | Physical format, sound and latency remain owner checks |
 | Separate effect send | Rack tap → muted gain → MediaStreamDestination → selected audio sink; separate return into rack | Requires a workstation-provided tap and browser sink support; physical latency unmeasured |
 | Whole-rack output | Authorised AudioContext sink selection when supported | Suitable for WiDAC/output endpoints; not an isolated effect insert |
@@ -29,7 +29,7 @@ The launcher enables cross-origin isolation for optional experiments. Core audio
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\tools\serve.ps1 -Plain -OpenBrowser
 ```
 
-A missing optional API is shown as unavailable. Do not infer support from the browser name alone. In this mission's Linux executor, Chromium completed the generated-audio routing tests; Firefox completed control and DOM tests but its live audio context remained suspended. Actual Windows playback and hardware admission remain owner tests.
+A missing optional API is shown as unavailable. Do not infer support from the browser name alone. In this mission's Linux executor, Chromium completed the generated-audio routing tests. The initial standalone Firefox run completed control and DOM tests while its live context remained suspended; a later common-rack Firefox run completed live audio/UI checks through a private software null sink. Both observations and their scope are retained in the [qualification record](hardware-qualification.md). Actual Windows playback and hardware admission remain owner tests.
 
 ## Try the simulator
 
@@ -63,7 +63,11 @@ The Copperline identities follow its [pinned specimen configuration](https://git
 5. For the separately compiled MIDI profile, expand **USBaudio synthesizer / standard MIDI**, click **Allow MIDI outputs**, select the identified destination, click **Use MIDI output**, and only then press **Play test C3**. The stream must already be open to hear this 250 ms note. The first live Note On switches the donor from its demo to live playing. A UAC-only image will have no corresponding MIDI destination.
 6. Remove and restore the visible return cable, then **Release input** or press the workstation's **Stop**. Sound must follow the route and owned capture tracks must end. Use **Release MIDI** when finished. These are observations to record on the owner's actual system, not physical results already obtained here.
 
-The physical MIDI panel currently offers a short note test and an explicit output selection. It does not claim that PULSE, the piano roll or a saved note cable already schedules a physical MIDI output. Program changes are available in the adapter API; arbitrary synth CC controls and a complete performance binding require a separate integration pass.
+**Use MIDI output** now also creates or reconnects a notes-only rack device. Select that device in the track chooser to play the on-screen or computer keyboard. If the project contains a PULSE sequencer, the integration adds its note cable when needed; edit that PULSE track to change the phrase. A saved MIDI device's own pattern can play when it has no incoming note cable. No audio port is fabricated: the separate `audio_return` and its visible cable still determine what reaches the speakers.
+
+For a small sequenced owner test, open [hardware-owner-midi.webrack.json](../examples/hardware-owner-midi.webrack.json). It contains PULSE and master only, with no browser instrument, captured input or selected MIDI identity. Start the engine with **Play**, then press it again to pause the sequence while leaving the audio clock running. Follow the capture and MIDI selection steps above. Verify the short test note and live keys, then press **Play** to run the included phrase. Remove the PULSE note cable to stop subsequent sequencer notes; use **Panic** to clear already scheduled releases and owned held notes. Keep the UAC return cable connected for the audio test.
+
+**Stop** closes the selected MIDI output and owned capture; **Release MIDI** releases only MIDI. Physical unplug removes the live MIDI binding, while replug, saved-project loading and page reload do not reopen it. Choose **Use MIDI output** again to reconnect explicitly. The retained name/port ID is advisory metadata, not firmware authentication. **MIDI timing & ownership → Read MIDI timing** reports the clock mapping mode, late events, pending queue and driver failures. Physical response latency remains unknown. See [the scheduling contract and actual-browser evidence](hardware-midi.md). Program changes are available in the adapter API; arbitrary synth CC controls are not implemented in the rack.
 
 For WiDAC, select **WiDAC Source / Sink** to observe packet, underflow, ring and correction counters. Sound uses its existing OS UAC endpoints. The browser does not open raw UDP sockets, change Wi-Fi or claim physical wireless continuity.
 

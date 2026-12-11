@@ -18,7 +18,7 @@ export class RackAudio {
     this.sendEnabled = false; this.sendFallbackId = null; this.sendUsesGraph = false;
     this.running = false; this.playing = false; this.mode = 'stopped'; this.origin = 0;
     this.stats = {}; this.unsupportedTypes = []; this.revision = 0; this.epoch = 0; this.onError = () => {};
-    this.external = new Map(); this.retiring = new Set(); this.preparing = new Set();
+    this.external = new Map(); this.retiring = new Set(); this.preparing = new Set(); this.pendingBindings = new Map();
     this.operationTail = Promise.resolve(); this.bindingSerial = 0;
     this.externalMetrics = {eventDrops: 0, faults: 0};
   }
@@ -126,7 +126,7 @@ export class RackAudio {
     if (this.sendUsesGraph) return null;
     return this.sendFallbackId && project.nodes.some(n => n.id === this.sendFallbackId) ? validateSendTap(project, this.sendFallbackId) : null;
   }
-  async replacePrepared(project, epoch) {
+  async replacePrepared(project, epoch, beforeSelect = null) {
     validateSendRoutes(project);
     if (!this.ctx || !this.running) { this.project = project; return; }
     const ctx = this.ctx, old = this.stage, tapId = this.resolveTap(project);
@@ -136,6 +136,9 @@ export class RackAudio {
       if (replacement.node) await this.prewarmStage(replacement, ctx, epoch);
       if (epoch !== this.epoch || this.ctx !== ctx) throw Error('Graph replacement was cancelled');
       if (old) old.acceptEvents = false;
+      // Retire a replaced adapter only after staging succeeds, before the new
+      // owner can receive events. Its final Panic must follow its last note.
+      if (beforeSelect) await beforeSelect();
       await this.panicExternal();
       if (epoch !== this.epoch || this.ctx !== ctx) throw Error('Graph replacement was cancelled');
       this.preparing.delete(replacement); this.stage = replacement; this.project = project; this.tapId = tapId; this.unsupportedTypes = replacement.unsupportedTypes || []; this.revision++;
@@ -172,14 +175,15 @@ export class RackAudio {
       for (const callback of [onParameter, onNote, onPanic, dispose]) if (callback !== undefined && typeof callback !== 'function') throw Error('External adapter callbacks must be functions');
       if (onNote && !onPanic) throw Error('An external note adapter must provide onPanic to cancel scheduled notes');
       const previous = this.external.get(id), binding = {id, serial: ++this.bindingSerial, epoch, node, latencySamples, output, onParameter, onNote, onPanic, dispose, state, disposed: false, events: [], notes: new Set(), eventGeneration: 0, draining: false, panicBarrier: Promise.resolve(), noteInFlight: null, parameterRunning: false, pendingParameters: null};
+      if (previous) this.pendingBindings.set(previous, previous.node !== node);
       this.external.set(id, binding);
-      try { await this.replacePrepared(this.project, epoch); }
-      catch (error) { if (epoch === this.epoch && this.external.get(id) === binding) { if (previous) this.external.set(id, previous); else this.external.delete(id); } this.disconnectBinding(binding); throw error; }
-      if (previous && previous !== binding) {
+      try { await this.replacePrepared(this.project, epoch, async () => {
+        if (!previous || previous === binding) return;
         this.disconnectBinding(previous);
-        if (previous.node === node) { previous.disposed = true; previous.events.length = 0; previous.pendingParameters = null; }
-        else await this.disposeBinding(previous).catch(error => this.onError(error.message));
-      }
+        await this.disposeBinding(previous, {disposeAdapter: previous.node !== node}).catch(error => this.onError(error.message));
+      }); }
+      catch (error) { if (epoch === this.epoch && this.external.get(id) === binding) { if (previous && !previous.disposed) this.external.set(id, previous); else this.external.delete(id); } this.disconnectBinding(binding); throw error; }
+      finally { if (previous) this.pendingBindings.delete(previous); }
     });
   }
   attachEventDevice(id, {owner, onNote, onPanic, dispose, state = 'active'} = {}) {
@@ -189,14 +193,14 @@ export class RackAudio {
       if (!described || LOCAL_TYPES.has(described.type) || !portSpecs(described, 'inputs').some(port => port.kind === 'midi') || portSpecs(described, 'outputs').some(port => port.kind === 'audio')) throw Error('Event-only attachment requires an external MIDI-input descriptor with no audio output');
       if (!owner || typeof owner !== 'object' || typeof onNote !== 'function' || typeof onPanic !== 'function' || (dispose !== undefined && typeof dispose !== 'function') || state !== 'active') throw Error('External note attachment requires an owner, note handler and Panic handler');
       const previous = this.external.get(id), binding = {id, serial: ++this.bindingSerial, epoch, owner, eventOnly: true, node: null, latencySamples: 0, latencyMeasured: false, onNote, onPanic, dispose, state, disposed: false, events: [], notes: new Set(), eventGeneration: 0, draining: false, panicBarrier: Promise.resolve(), noteInFlight: null, parameterRunning: false, pendingParameters: null};
+      if (previous) this.pendingBindings.set(previous, previous.owner !== owner);
       this.external.set(id, binding);
-      try { await this.replacePrepared(this.project, epoch); }
-      catch (error) { if (epoch === this.epoch && this.external.get(id) === binding) { if (previous) this.external.set(id, previous); else this.external.delete(id); } throw error; }
-      if (previous && previous !== binding) {
-        this.disconnectBinding(previous);
-        if (previous.owner === owner) { previous.disposed = true; previous.events.length = 0; previous.pendingParameters = null; }
-        else await this.disposeBinding(previous).catch(error => this.onError(error.message));
-      }
+      try { await this.replacePrepared(this.project, epoch, async () => {
+        if (!previous || previous === binding) return;
+        await this.disposeBinding(previous, {disposeAdapter: previous.owner !== owner}).catch(error => this.onError(error.message));
+      }); }
+      catch (error) { if (epoch === this.epoch && this.external.get(id) === binding) { if (previous && !previous.disposed) this.external.set(id, previous); else this.external.delete(id); } throw error; }
+      finally { if (previous) this.pendingBindings.delete(previous); }
     });
   }
   detachEventDevice(id, {dispose = true, expectedOwner} = {}) { return this.detachExternal(id, {dispose, expectedOwner, eventOnly: true}); }
@@ -217,10 +221,23 @@ export class RackAudio {
       for (const entry of stage.bindings || []) if (entry.serial === binding.serial) { try { binding.node.disconnect(stage.node, binding.output, entry.index); } catch {} }
     }
   }
-  disposeBinding(binding) {
+  disposeBinding(binding, {disposeAdapter = true} = {}) {
     if (binding.disposePromise) return binding.disposePromise;
     binding.disposed = true; if (binding.state !== 'failed') binding.state = 'disabled'; binding.eventGeneration++; binding.events.length = 0; binding.pendingParameters = null;
-    binding.disposePromise = deadline(Promise.resolve().then(() => binding.dispose?.()), 2000, 'External adapter cleanup timed out'); return binding.disposePromise;
+    const previous = binding.panicBarrier, inFlight = binding.noteInFlight;
+    binding.notes.clear();
+    // Terminal cleanup owns this exact adapter even after its map entry or
+    // engine epoch has changed. Do not use currentBinding here: that would
+    // skip the final note cancellation on Stop or owner replacement.
+    binding.disposePromise = (async () => {
+      let failure;
+      await Promise.allSettled([previous, inFlight]);
+      try { if (binding.onPanic) await deadline(Promise.resolve().then(() => binding.onPanic({generation: binding.serial, eventGeneration: binding.eventGeneration, terminal: true})), 1000, 'External terminal Panic timed out'); }
+      catch (error) { failure = error; }
+      try { if (disposeAdapter) await deadline(Promise.resolve().then(() => binding.dispose?.()), 2000, 'External adapter cleanup timed out'); }
+      catch (error) { failure ||= error; }
+      if (failure) throw failure;
+    })(); return binding.disposePromise;
   }
   currentBinding(binding) { return !!binding && !binding.disposed && binding.epoch === this.epoch && this.external.get(binding.id) === binding; }
   externalStatus(id) {
@@ -232,7 +249,7 @@ export class RackAudio {
   failBinding(binding, error) {
     if (!this.currentBinding(binding)) return;
     binding.state = 'failed'; binding.eventGeneration++; binding.events.length = 0; binding.pendingParameters = null; this.disconnectBinding(binding); this.externalMetrics.faults++;
-    this.onError(`External device ${binding.id}: ${error.message || String(error)}. Its audio has been muted.`); void this.disposeBinding(binding).catch(() => {});
+    this.onError(`External device ${binding.id}: ${error.message || String(error)}. ${binding.eventOnly ? 'Scheduled notes were stopped.' : 'Its audio has been muted.'}`); void this.disposeBinding(binding).catch(() => {});
   }
   queueNote(binding, note, on, velocity, metadata = {}) {
     if (!this.currentBinding(binding) || binding.state !== 'active' || !binding.onNote) return;
@@ -260,7 +277,12 @@ export class RackAudio {
     if (stage !== this.stage || !stage.acceptEvents || stage.epoch !== this.epoch || !Array.isArray(message.events)) return;
     const count = Math.min(MAX_EXTERNAL_EVENTS, message.events.length, Number.isInteger(message.count) ? Math.max(0, message.count) : message.events.length);
     for (let i = 0; i < count; i++) if (message.events[i]?.on && message.events[i].frame < (stage.acceptFromFrame || 0)) return;
-    for (let i = 0; i < count; i++) { const event = message.events[i], binding = this.external.get(event?.id); if (binding && Number.isFinite(event.frame)) this.queueNote(binding, event.note, event.on, event.velocity, {frame: event.frame, source: 'sequencer'}); }
+    for (let i = 0; i < count; i++) {
+      const event = message.events[i], binding = this.external.get(event?.id);
+      // A selected old graph can still drain while a replacement owner is
+      // staging. Neither its note-on nor its note-off belongs to that owner.
+      if (binding && stage.bindings?.some(entry => entry.serial === binding.serial) && Number.isFinite(event.frame)) this.queueNote(binding, event.note, event.on, event.velocity, {frame: event.frame, source: 'sequencer'});
+    }
     if (Number.isInteger(message.count) && message.count > count) this.externalMetrics.eventDrops += message.count - count;
   }
   panicBinding(binding) {
@@ -300,12 +322,14 @@ export class RackAudio {
   noteOn(note, velocity = 0.7, id = null) {
     if (!this.ctx || !this.stage) return;
     const external = this.external.get(id), frame = Math.round((this.ctx.currentTime + 0.004) * this.ctx.sampleRate);
-    if (external) { this.queueNote(external, note, true, velocity, {frame, source: 'live'}); return; }
+    if (external) { this.queueNote(external, note, true, velocity, {frame, source: 'live'}); return external.serial; }
     if (this.stage.node) this.stage.node.port.postMessage({type: 'note', action: 'on', note, velocity, id, frame}); else this.stage.reference.noteOn(note, velocity, id);
+    return null;
   }
-  noteOff(note, id = null) {
+  noteOff(note, id = null, expectedGeneration = undefined) {
     if (!this.ctx || !this.stage) return;
     const external = this.external.get(id), frame = Math.round((this.ctx.currentTime + 0.004) * this.ctx.sampleRate);
+    if (expectedGeneration !== undefined && (external?.serial ?? null) !== expectedGeneration) return;
     if (external) { this.queueNote(external, note, false, 0, {frame, source: 'live'}); return; }
     if (this.stage.node) this.stage.node.port.postMessage({type: 'note', action: 'off', note, id, frame}); else this.stage.reference.noteOff(note, id);
   }
@@ -327,7 +351,12 @@ export class RackAudio {
     if (ctx) ctx.onstatechange = null;
     for (const stage of [this.stage, ...this.retiring, ...this.preparing]) { try { stage?.dispose(); } catch {} }
     this.stage = null; this.retiring.clear(); this.preparing.clear();
-    const bindings = [...this.external.values()]; this.external.clear(); await Promise.allSettled(bindings.map(binding => this.disposeBinding(binding)));
+    // A selected old owner remains ours while its replacement is preparing.
+    // It may no longer occupy the public device map, but Stop still owns it.
+    const bindings = new Map(this.pendingBindings);
+    for (const binding of this.external.values()) bindings.set(binding, true);
+    this.external.clear(); this.pendingBindings.clear();
+    await Promise.allSettled([...bindings].map(([binding, disposeAdapter]) => this.disposeBinding(binding, {disposeAdapter})));
     try { this.analyser?.disconnect(); } catch {} this.analyser = null;
     try { this.sendTap?.disconnect(); } catch {} this.sendTap = null; this.tapId = null; this.sendEnabled = false; this.sendFallbackId = null; this.sendUsesGraph = false;
     if (ctx && ctx.state !== 'closed') await deadline(ctx.close(), 4000, 'Browser audio context did not close promptly'); this.onStep(-1);

@@ -1,13 +1,14 @@
 import {mountHardwarePanel} from '../hardware/panel.js';
 import {hardwareRackNode, audioInputRackNode} from './external-devices.js';
 import {validateSendTap} from './send-routing.js';
+import {createMidiRackDevice} from './midi-device.js';
 import {cable, portSpecs} from '../graph.js';
 
 const el = (tag, text) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; };
 
 /** Discovery and audio stay independent; only explicit capture creates live PCM. */
-export function mountHardwareRackPanel(host, {getEngine, getProject, upsertDevice, editProject, retainParameters, retainState, onState = () => {}, onError = () => {}}) {
-  host.replaceChildren(); let snapshot = null, describedId = null, pendingIdentity = null, inputId = null;
+export function mountHardwareRackPanel(host, {getEngine, ensureAudio, getProject, upsertDevice, editProject, retainParameters, retainState, onState = () => {}, onError = () => {}}) {
+  host.replaceChildren(); let snapshot = null, describedId = null, pendingIdentity = null, inputId = null, midiRack = null;
   const captures = new Map(), panelHost = el('div'), routing = el('section'); routing.className = 'external-routing';
   const sendSelect = el('select'); sendSelect.setAttribute('aria-label', 'Rack send source');
   const sendLabel = el('label', 'Source for separate hardware send '); sendLabel.append(sendSelect);
@@ -18,6 +19,7 @@ export function mountHardwareRackPanel(host, {getEngine, getProject, upsertDevic
   const api = mountHardwarePanel(panelHost, {
     getAudioContext: () => getEngine()?.ctx,
     getAudioSend: () => getEngine()?.getSendTap(),
+    onMidiState: next => midiRack?.onMidiState(next),
     onDeviceChange: next => {
       snapshot = next; onState(next);
       if (!next.manifest) return;
@@ -70,6 +72,8 @@ export function mountHardwareRackPanel(host, {getEngine, getProject, upsertDevic
       }
     }
   });
+  midiRack = createMidiRackDevice({getMidi: () => api.midi, getEngine, getProject, ensureAudio, upsertDevice,
+    onState: () => onState(snapshot), onError});
   function refresh() {
     const previous = sendSelect.value; sendSelect.replaceChildren();
     for (const n of getProject().nodes) {
@@ -101,6 +105,8 @@ export function mountHardwareRackPanel(host, {getEngine, getProject, upsertDevic
     for (const key of keys) if (api.controller.snapshot().parameters[key] !== node.params[key]) await api.controller.setParameter(key, node.params[key]);
   }
   function stateFor(node) {
+    const midiState = midiRack.snapshot();
+    if (node.type === 'midi-output' && midiState.deviceId === node.id && midiState.state === 'failed') return 'FAILED MIDI · NOTES STOPPED';
     if (node.type === 'hardware' && node.state?.manifest?.deviceId === snapshot?.manifest?.deviceId) {
       if (snapshot.status === 'simulated') return 'SIMULATED CONTROL · NO PCM';
       if (snapshot.status === 'connected-unqualified') return 'PHYSICAL CONTROL · AUDIO SEPARATE';
@@ -110,5 +116,5 @@ export function mountHardwareRackPanel(host, {getEngine, getProject, upsertDevic
     return null;
   }
   refresh();
-  return {...api, refresh, setParameters, stateFor, snapshot: () => snapshot, destroy: async () => { await api.destroy(); captures.clear(); host.replaceChildren(); }};
+  return {...api, midiRack, refresh, setParameters, stateFor, snapshot: () => snapshot, destroy: async () => { await midiRack.destroy(); await api.destroy(); captures.clear(); host.replaceChildren(); }};
 }
