@@ -92,14 +92,13 @@ try {
     }
     if (-not $rackUrl) { throw 'PowerShell server did not report its loopback address' }
     Write-RackPhase 'server-address-found'
-    $rackIndex = Invoke-WebRequest -Uri $rackUrl -UseBasicParsing -TimeoutSec 15
-    if ($rackIndex.StatusCode -ne 200 -or $rackIndex.Content -notmatch 'WebRACK') { throw 'PowerShell server did not serve the workstation' }
-    if ($rackIndex.Headers['Cross-Origin-Opener-Policy'] -ne 'same-origin' -or $rackIndex.Headers['Cross-Origin-Embedder-Policy'] -ne 'require-corp') { throw 'PowerShell server did not provide the required isolation headers' }
-    $rackWasm = Invoke-WebRequest -Uri ($rackUrl + 'optional/vstloader/boxedwine/boxedwine.wasm') -Method Head -UseBasicParsing -TimeoutSec 15
-    if ($rackWasm.Headers['Content-Type'] -ne 'application/wasm') { throw 'PowerShell server supplied an incorrect WebAssembly MIME type' }
-    $rackHttpReceipt = Invoke-WebRequest -Uri ($rackUrl + 'optional/vstloader/webrack-receipt.json') -UseBasicParsing -TimeoutSec 15
-    if (($rackHttpReceipt.Content | ConvertFrom-Json).archiveSha256 -ne $rackArchiveHash) { throw 'Served receipt differs from installed identity' }
-    $rackReport['server'] = [ordered]@{ url = $rackUrl; isolated = $true; wasmMime = $rackWasm.Headers['Content-Type']; scriptSha256 = (Get-FileHash $rackServerPath -Algorithm SHA256).Hash.ToLowerInvariant() }
+    $rackHttpResult = Join-Path $rackOutput 'http-process.json'
+    & $rackPython $rackProcessRunner --stdout (Join-Path $rackOutput 'http-output.txt') --stderr (Join-Path $rackOutput 'http-error.txt') --result $rackHttpResult --timeout 45 -- $rackPython (Join-Path $PSScriptRoot 'verify-loopback.py') $rackUrl $rackArchiveHash
+    $rackHttpCode = $LASTEXITCODE
+    $rackReport['httpProcess'] = Get-Content -LiteralPath $rackHttpResult -Raw | ConvertFrom-Json
+    if ($rackHttpCode -ne 0) { throw 'Bounded loopback HTTP verification failed; inspect http-error.txt' }
+    $rackReport['server'] = Get-Content -LiteralPath (Join-Path $rackOutput 'http-output.txt') -Raw | ConvertFrom-Json
+    $rackReport['server'] | Add-Member -NotePropertyName scriptSha256 -NotePropertyValue (Get-FileHash $rackServerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-RackPhase 'server-http-verified'
     $rackProbe = Join-Path $rackRepo 'research\binary\probe_lab.py'
     $rackProbeStdout = Join-Path $rackOutput 'probe-output.txt'
@@ -136,7 +135,7 @@ try {
     }
     # Preserve short diagnostics, never the downloaded runtime or guest files.
     $rackLogs = [ordered]@{}
-    foreach ($rackLogName in @('installer-output.txt','installer-repeat-output.txt','server-output.txt','server-error.txt','probe-output.txt','probe-error.txt')) {
+    foreach ($rackLogName in @('installer-output.txt','installer-repeat-output.txt','server-output.txt','server-error.txt','http-output.txt','http-error.txt','probe-output.txt','probe-error.txt')) {
         $rackLogPath = Join-Path $rackOutput $rackLogName
         if (Test-Path -LiteralPath $rackLogPath) {
             $rackText = [string](Get-Content -LiteralPath $rackLogPath -Raw)
