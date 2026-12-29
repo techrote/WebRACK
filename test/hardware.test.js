@@ -267,6 +267,33 @@ test("late output permission cannot configure an obsolete audio context",async()
   const selecting=fixture.chooseOutput();fixture.destroy();choose({deviceId:"one",label:"Old output"});
   await assert.rejects(selecting,/cancelled/);assert.equal(fixture.outputLabel,"Default browser output");
 });
+test("abandoned audio permission immediately rejects and retires a late browser stream",async()=>{
+  let grant,stopped=0;
+  const track={stop(){stopped++;}},stream={getTracks:()=>[track]};
+  const route=new BrowserAudioDevices({mediaDevices:{getUserMedia:()=>new Promise(resolve=>grant=resolve)},getAudioContext:()=>({state:"running"}),permissionTimeoutMs:50});
+  const pending=route.capture();route.disconnect();
+  await assert.rejects(pending,/cancelled/);
+  grant(stream);await tick();
+  assert.equal(stopped,1);assert.equal(route.stream,null);
+});
+test("audio capture permission timeout never attaches a subsequently granted stream",async()=>{
+  let grant,stopped=0;
+  const track={stop(){stopped++;}},stream={getTracks:()=>[track]};
+  const route=new BrowserAudioDevices({mediaDevices:{getUserMedia:()=>new Promise(resolve=>grant=resolve)},getAudioContext:()=>({state:"running"}),permissionTimeoutMs:15});
+  await assert.rejects(route.capture(),/permission timed out/);
+  grant(stream);await tick();
+  assert.equal(stopped,1);assert.equal(route.stream,null);
+});
+test("stalled hardware-send sink operation expires and disconnects the muted branch",async()=>{
+  let stopped=0,disconnected=0,paused=0;
+  const ctx={state:"running",createGain:()=>({gain:{value:1},connect(){},disconnect(){}}),createMediaStreamDestination:()=>({stream:{getTracks:()=>[{stop(){stopped++;}}]}})};
+  const source={context:ctx,connect(){},disconnect(){disconnected++;}};
+  const element={srcObject:null,setSinkId:()=>new Promise(()=>{}),pause(){paused++;}};
+  const route=new BrowserAudioDevices({getAudioContext:()=>ctx,mediaDevices:{enumerateDevices:async()=>[{kind:"audiooutput",deviceId:"test",label:"Fixture"}]},createAudioElement:()=>element,deviceTimeoutMs:15});
+  await assert.rejects(route.attachSend(source,{deviceId:"test"}),/selection timed out/);
+  assert.equal(stopped,1);assert.equal(disconnected,1);assert.equal(paused,1);
+  assert.equal(element.srcObject,null);assert.equal(route.sendGain,null);
+});
 test("separate hardware send starts muted and only disconnects its own source branch",async()=>{
   let stopCount=0,pauseCount=0,playCount=0,chosen;const disconnected=[];const ctx=new EventTarget();
   const gain={gain:{value:1,setTargetAtTime(value){this.value=value;}},connect(){},disconnect(){}};
