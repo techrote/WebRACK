@@ -78,6 +78,37 @@ test('future chord events are retained in timestamp order with bounded note owne
   } finally { await f.midi.destroy(); }
 });
 
+test('overlapping immediate notes share one physical pitch until the last owner releases it', async () => {
+  const f = await midiFixture();
+  try {
+    f.midi.sendNote(60, 80, true); f.midi.sendNote(60, 120, true);
+    assert.equal(f.midi.snapshot().ownedNotes, 1);
+    assert.equal(f.midi.snapshot().ownedNoteInstances, 2);
+    assert.deepEqual(f.history.map(e=>e.bytes), [[0x90, 60, 80]]);
+    f.midi.sendNote(60, 0, false);
+    assert.equal(f.midi.snapshot().ownedNoteInstances, 1);
+    assert.deepEqual(f.history.map(e=>e.bytes), [[0x90, 60, 80]]);
+    f.midi.sendNote(60, 0, false);
+    assert.deepEqual(f.history.map(e=>e.bytes), [[0x90, 60, 80], [0x80, 60, 0]]);
+    assert.equal(f.midi.snapshot().ownedNotes, 0);
+  } finally { await f.midi.destroy(); }
+});
+
+test('overlapping scheduled notes retain pitch ownership and refuse unsafe reordering', async () => {
+  const f = await midiFixture();
+  try {
+    f.midi.sendNote(60, 90, true, {timestamp: 10100});
+    f.midi.sendNote(60, 80, true, {timestamp: 10200});
+    f.midi.sendNote(60, 0, false, {timestamp: 10300});
+    f.midi.sendNote(60, 0, false, {timestamp: 10400});
+    assert.deepEqual(f.scheduled.map(e=>e.bytes), [[0x90, 60, 90], [0x80, 60, 0]]);
+    assert.throws(()=>f.midi.sendNote(60, 70, true, {timestamp: 10250}),/Out-of-order/);
+    f.setNow(10350);assert.equal(f.midi.snapshot().ownedNoteInstances,1);
+    f.midi.panic();assert.equal(f.scheduled.length,0);
+    assert.deepEqual(f.history.at(-1).bytes,[0x80,60,0]);
+  } finally { await f.midi.destroy(); }
+});
+
 test('MIDI queue pressure clears scheduled events and releases only session-owned pitches', async () => {
   const f = await midiFixture({maxPending: 2});
   try {
