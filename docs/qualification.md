@@ -30,7 +30,7 @@ An execution-environment restart interrupted the mission. The public checkpoint 
 
 These results belong to their recorded snapshots. The evaluator identifies its selected source and includes tests for assessing later changes.
 
-The selected local [Node integration receipt](../evidence/rack/unit-integration.json) records **174/174 passing tests**. This is deterministic software qualification, distinct from the actual-browser receipts and physical acceptance.
+The historical selected local [Node integration receipt](../evidence/rack/unit-integration.json) records **174/174 passing tests** on its documented earlier checkpoint. Current corrective-branch tests are added after that receipt and must be read from the latest Linux/Windows CI jobs; historical results do not qualify a new commit.
 
 ## Native numerical coverage
 
@@ -99,3 +99,22 @@ Backend guides contain specific commands. The optional Windows gate uses the shi
 Physical USB execution, loopback latency, actual monitoring, independent-device drift, wireless audio and owner listening are **NOT-RUN**. A virtual sink or generated stream does not change that status.
 
 The next useful physical evaluation is one identified Copperline MIDI/UAC synth and one FX05 UAC/HID effect. Record exact firmware/package identities, actual formats and latency; exercise unplug, cancellation, Stop and reconnect while preserving the native rack. The [hardware guide](hardware.md) supplies concrete steps. Longer owner sessions, representative plugins, musical listening and measured responsiveness remain necessary for production acceptance.
+
+
+## Corrective programme qualification matrix
+
+These are implemented gates, not an assertion that the latest run passed. Consult the latest PR head and associated Actions conclusion before admitting the candidate.
+
+| Gate | Implementation and regression | Acceptance |
+|---|---|---|
+| Windows optional VST32 and loopback server | [Windows workflow](../.github/workflows/windows-optional-runtime.yml), `tools/verify-loopback.py` and `tools/serve.ps1` | Installer hashes, HTTP isolation/MIME/receipt, actual plugin playback, Stop and owned process cleanup must all complete; earlier fixed run 52364087209 passed |
+| Capture route fail-closed | `src/hardware/audio-devices.js`; `test/hardware.test.js` | A rejected rack route never opens direct monitoring; late capture streams stop and obsolete captures detach |
+| Bounded browser device operations | Same files | Permission, graph route, sink selection and send playback fail within declared deadlines; Stop fences late output changes |
+| Bounded serial control | `src/hardware/serial.js`, `test/hardware.test.js` | Open/write/close starvation cannot block app indefinitely; late host open never acquires stream locks |
+| MIDI ownership and deadlines | `src/hardware/midi.js`, `test/hardware-midi.test.js` | Repeated pitches, interposed live notes, Panic, queued host note-offs, permission/open/close timeouts and explicit reconnect |
+| Graph lifecycle | `src/audio.js`, `test/audio-lifecycle.test.js` | One hundred revisions leave no selected stale graph or residual owned work after Stop |
+| Extended browser endurance | [600-second Chromium workflow](../.github/workflows/extended-qualification.yml), `tools/qualify-browser.py` | Real AudioWorklet frames progress in 15-second samples, no nonfinite samples or reported event drops |
+| Portable distribution | `tools/package.py`, `tools/verify-evaluator.py`, [core workflow](../.github/workflows/ci.yml) | Both ZIPs have exact SHA256 receipts, full member coverage, source commit/tree identity, no symlink or optional emulator files, byte-identical independent rebuild |
+| Physical acceptance | [Owner procedure](hardware.md) | NOT-RUN until identified hardware, listening, recording and measured physical latency are supplied |
+
+A passing hosted worklet counters check does not measure audio device xruns, end-to-end loopback latency or acoustic quality. The current 32-bit Windows guest is also not a substitute for an x64 real-time PCM bridge. The overall project remains Experimental / Draft / HOLD and no mainline merge is authorized by software CI alone.
