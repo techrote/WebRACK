@@ -5,6 +5,13 @@
 export const MIDI_MAX_PENDING = 256;
 export const MIDI_MAX_AHEAD_MS = 1000;
 export const MIDI_MAX_OWNERS_PER_PITCH = 16;
+export const MIDI_OPERATION_TIMEOUT_MS = 8000;
+function midiDeadline(promise,timeoutMs,label){
+  let timer;
+  return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error(label+' timed out')),timeoutMs);
+  })]).finally(()=>clearTimeout(timer));
+}
 
 /** Translate an absolute AudioContext sample frame into the Web MIDI timebase. */
 export function audioFrameTimestamp(context, frame, {now = performance.now(), maxAheadMs = MIDI_MAX_AHEAD_MS} = {}) {
@@ -29,8 +36,11 @@ export function audioFrameTimestamp(context, frame, {now = performance.now(), ma
 
 export class HardwareMidiOutput {
   constructor({navigator = globalThis.navigator, onChange = () => {}, performance = globalThis.performance,
-    maxPending = MIDI_MAX_PENDING, maxAheadMs = MIDI_MAX_AHEAD_MS} = {}) {
+    maxPending = MIDI_MAX_PENDING, maxAheadMs = MIDI_MAX_AHEAD_MS,
+    operationTimeoutMs = MIDI_OPERATION_TIMEOUT_MS} = {}) {
     if (!Number.isInteger(maxPending) || maxPending < 1 || maxPending > MIDI_MAX_PENDING || !Number.isFinite(maxAheadMs) || maxAheadMs <= 0 || maxAheadMs > MIDI_MAX_AHEAD_MS) throw Error('Invalid bounded MIDI limits');
+    if (!Number.isInteger(operationTimeoutMs) || operationTimeoutMs < 10 || operationTimeoutMs > 30000) throw Error('Invalid MIDI operation deadline');
+    this.operationTimeoutMs = operationTimeoutMs;
     this.navigator = navigator; this.onChange = onChange; this.performance = performance;
     this.maxPending = maxPending; this.maxAheadMs = maxAheadMs;
     this.access = null; this.output = null; this.notes = new Set(); this.noteCounts = new Map(); this.pending = [];
@@ -85,7 +95,8 @@ export class HardwareMidiOutput {
   async request() {
     if (this.access) return this.outputs();
     if (!this.navigator?.requestMIDIAccess) throw Error('Web MIDI unavailable in this browser');
-    const generation = this.generation, access = await this.navigator.requestMIDIAccess({sysex: false});
+    const generation = this.generation;
+    const access = await midiDeadline(this.navigator.requestMIDIAccess({sysex: false}), this.operationTimeoutMs, 'MIDI permission');
     if (generation !== this.generation) throw Error('MIDI access request cancelled');
     this.access?.removeEventListener('statechange', this.handleState); this.access = access;
     this.access.addEventListener('statechange', this.handleState); return this.outputs();
@@ -116,11 +127,24 @@ export class HardwareMidiOutput {
     await this.disconnect(); if (generation !== this.generation) throw Error('MIDI selection cancelled');
     // A previous close may still be pending even though output was cleared.
     // Reopening waits for that port-specific close instead of racing its result.
-    const closing = this.portClosures.get(output); if (closing) { try { await closing; } catch {} }
+    const closing = this.portClosures.get(output);
+    if (closing) {
+      try { await midiDeadline(closing,this.operationTimeoutMs,'Previous MIDI output close'); }
+      catch { throw Error('Previous MIDI output close is still pending; reconnect only after it finishes'); }
+    }
     if (generation !== this.generation || output.state !== 'connected') throw Error('MIDI selection cancelled or output disconnected');
     const opening = {output, generation}; this.opening = opening;
-    try { await output.open(); }
-    catch (error) { await this.retireOpen(output, opening); throw error; }
+    const openingPromise = Promise.resolve().then(()=>output.open());
+    try { await midiDeadline(openingPromise,this.operationTimeoutMs,'MIDI output open'); }
+    catch (error) {
+      if (error.message === 'MIDI output open timed out') {
+        // Web MIDI has no cancellation for an in-flight open. Retire it after
+        // its eventual completion without touching a newer explicit owner.
+        if (this.opening === opening) { this.opening = null; this.generation++; }
+        void openingPromise.then(()=>this.retireOpen(output,opening)).catch(()=>{});
+      } else await this.retireOpen(output, opening);
+      throw error;
+    }
     if (generation !== this.generation || output.state !== 'connected') {
       await this.retireOpen(output, opening);
       throw Error('MIDI selection cancelled or output disconnected');
@@ -213,7 +237,10 @@ export class HardwareMidiOutput {
     const output = this.output;
     try { this.panic(); } catch {}
     this.output = null; this.status = 'disconnected'; this.emit({reason: 'MIDI output released'});
-    if (output) { try { await this.closePort(output); } catch {} }
+    if (output) {
+      try { await midiDeadline(this.closePort(output),this.operationTimeoutMs,'MIDI output close'); }
+      catch(error) { this.lastError = error.message; }
+    }
   }
   async destroy() {
     await this.disconnect(); this.access?.removeEventListener('statechange', this.handleState); this.access = null;
