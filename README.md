@@ -102,6 +102,19 @@ python tools/package.py
 
 Tests use the built-in Node test runner. Browser qualification utilities additionally need Playwright; those dependencies are for engineering checks, not normal playback. The evaluator packager requires a clean committed source tree and records exact commit/tree identities plus every included file's SHA-256. Optional emulator binaries are excluded.
 
-CI produces both a complete evaluator and a smaller **portable** package. The portable package keeps all application code, tests, documentation and raw text measurements, while linking large evidence screenshots to the exact source commit. These images are not needed for playback. Its manifest identifies the linked images and any adjusted documentation links. Reproduce it with `python tools/package.py --compact-evidence --output dist/WebRACK-001-portable.zip`.
+CI produces both a complete evaluator and a smaller **portable** package, and verifies their per-member hashes, source/receipt identity, ZIP entry safety and independent byte-identical rebuild before upload. The portable package keeps all application code, tests, documentation and raw text measurements, while linking large evidence screenshots to the exact source commit. These images are not needed for playback. Its manifest identifies the linked images and any adjusted documentation links. Reproduce it with `python tools/package.py --compact-evidence --output dist/WebRACK-001-portable.zip`.
+
+The corrective candidate also has a separate [ten-minute Chromium AudioWorklet endurance workflow](.github/workflows/extended-qualification.yml) which samples frame progress and numeric/event-drop counters. It is software-only: hosted browsers do not instrument physical audio xruns, USB round trips or listening.
+
+For development and artifact admission:
+
+```sh
+python tools/package.py
+python tools/verify-evaluator.py dist/WebRACK-001-evaluator.zip --rebuild
+python tools/package.py --compact-evidence --output dist/WebRACK-001-portable.zip
+python tools/verify-evaluator.py dist/WebRACK-001-portable.zip --rebuild
+```
+
+Rack audio capture now **fails closed** when the common rack rejects a routing callback; it does not quietly connect an audio input to the default output behind the rack. A user-initiated standalone input without a rack callback remains a separately controlled, initially muted monitor. Browser permission prompts and asynchronous devices have bounded application waits; stopping cannot revoke OS permission but does invalidate stale completions.
 
 The project has an original interface; Reason is interaction inspiration, without affiliation or copied assets. The overall WebRACK licence has not been selected. The FX05 source retains its scoped MIT grant. Optional emulator/plugin components have their own GPL/LGPL and other obligations; see the explicit [binary licensing record](docs/binary-research.md#licensing-and-redistribution-record) and hardware provenance before redistributing a combined bundle.
