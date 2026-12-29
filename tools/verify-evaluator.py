@@ -42,7 +42,7 @@ def verify(archive_path, rebuild=False):
             raise ValueError("Evaluator ZIP has duplicates or missing manifest")
         if any(not safe_path(name) for name in names):
             raise ValueError("Evaluator contains a nonportable or unsafe path")
-        if any(name.startswith(PREFIX + ("optional/", "dist/", ".git/")) for name in names):
+        if any(name.startswith(PREFIX + excluded) for name in names for excluded in ("optional/", "dist/", ".git/")):
             raise ValueError("Evaluator contains an excluded runtime or build path")
         if any(info.file_size > MAX_MEMBER or info.is_dir() for info in infos):
             raise ValueError("Unexpected directory entry or oversized ZIP member")
