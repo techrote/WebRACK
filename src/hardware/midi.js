@@ -4,6 +4,7 @@
  */
 export const MIDI_MAX_PENDING = 256;
 export const MIDI_MAX_AHEAD_MS = 1000;
+export const MIDI_MAX_OWNERS_PER_PITCH = 16;
 
 /** Translate an absolute AudioContext sample frame into the Web MIDI timebase. */
 export function audioFrameTimestamp(context, frame, {now = performance.now(), maxAheadMs = MIDI_MAX_AHEAD_MS} = {}) {
@@ -32,7 +33,7 @@ export class HardwareMidiOutput {
     if (!Number.isInteger(maxPending) || maxPending < 1 || maxPending > MIDI_MAX_PENDING || !Number.isFinite(maxAheadMs) || maxAheadMs <= 0 || maxAheadMs > MIDI_MAX_AHEAD_MS) throw Error('Invalid bounded MIDI limits');
     this.navigator = navigator; this.onChange = onChange; this.performance = performance;
     this.maxPending = maxPending; this.maxAheadMs = maxAheadMs;
-    this.access = null; this.output = null; this.notes = new Set(); this.pending = [];
+    this.access = null; this.output = null; this.notes = new Set(); this.noteCounts = new Map(); this.pending = [];
     this.opening = null; this.portClosures = new WeakMap();
     this.generation = 0; this.eventGeneration = 0; this.status = 'disconnected'; this.lastError = '';
     this.stats = {messages: 0, scheduled: 0, lateEvents: 0, maxLateMs: 0, queueDrops: 0, invalidEvents: 0,
@@ -41,7 +42,7 @@ export class HardwareMidiOutput {
       if (this.output?.state === 'disconnected') {
         const old = this.output; this.output = null; this.generation++; this.eventGeneration++;
         try { old.clear?.(); } catch { this.stats.clearFailures++; }
-        this.notes.clear(); this.pending.length = 0; this.status = 'disconnected';
+        this.notes.clear(); this.noteCounts.clear(); this.pending.length = 0; this.status = 'disconnected';
         // Closing the disconnected port cancels its implicit pending reopen.
         void this.closePort(old).catch(() => {});
         this.emit({reason: 'Selected MIDI output unplugged; reconnect explicitly'});
@@ -57,9 +58,15 @@ export class HardwareMidiOutput {
     let count = 0;
     while (count < this.pending.length && this.pending[count].timestamp <= now) {
       const event = this.pending[count++];
-      if (event.on) this.notes.add(event.note); else this.notes.delete(event.note);
+      this.applyNoteCount(event.note, event.on);
     }
     if (count) this.pending.splice(0, count);
+  }
+  applyNoteCount(note, on) {
+    const count = this.noteCounts.get(note) || 0;
+    const next = on ? count + 1 : Math.max(0, count - 1);
+    if (next) { this.noteCounts.set(note, next); this.notes.add(note); }
+    else { this.noteCounts.delete(note); this.notes.delete(note); }
   }
   snapshot() {
     this.reap();
@@ -67,7 +74,7 @@ export class HardwareMidiOutput {
     return {status: this.status, generation: this.generation, eventGeneration: this.eventGeneration,
       output: output ? {id: String(output.id || '').slice(0, 512), name: String(output.name || 'Unnamed MIDI output').slice(0, 160),
         manufacturer: String(output.manufacturer || '').slice(0, 160), version: String(output.version || '').slice(0, 160)} : null,
-      pendingEvents: this.pending.length, ownedNotes: this.notes.size, maxPending: this.maxPending, maxAheadMs: this.maxAheadMs,
+      pendingEvents: this.pending.length, ownedNotes: this.notes.size, ownedNoteInstances: [...this.noteCounts.values()].reduce((a,b)=>a+b,0), maxPending: this.maxPending, maxAheadMs: this.maxAheadMs,
       stats: {...this.stats}, lastError: this.lastError, channel: 1, audioConnected: false,
       physicalLatencyMs: null, firmwareIdentity: 'not authenticated by Web MIDI'};
   }
@@ -140,22 +147,38 @@ export class HardwareMidiOutput {
     if (when > now && this.pending.length >= this.maxPending) {
       this.stats.queueDrops++; this.panic(); throw Error('Bounded MIDI schedule is full; owned notes were released');
     }
-    try { output.send([noteOn ? 0x90 : 0x80, note, noteOn ? velocity : 0], timestamp === undefined ? undefined : when); }
-    catch (error) {
-      // A failed host send has no physical acknowledgement. Include a possibly
-      // started owned note in the cleanup attempt, without broadcasting CC panic.
-      if (noteOn) this.notes.add(note);
-      this.stats.sendFailures++; this.lastError = error.message;
-      try { this.panic(); } catch {}
-      throw error;
+    // Web MIDI does not identify note instances. Aggregate repeated pitches so
+    // an earlier note-off cannot prematurely silence a second owned note.
+    // Already submitted host timestamps cannot be reordered without clearing
+    // the whole port, so this session accepts monotone events per pitch.
+    let projected = this.noteCounts.get(note) || 0;
+    let lastPitchTime = -Infinity;
+    for (const event of this.pending) if (event.note === note) {
+      projected = event.on ? projected + 1 : Math.max(0, projected - 1);
+      lastPitchTime = event.timestamp;
     }
-    this.stats.messages++;
+    if (when < lastPitchTime) throw Error('Out-of-order MIDI timestamp for an already scheduled pitch');
+    if (noteOn && projected >= MIDI_MAX_OWNERS_PER_PITCH) throw Error('MIDI per-pitch ownership limit reached');
+    const transmit = noteOn ? projected === 0 : projected <= 1;
+    if (transmit) {
+      try { output.send([noteOn ? 0x90 : 0x80, note, noteOn ? velocity : 0], timestamp === undefined ? undefined : when); }
+      catch (error) {
+        // A failed host send has no physical acknowledgement. Include a possibly
+        // started owned note in the cleanup attempt, without broadcasting CC panic.
+        if (noteOn) this.notes.add(note);
+        this.stats.sendFailures++; this.lastError = error.message;
+        try { this.panic(); } catch {}
+        throw error;
+      }
+      this.stats.messages++;
+    }
     if (when > now) {
-      const event = {timestamp: when, note, on: noteOn};
+      const event = {timestamp: when, note, on: noteOn, transmitted: transmit};
       let index = this.pending.length;
       while (index > 0 && this.pending[index - 1].timestamp > when) index--;
-      this.pending.splice(index, 0, event); this.stats.scheduled++;
-    } else if (noteOn) this.notes.add(note); else this.notes.delete(note);
+      this.pending.splice(index, 0, event);
+      if (transmit) this.stats.scheduled++;
+    } else this.applyNoteCount(note, noteOn);
     return when;
   }
   sendNoteAtFrame(note, velocity, on, {context, frame} = {}) {
@@ -182,7 +205,7 @@ export class HardwareMidiOutput {
         catch (error) { failure ||= error; this.stats.sendFailures++; }
       }
     }
-    this.notes.clear(); this.pending.length = 0;
+    this.notes.clear(); this.noteCounts.clear(); this.pending.length = 0;
     if (failure) { this.lastError = failure.message; throw failure; }
   }
   async disconnect() {
