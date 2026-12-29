@@ -159,3 +159,26 @@ test('event-only attachment rejects audio descriptors and a stopped preparation 
   await assert.rejects(engine.attachEventDevice('external_a',{owner:{},onNote:()=>{},onPanic:()=>{}}),/descriptor/);
   WorkletFixture.autoReady=false;const pending=engine.attachEventDevice('physical',{owner:{},onNote:()=>{},onPanic:()=>{}});pending.catch(()=>{});await turn();const node=WorkletFixture.created.at(-1);await engine.stop();await assert.rejects(pending,/stopped|cancelled/);node.ready();assert.equal(engine.external.size,0);assert.equal(engine.stage,null);WorkletFixture.autoReady=true;
 });
+
+test('one hundred transactional graph revisions leave no stale selected stage after Stop', async () => {
+  const {engine, project} = setup();
+  const stages = [];
+  await engine.replaceProject(project); stages.push(engine.stage);
+  for (let index=0; index<100; index++) {
+    const updated = structuredClone(project);
+    updated.nodes.find(node=>node.id==='f1').params.cutoff = 600 + index * 40;
+    await engine.replaceProject(updated);
+    assert.equal(engine.project, updated);
+    assert.equal(engine.preparing.size, 0);
+    assert.equal(engine.stage.acceptEvents, true);
+    stages.push(engine.stage);
+    if (index) assert.equal(stages.at(-2).acceptEvents, false);
+  }
+  assert.equal(engine.revision, 101);
+  await engine.stop();
+  assert.equal(engine.ctx, null);
+  assert.equal(engine.stage, null);
+  assert.equal(engine.retiring.size, 0);
+  assert.equal(engine.preparing.size, 0);
+  assert.ok(stages.every(stage=>stage.node.closed===true));
+});
