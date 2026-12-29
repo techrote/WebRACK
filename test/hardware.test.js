@@ -217,8 +217,25 @@ test("rejected async graph routing releases capture instead of opening a direct 
   const fixture=asyncAudioFixture(async({source})=>{if(source)throw Error("Graph route refused");return true;});
   await assert.rejects(fixture.route.capture(),/Graph route refused/);assert.equal(fixture.route.stream,null);assert.equal(fixture.inputs[0].track.stopped,1);assert.equal(fixture.direct(),0);assert.equal(fixture.notifications.at(-1).source,null);
 });
-test("explicit async route refusal installs only a muted standalone fallback",async()=>{
-  const fixture=asyncAudioFixture(async()=>false);await fixture.route.capture();assert.equal(fixture.direct(),1);assert.equal(fixture.gains[0].gain.value,0);fixture.route.disconnect();assert.equal(fixture.inputs[0].track.stopped,1);
+test("explicit async route refusal fails closed without bypassing the rack",async()=>{
+  const fixture=asyncAudioFixture(async()=>false);
+  await assert.rejects(fixture.route.capture(),/rejected audio input routing/);
+  assert.equal(fixture.direct(),0);assert.equal(fixture.route.stream,null);assert.equal(fixture.inputs[0].track.stopped,1);
+});
+test("stalled capture graph callback times out, releases tracks, and cleans up late acceptance",async()=>{
+  let accept;const fixture=asyncAudioFixture(({source})=>source?new Promise(resolve=>{accept=resolve;}):true);
+  fixture.route.routeTimeoutMs=20;
+  await assert.rejects(fixture.route.capture(),/routing timed out/);
+  assert.equal(fixture.direct(),0);assert.equal(fixture.inputs[0].track.stopped,1);
+  const cleanupBefore=fixture.notifications.filter(n=>n.source===null).length;
+  accept(true);await tick();
+  assert.ok(fixture.notifications.filter(n=>n.source===null).length>cleanupBefore);
+});
+test("late output permission cannot configure an obsolete audio context",async()=>{
+  let choose;const ctx=new EventTarget();Object.assign(ctx,{state:"running",setSinkId:async()=>{throw Error("Stale sink configured");}});
+  const fixture=new BrowserAudioDevices({mediaDevices:{selectAudioOutput:()=>new Promise(resolve=>choose=resolve)},getAudioContext:()=>ctx});
+  const selecting=fixture.chooseOutput();fixture.destroy();choose({deviceId:"one",label:"Old output"});
+  await assert.rejects(selecting,/cancelled/);assert.equal(fixture.outputLabel,"Default browser output");
 });
 test("separate hardware send starts muted and only disconnects its own source branch",async()=>{
   let stopCount=0,pauseCount=0,playCount=0,chosen;const disconnected=[];const ctx=new EventTarget();
