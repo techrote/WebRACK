@@ -72,7 +72,7 @@ export class BrowserAudioDevices {
       if(generation!==this.generation||this.captureRecord!==record||ctx.state!=="running"||this.getAudioContext()!==ctx){
         // A late accepted route needs another idempotent cleanup after its promise
         // settles. captureId lets the rack avoid removing a newer capture route.
-        if(record.released&&record.routedExternally)this.notifyAudioRelease(record);
+        // Late graph acceptance has its own guarded release continuation.
         throw Error("Audio input routing cancelled or rack context stopped");
       }
       this.routedExternally=record.routedExternally;
