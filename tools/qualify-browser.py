@@ -161,13 +161,24 @@ def main():
 
             page.locator('[data-view="front"]').click()
             before_frames = diagnostics(page)["engine"]["stats"]["frames"]
-            page.wait_for_timeout(max(1, min(args.seconds, 60)) * 1000)
+            duration = max(1, min(args.seconds, 900))
+            samples = []
+            elapsed = 0.0
+            while elapsed < duration:
+                interval = min(15.0, duration - elapsed)
+                page.wait_for_timeout(interval * 1000)
+                elapsed += interval
+                observed = diagnostics(page)["engine"]
+                assert observed["stats"]["frames"] > before_frames, "AudioWorklet frame clock stopped"
+                assert observed["stats"]["nonFinite"] == 0, "AudioWorklet reported non-finite samples"
+                assert observed["stats"]["eventDrops"] == 0, "AudioWorklet reported dropped events"
+                before_frames = observed["stats"]["frames"]
+                samples.append({"elapsedSeconds": round(elapsed, 3), "frames": before_frames,
+                                "nonFinite": observed["stats"]["nonFinite"], "eventDrops": observed["stats"]["eventDrops"]})
             sustained = diagnostics(page)
-            assert sustained["engine"]["stats"]["frames"] > before_frames
-            assert sustained["engine"]["stats"]["nonFinite"] == 0
-            assert sustained["engine"]["stats"]["eventDrops"] == 0
             passed("Sustained actual worklet rendering has no reported numeric faults or control drops", sustained["engine"])
-            report["liveObservation"] = {"durationSeconds": args.seconds, "hardwareXruns": "Not instrumented", "engine": sustained["engine"]}
+            report["liveObservation"] = {"durationSeconds": duration, "samples": samples,
+                                         "hardwareXruns": "Not instrumented", "engine": sustained["engine"]}
 
             page.locator("#stop").click()
             page.wait_for_function("window.__webrackDiagnostics().engine.state === 'closed'")
