@@ -4,9 +4,11 @@ export function hardwareCapabilities(nav=globalThis.navigator,scope=globalThis){
 }
 
 export class BrowserAudioDevices {
-  constructor({mediaDevices=globalThis.navigator?.mediaDevices,getAudioContext=()=>null,onChange=()=>{},onAudioSource=null,createAudioElement=()=>document.createElement("audio")}={}){
+  constructor({mediaDevices=globalThis.navigator?.mediaDevices,getAudioContext=()=>null,onChange=()=>{},onAudioSource=null,createAudioElement=()=>document.createElement("audio"),routeTimeoutMs=5000}={}){
+    if(!Number.isInteger(routeTimeoutMs)||routeTimeoutMs<10||routeTimeoutMs>30000)throw Error("Invalid audio routing deadline");
+    this.routeTimeoutMs=routeTimeoutMs;this.outputGeneration=0;this.destroyed=false;
     this.mediaDevices=mediaDevices;this.getAudioContext=getAudioContext;this.onChange=onChange;this.onAudioSource=onAudioSource;this.stream=null;this.source=null;this.monitor=null;this.generation=0;this.inputSettings=null;this.inputLabel="";this.outputLabel="Default browser output";this.captureContext=null;this.captureRecord=null;this.routedExternally=false;
-    this.contextStateChanged=()=>{if(this.captureContext&&this.captureContext.state!=="running"){this.generation++;this.releaseCurrent();this.onChange({status:"disconnected",reason:"Rack audio context stopped"});}};
+    this.contextStateChanged=()=>{if(this.captureContext&&this.captureContext.state!=="running"){this.generation++;this.outputGeneration++;this.releaseCurrent();this.onChange({status:"disconnected",reason:"Rack audio context stopped"});}};
     this.createAudioElement=createAudioElement;this.sendGeneration=0;this.sendSource=null;this.sendGain=null;this.sendDestination=null;this.sendElement=null;this.sendContext=null;
     this.sendContextChanged=()=>{if(this.sendContext&&this.sendContext.state!=="running"){this.detachSend();this.onChange({status:"send-disconnected",reason:"Rack audio context stopped"});}};
   }
@@ -15,6 +17,7 @@ export class BrowserAudioDevices {
     return (await this.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput"||d.kind==="audiooutput").map(d=>({deviceId:d.deviceId,kind:d.kind,label:d.label||"Unlabelled device (permission required)",groupId:d.groupId}));
   }
   async capture(deviceId){
+    if(this.destroyed)throw Error("Audio device manager destroyed");
     const ctx=this.getAudioContext();if(!ctx||ctx.state!=="running")throw Error("Start the rack audio engine before connecting an audio input");
     if(!this.mediaDevices?.getUserMedia)throw Error("Audio capture unavailable");
     const generation=++this.generation;
@@ -34,7 +37,18 @@ export class BrowserAudioDevices {
       track.addEventListener("ended",()=>{if(this.captureRecord===record){this.releaseCurrent();this.onChange({status:"disconnected",reason:"Audio input ended"});}},{once:true});
       // Graph preparation can be asynchronous. Keep the monitor disconnected until
       // ownership is accepted; a Promise must never trigger the direct fallback.
-      record.routedExternally=record.routingRequested?(await this.onAudioSource({source:record.monitor,context:ctx,settings:record.settings,label:record.label,captureId:record.id}))===true:false;
+      if(record.routingRequested){
+        const routing=Promise.resolve(this.onAudioSource({source:record.monitor,context:ctx,settings:record.settings,label:record.label,captureId:record.id}));
+        // A graph callback may never settle. Do not keep a capture in a pending
+        // state indefinitely; late acceptance is detached by capture identity.
+        routing.then(accepted=>{if(record.released&&accepted===true)this.notifyAudioRelease(record);}).catch(()=>{});
+        let timeout;
+        try{
+          record.routedExternally=(await Promise.race([routing,new Promise((_,reject)=>{
+            timeout=setTimeout(()=>reject(Error("Rack audio routing timed out")),this.routeTimeoutMs);
+          })]))===true;
+        }finally{clearTimeout(timeout);}
+      }else record.routedExternally=false;
       if(generation!==this.generation||this.captureRecord!==record||ctx.state!=="running"||this.getAudioContext()!==ctx){
         // A late accepted route needs another idempotent cleanup after its promise
         // settles. captureId lets the rack avoid removing a newer capture route.
@@ -56,18 +70,28 @@ export class BrowserAudioDevices {
     this.onChange({status:value?"monitoring":"capturing-muted",label:this.inputLabel,settings:this.inputSettings,level:value});
   }
   async chooseOutput(){
-    const ctx=this.getAudioContext();if(!ctx||ctx.state!=="running")throw Error("Start rack audio before selecting its output");
+    if(this.destroyed)throw Error("Audio device manager destroyed");
+    const generation=++this.outputGeneration,ctx=this.getAudioContext();if(!ctx||ctx.state!=="running")throw Error("Start rack audio before selecting its output");
     if(typeof ctx.setSinkId!=="function")throw Error("This browser cannot select an AudioContext output; choose the output in system settings");
     if(!this.mediaDevices?.selectAudioOutput)throw Error("This browser does not expose an output chooser; use an authorised output from the device list");
-    const device=await this.mediaDevices.selectAudioOutput();await ctx.setSinkId(device.deviceId);this.outputLabel=device.label||"Selected output";
+    const device=await this.mediaDevices.selectAudioOutput();
+    if(generation!==this.outputGeneration||this.getAudioContext()!==ctx||ctx.state!=="running")throw Error("Audio output request cancelled");
+    await ctx.setSinkId(device.deviceId);
+    if(generation!==this.outputGeneration||this.getAudioContext()!==ctx||ctx.state!=="running")throw Error("Audio output request cancelled");
+    this.outputLabel=device.label||"Selected output";
     this.onChange({status:"output-selected",label:this.outputLabel});return device;
   }
   async setOutput(deviceId){
-    const ctx=this.getAudioContext();if(!ctx||typeof ctx.setSinkId!=="function")throw Error("AudioContext output selection unavailable");
+    if(this.destroyed)throw Error("Audio device manager destroyed");
+    const generation=++this.outputGeneration,ctx=this.getAudioContext();if(!ctx||typeof ctx.setSinkId!=="function")throw Error("AudioContext output selection unavailable");
     const allowed=await this.list();if(deviceId!==""&&!allowed.some(d=>d.kind==="audiooutput"&&d.deviceId===deviceId))throw Error("Select an authorised audio output");
-    await ctx.setSinkId(deviceId);this.outputLabel=allowed.find(d=>d.deviceId===deviceId)?.label||"Default output";this.onChange({status:"output-selected",label:this.outputLabel});
+    if(generation!==this.outputGeneration||this.getAudioContext()!==ctx||ctx.state!=="running")throw Error("Audio output request cancelled");
+    await ctx.setSinkId(deviceId);
+    if(generation!==this.outputGeneration||this.getAudioContext()!==ctx||ctx.state!=="running")throw Error("Audio output request cancelled");
+    this.outputLabel=allowed.find(d=>d.deviceId===deviceId)?.label||"Default output";this.onChange({status:"output-selected",label:this.outputLabel});
   }
   async attachSend(source,{deviceId}={}){
+    if(this.destroyed)throw Error("Audio device manager destroyed");
     const ctx=this.getAudioContext();
     if(!source||source.context!==ctx||!ctx||ctx.state!=="running")throw Error("Select an active rack send tap from this audio context");
     if(typeof deviceId!=="string"||!deviceId)throw Error("Select an explicit hardware playback endpoint for the send");
@@ -122,6 +146,6 @@ export class BrowserAudioDevices {
     if(!record){try{this.source?.disconnect();}catch{}try{this.monitor?.disconnect();}catch{}if(this.stream)for(const track of this.stream.getTracks())track.stop();}
     this.stream=null;this.source=null;this.monitor=null;this.inputSettings=null;
   }
-  disconnect(){this.generation++;this.releaseCurrent();this.onChange({status:"disconnected",reason:"Input released"});}
-  destroy(){this.disconnect();this.detachSend();}
+  disconnect(){this.generation++;this.outputGeneration++;this.releaseCurrent();this.onChange({status:"disconnected",reason:"Input released"});}
+  destroy(){this.destroyed=true;this.disconnect();this.detachSend();}
 }
