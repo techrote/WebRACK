@@ -13,6 +13,10 @@ on:
       - tools/qualify-windows-optional.ps1
       - tools/serve.ps1
       - tools/verify-loopback.py
+      - src/hardware/audio-devices.js
+      - src/hardware/midi.js
+      - src/hardware/serial.js
+      - docs/qualification.md
       - tools/run-captured-process.py
       - test/test_process_runner.py
   workflow_dispatch:
