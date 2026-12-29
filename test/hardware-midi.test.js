@@ -165,6 +165,48 @@ test('a failed MIDI send attempts bounded owned-note cleanup before surfacing th
   await f.midi.destroy();
 });
 
+test('MIDI permission deadline rejects without adopting late permission', async () => {
+  let grant;
+  const access = new EventTarget(); access.outputs = new Map();
+  const midi = new HardwareMidiOutput({navigator:{requestMIDIAccess:()=>new Promise(resolve=>grant=resolve)},
+    performance:{now:()=>10000},operationTimeoutMs:15});
+  await assert.rejects(midi.request(),/permission timed out/);
+  grant(access);await tick();assert.equal(midi.access,null);
+  await midi.destroy();
+});
+
+test('MIDI port open timeout retires a late completion and never auto-reconnects', async () => {
+  const f = await midiFixture({operationTimeoutMs:15});
+  let resolveOpen;
+  f.output.open = function(){return new Promise(resolve=>{
+    resolveOpen=()=>{this.connection='open';resolve(this);};
+  });};
+  await assert.rejects(f.midi.select(f.output.id),/open timed out/);
+  assert.equal(f.midi.output,null);
+  resolveOpen();await tick();await tick();
+  assert.equal(f.output.connection,'closed');
+  assert.equal(f.midi.output,null);
+  await f.midi.destroy();
+});
+
+test('stalled MIDI close keeps the port quarantined against early reopen', async () => {
+  const f = await midiFixture({operationTimeoutMs:15});
+  let resolveClose;
+  f.output.close = function(){this.closes++;return new Promise(resolve=>{
+    resolveClose=()=>{this.connection='closed';resolve(this);};
+  });};
+  await f.midi.disconnect();
+  assert.equal(f.midi.output,null);
+  const opens=f.output.opens;
+  await assert.rejects(f.midi.select(f.output.id),/close is still pending/);
+  assert.equal(f.output.opens,opens);
+  resolveClose();await tick();
+  f.output.close=async function(){this.connection='closed';};
+  await f.midi.select(f.output.id);
+  assert.equal(f.output.connection,'open');
+  await f.midi.destroy();
+});
+
 test('a stale open cannot close a newer explicit selection of the same MIDI port', async () => {
   const f = await midiFixture(); let finishOld, opens = 0;
   f.output.open = function() {
