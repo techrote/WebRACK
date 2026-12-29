@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><title>WebRACK QEMU x64 Wine console probe</title>
+<style>body{background:#101714;color:#b2e6cf;font:14px monospace;margin:28px;max-width:1180px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f0c;padding:18px;border:1px solid #30493c;max-height:650px;overflow:auto}h1{font-size:24px;letter-spacing:.05em}#verdict{border-left:4px solid #d1ae66;padding:12px;margin:18px 0;background:#18241e}audio{display:block;width:100%;max-width:640px;margin:14px 0}a,button{color:#b2e6cf;background:#263d31;border:1px solid #6c987e;padding:10px;font:inherit;cursor:pointer;text-decoration:none}button{margin-left:12px}table{border-collapse:collapse;margin:18px 0;width:100%}td,th{text-align:left;border-bottom:1px solid #30493c;padding:8px}#playback{padding:16px;border:1px solid #6c987e;background:#18241e}small{color:#a5b5a8}summary{cursor:pointer;margin-top:24px}</style>
+<h1>QEMU / x86-64 Wine console probe</h1><p>Minimal signed Alpine components; experimental console preflight. This page does not host a VST plugin.</p>
+<div id="verdict">Booting the selected isolated guest…</div><table id="cases" hidden><thead><tr><th>Guest block</th><th>Compared samples</th><th>Maximum error</th><th>Result</th></tr></thead><tbody></tbody></table>
+<section id="playback" hidden><strong>Actual Windows x64 plugin output</strong><p id="pcm-description"></p><audio id="audio" controls></audio><a id="download-audio" download="WebRACK-x64-VST3-render.wav">Download float32 WAV</a><button id="download-report">Download execution record</button><p><small>Two seconds of offline polyphonic rendering. Audio starts only when you select Play; initial player volume is 20%. This is not a real-time x64 rack stream.</small></p></section>
+<details open><summary>Guest console and diagnostic trace</summary><pre id="terminal"></pre></details>
+<script>
+window.qemuProbe={transcript:'',errors:[],started:performance.now(),scope:new URLSearchParams(location.search).has('vst')?'Pinned x64 VST3 offline numerical fixture; no streaming':'Minimal Wine console, no VST host',guestMemoryMiB:256,tbSizeMiB:32};
+if(new URLSearchParams(location.search).has('vst')){document.querySelector('h1').textContent='QEMU / x86-64 VST3 offline probe';document.querySelector('p').textContent='Pinned PoCSynth VST3 processor and controller, numerical comparison at 48 kHz. Offline execution only; no real-time playback claim.';}
+let paintTimer=0,previousTail='',audioUrl=null,nextPcmChunk=0;
+const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
+function verdict(){
+ const plain=qemuProbe.transcript.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');
+ const records=Array.from(plain.matchAll(/WR-X64-VST-CASE (\{[^\r\n]*\})/g),match=>JSON.parse(match[1]));qemuProbe.vstCases=records;
+ const body=document.querySelector('#cases tbody');body.replaceChildren();
+ for(const record of records){const row=document.createElement('tr');for(const value of [record.blockFrames,record.comparedSamples,record.maxAbsErrorPico/1e12,record.passed?'PASS':'FAIL']){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}body.append(row);}
+ document.getElementById('cases').hidden=records.length===0;
+ if(records.length){const passed=records.filter(record=>record.passed).length;document.getElementById('verdict').textContent=`${passed}/${records.length} offline numerical cases passed. ${qemuProbe.pcm?.referenceMatches?'Returned PCM matches the native reference.':qemuProbe.pcm?'Returned PCM differs from the selected reference.':qemuProbe.pcmError||'Receiving rendered PCM…'}`;}
+ else if(qemuProbe.error)document.getElementById('verdict').textContent=qemuProbe.error;
+}
+function wave(pcm){
+ const header=new ArrayBuffer(58),v=new DataView(header),s=(at,text)=>{for(let i=0;i<text.length;i++)v.setUint8(at+i,text.charCodeAt(i));};
+ s(0,'RIFF');v.setUint32(4,pcm.byteLength+50,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,18,true);v.setUint16(20,3,true);v.setUint16(22,2,true);v.setUint32(24,48000,true);v.setUint32(28,384000,true);v.setUint16(32,8,true);v.setUint16(34,32,true);v.setUint16(36,0,true);s(38,'fact');v.setUint32(42,4,true);v.setUint32(46,pcm.byteLength/8,true);s(50,'data');v.setUint32(54,pcm.byteLength,true);
+ return new Blob([header,pcm],{type:'audio/wav'});
+}
+async function decodePCM(){
+ if(qemuProbe.pcmDecodeStarted)return;qemuProbe.pcmDecodeStarted=true;
+ try{
+  const match=qemuProbe.transcript.match(/WR-X64-PCM-BEGIN\r?\n([\s\S]*?)WR-X64-PCM-END/);if(!match)throw Error('PCM transfer framing is incomplete');
+  const framed=match[1].replace(/^WR-X64-PCM-CHUNK:\d+\r?$/gm,'');if(framed.includes('WR-X64-PCM-ERROR'))throw Error('Guest PCM acknowledgement failed');
+  const encoded=framed.replace(/\s/g,'');if(encoded.length>1400000)throw Error('Compressed PCM exceeds capture limit');
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const reader=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();const chunks=[];let bytes=0;
+  for(;;){const {value,done}=await reader.read();if(done)break;bytes+=value.length;if(bytes>2000000){await reader.cancel();throw Error('Decoded PCM exceeds capture limit');}chunks.push(value);}
+  if(bytes!==768000)throw Error('Expected exactly 96,000 stereo float32 frames');const pcm=new Uint8Array(bytes);let at=0;for(const chunk of chunks){pcm.set(chunk,at);at+=chunk.length;}
+  const digest=hex(await crypto.subtle.digest('SHA-256',pcm)),reference=qemuProbe.imageReceipt?.vstBuild?.nativeReferences?.find(r=>r.blockFrames===256);
+  const view=new DataView(pcm.buffer);let peak=0,nonfinite=0;for(let i=0;i<bytes;i+=4){const value=view.getFloat32(i,true);if(!Number.isFinite(value))nonfinite++;else peak=Math.max(peak,Math.abs(value));}
+  qemuProbe.pcm={bytes,frames:bytes/8,sampleRate:48000,channels:2,sha256:digest,referenceSha256:reference?.sha256,referenceMatches:digest===reference?.sha256,peak,nonfinite};
+  if(nonfinite)throw Error('Rendered PCM contains non-finite values');
+  audioUrl=URL.createObjectURL(wave(pcm));const audio=document.getElementById('audio');audio.src=audioUrl;audio.volume=.2;document.getElementById('download-audio').href=audioUrl;
+  document.getElementById('pcm-description').textContent=`96,000 stereo frames · 48 kHz · peak ${peak.toFixed(6)} · SHA-256 ${digest}`;document.getElementById('playback').hidden=false;
+ }catch(error){qemuProbe.pcmError=error.message;}
+ verdict();
+}
+document.getElementById('download-report').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(qemuProbe,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='WebRACK-x64-execution.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+window.addEventListener('pagehide',()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);});
+function output(bytes){
+ const s=new TextDecoder().decode(new Uint8Array(bytes));if(qemuProbe.transcript.length+s.length>2000000){qemuProbe.error='Console capture exceeded 2 MB';verdict();return;}qemuProbe.transcript+=s;const scan=previousTail+s;previousTail=scan.slice(-80);
+ for(const [key,token] of [['vstProcessStartMs','WR-X64-VST-WALL-BEGIN'],['vstProcessEndMs','WR-X64-VST-WALL-END'],['pcmTransferStartMs','WR-X64-PCM-BEGIN'],['pcmTransferEndMs','WR-X64-PCM-END']])if(qemuProbe[key]===undefined&&scan.includes(token))qemuProbe[key]=performance.now();
+ for(const match of scan.matchAll(/WR-X64-PCM-CHUNK:(\d+)\r?\n/g)){const n=Number(match[1]);if(n===nextPcmChunk){terminalSend('WR-NEXT:'+n+'\n');qemuProbe.pcmChunks=++nextPcmChunk;}}
+ if(!paintTimer)paintTimer=setTimeout(()=>{
+  const start=qemuProbe.transcript.indexOf('WR-X64-PCM-BEGIN'),end=qemuProbe.transcript.indexOf('WR-X64-PCM-END');
+  document.getElementById('terminal').textContent=start<0?qemuProbe.transcript.slice(-24000):qemuProbe.transcript.slice(0,start).slice(-20000)+'\n[Actual PCM payload retained in the execution record; '+(qemuProbe.pcmChunks||0)+' chunks acknowledged]\n'+(end<0?'':qemuProbe.transcript.slice(end));
+  if(start>=0&&end<0){const cases=qemuProbe.vstCases||[];document.getElementById('verdict').textContent=cases.filter(c=>c.passed).length+'/'+cases.length+' offline numerical cases passed. Receiving actual PCM: '+(qemuProbe.pcmChunks||0)+' chunks acknowledged.';}
+  paintTimer=0;
+ },100);
+ if(scan.includes('WR-X64-PCM-END'))void decodePCM();
+ if(scan.includes('WR-X64-PCM-BEGIN'))verdict();
+ if(scan.includes('WR-WINE-PROBE-END'))verdict();
+}
+const callbacks=new Set(),signals=new Set(),input=[];
+function subscription(set,fn){set.add(fn);return {dispose:()=>set.delete(fn)}}
+window.terminalSend=text=>{for(const c of new TextEncoder().encode(text))input.push(c);for(const fn of [...callbacks])fn();};
+window.Module={
+ pty:{get readable(){return input.length>0},writable:true,read:n=>input.splice(0,n),write:output,onReadable:fn=>subscription(callbacks,fn),onSignal:fn=>subscription(signals,fn),ioctl:(op,arg)=>op==='TIOCGWINSZ'?[100,40]:op==='TCGETS'?{iflag:0,oflag:0,cflag:0,lflag:0,cc:Array(32).fill(0)}:0},
+ arguments:['-nographic','-M','pc','-m','256M','-accel','tcg,tb-size=32','-L','/pack-rom/','-nic','none','-kernel','/pack-kernel/vmlinuz-virt','-initrd','/webrack-wine-initramfs.gz','-append','console=ttyS0 rdinit=/webrack-wine-init noapic'],
+ locateFile:path=>'/optional/qemu-alpine/'+path,mainScriptUrlOrBlob:'/optional/qemu-alpine/out.js',
+ preRun:[()=>{Module.addRunDependency('webrack-wine-image');Promise.all([fetch('/optional/qemu-alpine/webrack-wine-initramfs.gz').then(r=>{if(!r.ok)throw Error('Wine ramdisk is missing');return r.arrayBuffer();}),fetch('/optional/qemu-alpine/webrack-wine-receipt.json').then(r=>{if(!r.ok)throw Error('Wine build receipt is missing');return r.json();})]).then(async([b,receipt])=>{if(hex(await crypto.subtle.digest('SHA-256',b))!==receipt.initramfsSha256)throw Error('Wine ramdisk does not match its build receipt');qemuProbe.imageReceipt=receipt;qemuProbe.imageIdentityVerified=true;Module.FS_createDataFile('/','webrack-wine-initramfs.gz',new Uint8Array(b),true,true);Module.removeRunDependency('webrack-wine-image');}).catch(e=>{qemuProbe.error=e.message;verdict();Module.removeRunDependency('webrack-wine-image');});}],
+ print:s=>{qemuProbe.transcript+='\n'+s;},printErr:s=>{qemuProbe.errors.push(s);},
+ onAbort:s=>{qemuProbe.error=String(s)},
+ onRuntimeInitialized:()=>{const tty=Module.TTY;const poll=tty.stream_ops.poll;tty.stream_ops.poll=(stream,timeout)=>Module.pty.readable?poll(stream,timeout):4;qemuProbe.pollAdapterInstalled=true;}
+};
+</script>
+<script src="/optional/qemu-alpine/load-kernel.js"></script><script src="/optional/qemu-alpine/load-rom.js"></script>
+<script type="module">
+try{if(!crossOriginIsolated||typeof SharedArrayBuffer!=='function')throw Error('Use the isolated localhost server: COOP/COEP and SharedArrayBuffer are required.');const {default:init}=await import('/optional/qemu-alpine/out.js');window.qemuInstance=await init(Module);qemuProbe.moduleReadyMs=performance.now()-qemuProbe.started;qemuProbe.wasmMemoryBytes=qemuInstance.HEAPU8?.byteLength;}catch(e){qemuProbe.error=e.message;document.getElementById('terminal').textContent=e.stack;verdict();}
+</script>

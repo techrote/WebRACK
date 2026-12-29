@@ -1,0 +1,61 @@
+{
+  "evaluatedAtUTC": "2026-12-11T17:23:22.781347+00:00",
+  "sourceCommit": "f0098b5f7335c30e65b45161ce0de66c63b0ce84",
+  "sourceFilesSha256": {
+    "src/audio.js": "969c2b1c5048d438deb340429da6c8490a5c990703122c4ff7fbe3fe460f3493",
+    "src/visualizer.js": "84939844530bec27bdf697acb880889f39c9c57f5f352acc327eb2469c2ffb71",
+    "src/graph.js": "c0ff4b28f055fe402a06e87b22cdee9021c44167453258ce322f40303f885603",
+    "src/dsp/core.js": "cf45e1e0fa82a4173320eaef990414b051d813391630c228548b80651a213a33"
+  },
+  "pageErrors": [],
+  "scope": "Actual browser reference audio and analyser; no physical output qualification",
+  "passed": true,
+  "browserVersion": "159.0.8154.59",
+  "results": {
+    "reverb": {
+      "rebuilds": 1,
+      "oldLength": 85200,
+      "newLength": 102000,
+      "expectedLength": 102000,
+      "config": {
+        "size": 0.69,
+        "damping": 0.39
+      },
+      "difference": 6.279227182501927,
+      "retiring": 0
+    },
+    "voiceBound": 16,
+    "releasedVoices": 0,
+    "cleanup": {
+      "alive": false,
+      "retiring": 0,
+      "voices": 0,
+      "rebuilds": 1
+    },
+    "unsupported": {
+      "types": [
+        "fx05"
+      ],
+      "warnings": [
+        "fx05 requires AudioWorklet and remains silent in Web Audio reference mode."
+      ],
+      "peak": 0,
+      "sourceVoices": 1
+    },
+    "visualizer": {
+      "waveform": {
+        "peak": 0.10000000149011612,
+        "rms": 0.07082413326583435,
+        "db": -19.99999987057016,
+        "sampleRate": 48000,
+        "mode": "waveform"
+      },
+      "spectrum": {
+        "mode": "spectrum",
+        "peakFrequency": 1007.8125
+      },
+      "disposed": true
+    },
+    "errors": []
+  }
+}

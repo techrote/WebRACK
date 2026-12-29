@@ -1,0 +1,10 @@
+{
+  "web/index.html": "7cb4a00d41e3015c8cbc0503394c9c1131c76ec8d0c1e5d30a022050d1ed7af5",
+  "web/app.js": "74279ed88d3c60a23f9f55fe24f72e32065db97f611f33b236234c7a50cdabf4",
+  "web/realtime.html": "45b0cc7f731b186c2dd2b5df07c3afecb4d2b2eed27502b502408586098f069f",
+  "web/realtime.js": "a9feb60ace6197c5e2310898070cd3b595150fde75a3cb051160d2399d37fd03",
+  "web/realtime-worklet.js": "ea2b0db0362eb6dfd8b5617242f9862aef0ab79265f309004a29084fd90aa682",
+  "web/bench-worker.js": "2104bc9f9f2d9c53243b16994b2f59723bc84ae717e29b4a9c557b065bb3210b",
+  "web/vstbridge.js": "21e8b8a0b537f9b983edd3950f705150247a4fe13d91b31e64d113d82a578b42",
+  "web/vstbridge-abi.js": "4d33d9b6f02b52dd814810ebd5c2b9406bb1a471c58c3848c97b8b196547ae7d"
+}

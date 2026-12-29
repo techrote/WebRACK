@@ -1,0 +1,21 @@
+{
+  "sourceLog": "qemu-apic-failure.log",
+  "recordedEvents": [
+    {
+      "elapsed": 2.0,
+      "tail": "",
+      "errors": []
+    },
+    {
+      "elapsed": 22.4,
+      "tail": "'noapic' option.\r\n[    0.000000] CPU: 0 UID: 0 PID: 0 Comm: swapper/0 Not tainted 6.12.43-0-virt #1-Alpine\r\n[    0.000000] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS rel-1.16.3-0-ga6ed6b701f0a-prebuilt.qemu.org 04/01/2014\r\n[    0.000000] Call Trace:\r\n[    0.000000]  <TASK>\r\n[    0.000000]  dump_stack_lvl+0x5d/0x90\r\n[    0.000000]  panic+0x113/0x2d6\r\n[    0.000000]  setup_IO_APIC+0xbe4/0xd00\r\n[    0.000000]  ? _raw_spin_unlock_irqrestore+0x1c/0x50\r\n[    0.000000]  ? clear_IO_APIC_pin+0x120/0x1f0\r\n[    0.000000]  apic_intr_mode_init+0x1b9/0x1e0\r\n[    0.000000]  x86_late_time_init+0x3e/0xa0\r\n[    0.000000]  start_kernel+0x651/0x6f0\r\n[    0.000000]  x86_64_start_reservations+0x24/0x30\r\n[    0.000000]  x86_64_start_kernel+0x75/0x80\r\n[    0.000000]  common_startup_64+0x13b/0x148\r\n[    0.000000]  </TASK>\r\n[    0.000000] ---[ end Kernel panic - not syncing: IO-APIC + timer doesn't work!  Boot with apic=debug and send a report.  Then try booting with the 'noapic' option. ]---\r\n",
+      "errors": []
+    },
+    {
+      "elapsed": 42.6,
+      "tail": "'noapic' option.\r\n[    0.000000] CPU: 0 UID: 0 PID: 0 Comm: swapper/0 Not tainted 6.12.43-0-virt #1-Alpine\r\n[    0.000000] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS rel-1.16.3-0-ga6ed6b701f0a-prebuilt.qemu.org 04/01/2014\r\n[    0.000000] Call Trace:\r\n[    0.000000]  <TASK>\r\n[    0.000000]  dump_stack_lvl+0x5d/0x90\r\n[    0.000000]  panic+0x113/0x2d6\r\n[    0.000000]  setup_IO_APIC+0xbe4/0xd00\r\n[    0.000000]  ? _raw_spin_unlock_irqrestore+0x1c/0x50\r\n[    0.000000]  ? clear_IO_APIC_pin+0x120/0x1f0\r\n[    0.000000]  apic_intr_mode_init+0x1b9/0x1e0\r\n[    0.000000]  x86_late_time_init+0x3e/0xa0\r\n[    0.000000]  start_kernel+0x651/0x6f0\r\n[    0.000000]  x86_64_start_reservations+0x24/0x30\r\n[    0.000000]  x86_64_start_kernel+0x75/0x80\r\n[    0.000000]  common_startup_64+0x13b/0x148\r\n[    0.000000]  </TASK>\r\n[    0.000000] ---[ end Kernel panic - not syncing: IO-APIC + timer doesn't work!  Boot with apic=debug and send a report.  Then try booting with the 'noapic' option. ]---\r\n",
+      "errors": []
+    }
+  ],
+  "note": "Partial discovery run; not a passing qualification record."
+}

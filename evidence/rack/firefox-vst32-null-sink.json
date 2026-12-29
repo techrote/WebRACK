@@ -1,0 +1,27 @@
+{
+  "evaluatedAtUTC": "2026-12-11T18:11:24.751570+00:00",
+  "scope": "Private software audio sink; no physical output, listening or end-to-end latency qualification",
+  "sink": {
+    "name": "webrack_null",
+    "sampleRate": 48000,
+    "channels": 2,
+    "transport": "native TCP on 127.0.0.1"
+  },
+  "globalAudioConfigurationChanged": false,
+  "passed": true,
+  "serverListening": true,
+  "commandSeconds": 156.0531465819986,
+  "commandExitCode": 0,
+  "serverTerminated": true,
+  "serverObservations": [
+    "I: [pulseaudio] core-util.c: Failed to acquire high-priority scheduling: Input/output error",
+    "I: [pulseaudio] sink.c: Created sink 0 \"webrack_null\" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right",
+    "I: [pulseaudio] source.c: Created source 0 \"webrack_null.monitor\" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right",
+    "I: [null-sink] util.c: Failed to acquire real-time scheduling: Input/output error",
+    "I: [pulseaudio] module.c: Loaded \"module-null-sink\" (index: #0; argument: \"sink_name=webrack_null rate=48000 channels=2\").",
+    "I: [pulseaudio] module.c: Loaded \"module-native-protocol-tcp\" (index: #1; argument: \"listen=127.0.0.1 port=54701 auth-anonymous=1\").",
+    "I: [pulseaudio] main.c: Daemon startup complete.",
+    "I: [pulseaudio] sink-input.c: Created input 0 \"WebRACK / Binary Lab\" on webrack_null with sample spec float32le 2ch 48000Hz and channel map front-left,front-right",
+    "I: [pulseaudio] main.c: Daemon terminated."
+  ]
+}

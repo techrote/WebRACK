@@ -1,0 +1,258 @@
+﻿2026-12-11T17:58:45.0296231Z Current runner version: '2.338.2'
+2026-12-11T17:58:45.0334803Z ##[group]Runner Image Provisioner
+2026-12-11T17:58:45.0336013Z Hosted Compute Agent
+2026-12-11T17:58:45.0337214Z Version: 20261207.648
+2026-12-11T17:58:45.0338129Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-11T17:58:45.0339162Z Build Date: 2026-12-07T12:11:09Z
+2026-12-11T17:58:45.0340217Z Worker ID: {c207ef90-38d8-4d57-8303-24018ae9975c}
+2026-12-11T17:58:45.0341297Z Region: centralus
+2026-12-11T17:58:45.0342084Z Cloud: Azure
+2026-12-11T17:58:45.0342795Z ##[endgroup]
+2026-12-11T17:58:45.0344766Z ##[group]Operating System
+2026-12-11T17:58:45.0345644Z Microsoft Windows Server 2025
+2026-12-11T17:58:45.0346610Z 10.0.26100
+2026-12-11T17:58:45.0347348Z Datacenter
+2026-12-11T17:58:45.0348886Z ##[endgroup]
+2026-12-11T17:58:45.0349726Z ##[group]Runner Image
+2026-12-11T17:58:45.0350559Z Image: windows-2025-vs2026
+2026-12-11T17:58:45.0351323Z Version: 20261207.335.1
+2026-12-11T17:58:45.0353637Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+2026-12-11T17:58:45.0356242Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+2026-12-11T17:58:45.0357626Z ##[endgroup]
+2026-12-11T17:58:45.0359183Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T17:58:45.0362757Z Contents: read
+2026-12-11T17:58:45.0363658Z Metadata: read
+2026-12-11T17:58:45.0364394Z ##[endgroup]
+2026-12-11T17:58:45.0367438Z Secret source: Actions
+2026-12-11T17:58:45.0369207Z Cache mode: write
+2026-12-11T17:58:45.0370484Z Prepare workflow directory
+2026-12-11T17:58:45.0724473Z Prepare all required actions
+2026-12-11T17:58:45.0820637Z Getting action download info
+2026-12-11T17:58:45.4315492Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-11T17:58:45.5339625Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-11T17:58:45.7228440Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-11T17:58:46.1637896Z Complete job name: windows-optional-runtime
+2026-12-11T17:58:46.4129239Z ##[group]Run actions/checkout@v4
+2026-12-11T17:58:46.4132345Z with:
+2026-12-11T17:58:46.4133611Z   repository: techrote/WebRACK
+2026-12-11T17:58:46.4146873Z   token: ***
+2026-12-11T17:58:46.4148432Z   ssh-strict: true
+2026-12-11T17:58:46.4149653Z   ssh-user: git
+2026-12-11T17:58:46.4150771Z   persist-credentials: true
+2026-12-11T17:58:46.4152067Z   clean: true
+2026-12-11T17:58:46.4153260Z   sparse-checkout-cone-mode: true
+2026-12-11T17:58:46.4154619Z   fetch-depth: 1
+2026-12-11T17:58:46.4155752Z   fetch-tags: false
+2026-12-11T17:58:46.4157074Z   show-progress: true
+2026-12-11T17:58:46.4158282Z   lfs: false
+2026-12-11T17:58:46.4159394Z   submodules: false
+2026-12-11T17:58:46.4161465Z   set-safe-directory: true
+2026-12-11T17:58:46.4163160Z   allow-unsafe-pr-checkout: false
+2026-12-11T17:58:46.4165150Z ##[endgroup]
+2026-12-11T17:58:46.5883209Z Syncing repository: techrote/WebRACK
+2026-12-11T17:58:46.5885771Z ##[group]Getting Git version info
+2026-12-11T17:58:46.5887084Z Working directory is 'D:\a\WebRACK\WebRACK'
+2026-12-11T17:58:46.6662938Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-11T17:58:47.0099279Z git version 2.56.1.windows.2
+2026-12-11T17:58:47.0151066Z ##[endgroup]
+2026-12-11T17:58:47.0173411Z Temporarily overriding HOME='D:\a\_temp\6c5cb69e-2157-40ae-95ee-9d441782838b' before making global git config changes
+2026-12-11T17:58:47.0175699Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T17:58:47.0183818Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\WebRACK\WebRACK
+2026-12-11T17:58:47.1131485Z Deleting the contents of 'D:\a\WebRACK\WebRACK'
+2026-12-11T17:58:47.1138833Z ##[group]Initializing the repository
+2026-12-11T17:58:47.1149179Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\WebRACK\WebRACK
+2026-12-11T17:58:47.1916446Z Initialized empty Git repository in D:/a/WebRACK/WebRACK/.git/
+2026-12-11T17:58:47.2002199Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/techrote/WebRACK
+2026-12-11T17:58:47.2702531Z ##[endgroup]
+2026-12-11T17:58:47.2704558Z ##[group]Disabling automatic garbage collection
+2026-12-11T17:58:47.2712820Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-11T17:58:47.3138762Z ##[endgroup]
+2026-12-11T17:58:47.3140170Z ##[group]Setting up auth
+2026-12-11T17:58:47.3151338Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T17:58:47.3586843Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-11T17:58:48.7680433Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T17:58:48.8091779Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-11T17:58:49.4453778Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T17:58:49.4886877Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-11T17:58:50.1513167Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-11T17:58:50.1986766Z ##[endgroup]
+2026-12-11T17:58:50.1987820Z ##[group]Fetching the repository
+2026-12-11T17:58:50.2005092Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f7508a746d78a6f9d430b8f4041784313b39f54a:refs/remotes/origin/integration/heterogeneous-audio-renaissance-001
+2026-12-11T17:58:55.1951403Z From https://github.com/techrote/WebRACK
+2026-12-11T17:58:55.1953403Z  * [new ref]         f7508a746d78a6f9d430b8f4041784313b39f54a -> origin/integration/heterogeneous-audio-renaissance-001
+2026-12-11T17:58:55.2000257Z ##[endgroup]
+2026-12-11T17:58:55.2001251Z ##[group]Determining the checkout info
+2026-12-11T17:58:55.2002894Z ##[endgroup]
+2026-12-11T17:58:55.2013931Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-11T17:58:55.2558251Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-11T17:58:55.3008673Z ##[group]Checking out the ref
+2026-12-11T17:58:55.3040132Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B integration/heterogeneous-audio-renaissance-001 refs/remotes/origin/integration/heterogeneous-audio-renaissance-001
+2026-12-11T17:58:55.6410249Z Switched to a new branch 'integration/heterogeneous-audio-renaissance-001'
+2026-12-11T17:58:55.6492804Z branch 'integration/heterogeneous-audio-renaissance-001' set up to track 'origin/integration/heterogeneous-audio-renaissance-001'.
+2026-12-11T17:58:55.6574005Z ##[endgroup]
+2026-12-11T17:58:55.7075470Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-11T17:58:55.7429889Z f7508a746d78a6f9d430b8f4041784313b39f54a
+2026-12-11T17:58:55.7948226Z ##[group]Run actions/setup-python@v5
+2026-12-11T17:58:55.7948775Z with:
+2026-12-11T17:58:55.7949541Z   python-version: 3.12
+2026-12-11T17:58:55.7949901Z   check-latest: false
+2026-12-11T17:58:55.7952706Z   token: ***
+2026-12-11T17:58:55.7953044Z   update-environment: true
+2026-12-11T17:58:55.7953389Z   allow-prereleases: false
+2026-12-11T17:58:55.7953815Z   freethreaded: false
+2026-12-11T17:58:55.7954259Z ##[endgroup]
+2026-12-11T17:58:55.9604490Z ##[group]Installed versions
+2026-12-11T17:58:55.9804310Z (node:1556) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T17:58:55.9805157Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T17:58:55.9806505Z Successfully set up CPython (3.12.10)
+2026-12-11T17:58:55.9807562Z ##[endgroup]
+2026-12-11T17:58:56.0136518Z ##[group]Run python -m pip install playwright==1.62.0
+2026-12-11T17:58:56.0137277Z [36;1mpython -m pip install playwright==1.62.0[0m
+2026-12-11T17:58:56.0137804Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-11T17:58:56.0138248Z [36;1mpython -m playwright install chromium[0m
+2026-12-11T17:58:56.0138637Z [36;1mexit $LASTEXITCODE[0m
+2026-12-11T17:58:56.0574130Z shell: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command ". '{0}'"
+2026-12-11T17:58:56.0574702Z env:
+2026-12-11T17:58:56.0575079Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:58:56.0575681Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-11T17:58:56.0576212Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:58:56.0576687Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:58:56.0577327Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:58:56.0577722Z ##[endgroup]
+2026-12-11T17:59:08.1733722Z Collecting playwright==1.62.0
+2026-12-11T17:59:08.4482040Z   Downloading playwright-1.62.0-py3-none-win_amd64.whl.metadata (3.3 kB)
+2026-12-11T17:59:08.6913760Z Collecting pyee<14,>=13 (from playwright==1.62.0)
+2026-12-11T17:59:08.7105416Z   Downloading pyee-13.0.1-py3-none-any.whl.metadata (3.0 kB)
+2026-12-11T17:59:08.9354977Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.62.0)
+2026-12-11T17:59:08.9537327Z   Downloading greenlet-3.5.6-cp312-cp312-win_amd64.whl.metadata (3.9 kB)
+2026-12-11T17:59:09.0210672Z Collecting typing-extensions (from pyee<14,>=13->playwright==1.62.0)
+2026-12-11T17:59:09.0522218Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-11T17:59:09.0915072Z Downloading playwright-1.62.0-py3-none-win_amd64.whl (38.2 MB)
+2026-12-11T17:59:10.0976043Z    ---------------------------------------- 38.2/38.2 MB 40.5 MB/s  0:00:01
+2026-12-11T17:59:10.1195074Z Downloading greenlet-3.5.6-cp312-cp312-win_amd64.whl (324 kB)
+2026-12-11T17:59:10.1582582Z Downloading pyee-13.0.1-py3-none-any.whl (15 kB)
+2026-12-11T17:59:10.1939334Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-11T17:59:11.0562524Z Installing collected packages: typing-extensions, greenlet, pyee, playwright
+2026-12-11T17:59:13.1461069Z 
+2026-12-11T17:59:13.1479948Z Successfully installed greenlet-3.5.6 playwright-1.62.0 pyee-13.0.1 typing-extensions-4.16.0
+2026-12-11T17:59:13.1494838Z 
+2026-12-11T17:59:13.1497333Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-11T17:59:13.1498171Z [notice] To update, run: python.exe -m pip install --upgrade pip
+2026-12-11T17:59:13.7004537Z Downloading Chrome for Testing 151.0.7922.34 (playwright chromium v1234)[2m from https://cdn.playwright.dev/builds/cft/151.0.7922.34/win64/chrome-win64.zip[22m
+2026-12-11T17:59:14.2430932Z |                                                                                |   0% of 191.8 MiB
+2026-12-11T17:59:14.4693592Z |■■■■■■■■                                                                        |  10% of 191.8 MiB
+2026-12-11T17:59:14.8728470Z |■■■■■■■■■■■■■■■■                                                                |  20% of 191.8 MiB
+2026-12-11T17:59:15.1015539Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 191.8 MiB
+2026-12-11T17:59:15.4458953Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 191.8 MiB
+2026-12-11T17:59:15.7010974Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 191.8 MiB
+2026-12-11T17:59:16.0765397Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 191.8 MiB
+2026-12-11T17:59:16.3258997Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 191.8 MiB
+2026-12-11T17:59:16.5192669Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 191.8 MiB
+2026-12-11T17:59:16.7077460Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 191.8 MiB
+2026-12-11T17:59:17.0509985Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 191.8 MiB
+2026-12-11T17:59:23.8235587Z Chrome for Testing 151.0.7922.34 (playwright chromium v1234) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\chromium-1234
+2026-12-11T17:59:23.8244083Z Downloading FFmpeg (playwright ffmpeg v1011)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-win64.zip[22m
+2026-12-11T17:59:24.3791242Z |                                                                                |   1% of 1.3 MiB
+2026-12-11T17:59:24.3984841Z |■■■■■■■■                                                                        |  10% of 1.3 MiB
+2026-12-11T17:59:24.4114877Z |■■■■■■■■■■■■■■■■                                                                |  20% of 1.3 MiB
+2026-12-11T17:59:24.4205335Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.3 MiB
+2026-12-11T17:59:24.4245916Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.3 MiB
+2026-12-11T17:59:24.4299425Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 1.3 MiB
+2026-12-11T17:59:24.4333181Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.3 MiB
+2026-12-11T17:59:24.4368059Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.3 MiB
+2026-12-11T17:59:24.4395256Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.3 MiB
+2026-12-11T17:59:24.4419247Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.3 MiB
+2026-12-11T17:59:24.4447491Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.3 MiB
+2026-12-11T17:59:24.6305155Z FFmpeg (playwright ffmpeg v1011) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\ffmpeg-1011
+2026-12-11T17:59:24.6314849Z Downloading Chrome Headless Shell 151.0.7922.34 (playwright chromium-headless-shell v1234)[2m from https://cdn.playwright.dev/builds/cft/151.0.7922.34/win64/chrome-headless-shell-win64.zip[22m
+2026-12-11T17:59:25.1295209Z |                                                                                |   0% of 114.5 MiB
+2026-12-11T17:59:25.3499535Z |■■■■■■■■                                                                        |  10% of 114.5 MiB
+2026-12-11T17:59:25.4344224Z |■■■■■■■■■■■■■■■■                                                                |  20% of 114.5 MiB
+2026-12-11T17:59:25.5157060Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 114.5 MiB
+2026-12-11T17:59:25.6199986Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 114.5 MiB
+2026-12-11T17:59:25.7033433Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 114.5 MiB
+2026-12-11T17:59:25.7912504Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 114.5 MiB
+2026-12-11T17:59:25.9245199Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 114.5 MiB
+2026-12-11T17:59:26.0249433Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 114.5 MiB
+2026-12-11T17:59:26.1484361Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 114.5 MiB
+2026-12-11T17:59:26.2660371Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.5 MiB
+2026-12-11T17:59:31.2316076Z Chrome Headless Shell 151.0.7922.34 (playwright chromium-headless-shell v1234) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\chromium_headless_shell-1234
+2026-12-11T17:59:31.2325188Z Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+2026-12-11T17:59:31.7334016Z |■■■■■■■■                                                                        |  12% of 0.1 MiB
+2026-12-11T17:59:31.7335149Z |■■■■■■■■■■■■■■■■                                                                |  25% of 0.1 MiB
+2026-12-11T17:59:31.7351602Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  38% of 0.1 MiB
+2026-12-11T17:59:31.7436206Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 0.1 MiB
+2026-12-11T17:59:31.7462880Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 0.1 MiB
+2026-12-11T17:59:31.7499488Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  89% of 0.1 MiB
+2026-12-11T17:59:31.7512307Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+2026-12-11T17:59:31.7831131Z Winldd (playwright winldd v1007) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\winldd-1007
+2026-12-11T17:59:31.8931292Z ##[group]Run python .\test\test_process_runner.py
+2026-12-11T17:59:31.8931987Z [36;1mpython .\test\test_process_runner.py[0m
+2026-12-11T17:59:31.8932521Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-11T17:59:31.8933472Z [36;1m& "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\tools\qualify-windows-optional.ps1 -PlaybackSeconds 5[0m
+2026-12-11T17:59:31.8934265Z [36;1mexit $LASTEXITCODE[0m
+2026-12-11T17:59:31.9002978Z shell: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command ". '{0}'"
+2026-12-11T17:59:31.9003564Z env:
+2026-12-11T17:59:31.9004000Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:59:31.9004562Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-11T17:59:31.9005199Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:59:31.9005805Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:59:31.9006380Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T17:59:31.9006802Z ##[endgroup]
+2026-12-11T17:59:34.9832160Z ...
+2026-12-11T17:59:34.9832791Z ----------------------------------------------------------------------
+2026-12-11T17:59:34.9833393Z Ran 3 tests in 2.637s
+2026-12-11T17:59:34.9833613Z 
+2026-12-11T17:59:34.9833762Z OK
+2026-12-11T17:59:38.5086081Z Windows optional gate: installing-runtime at 2.81 s
+2026-12-11T17:59:44.7468780Z Windows optional gate: starting-server at 9.07 s
+2026-12-11T18:18:55.5695030Z ##[error]The operation was canceled.
+2026-12-11T18:18:55.8919121Z ##[group]Run actions/upload-artifact@v4
+2026-12-11T18:18:55.8920320Z with:
+2026-12-11T18:18:55.8920939Z   name: windows-optional-vst32-f7508a746d78a6f9d430b8f4041784313b39f54a
+2026-12-11T18:18:55.8921675Z   retention-days: 14
+2026-12-11T18:18:55.8922108Z   if-no-files-found: warn
+2026-12-11T18:18:55.8922941Z   path: evidence/ci-windows-optional/*.json
+evidence/ci-windows-optional/*.png
+
+2026-12-11T18:18:55.8923623Z   compression-level: 6
+2026-12-11T18:18:55.8924031Z   overwrite: false
+2026-12-11T18:18:55.8924462Z   include-hidden-files: false
+2026-12-11T18:18:55.8925190Z env:
+2026-12-11T18:18:55.8926449Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T18:18:55.8927343Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-11T18:18:55.8928864Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T18:18:55.8930343Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T18:18:55.8931251Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-11T18:18:55.8931857Z ##[endgroup]
+2026-12-11T18:18:56.4611034Z (node:7384) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T18:18:56.4612185Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T18:18:56.4716076Z With the provided path, there will be 1 file uploaded
+2026-12-11T18:18:56.4721524Z Artifact name is valid!
+2026-12-11T18:18:56.4723133Z Root directory input is valid!
+2026-12-11T18:18:56.8367196Z Beginning upload of artifact content to blob storage
+2026-12-11T18:18:56.8656951Z (node:7384) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-11T18:18:57.0111824Z Uploaded bytes 1439
+2026-12-11T18:18:57.0512129Z Finished uploading artifact content to blob storage!
+2026-12-11T18:18:57.0512859Z SHA256 digest of uploaded artifact zip is 384435ee3200e93e3f3710078ee3fc4172b9518411e799ee27ac4e427b733a96
+2026-12-11T18:18:57.0514767Z Finalizing artifact upload
+2026-12-11T18:18:57.4053163Z Artifact windows-optional-vst32-f7508a746d78a6f9d430b8f4041784313b39f54a.zip successfully finalized. Artifact ID 16555222320
+2026-12-11T18:18:57.4054504Z Artifact windows-optional-vst32-f7508a746d78a6f9d430b8f4041784313b39f54a has been successfully uploaded! Final size is 1439 bytes. Artifact ID is 16555222320
+2026-12-11T18:18:57.4065082Z Artifact download URL: https://github.com/techrote/WebRACK/actions/runs/48842178533/artifacts/16555222320
+2026-12-11T18:18:57.6231999Z Post job cleanup.
+2026-12-11T18:18:58.0666974Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-11T18:18:58.1036055Z git version 2.56.1.windows.2
+2026-12-11T18:18:58.1109209Z Temporarily overriding HOME='D:\a\_temp\db2b00cd-08a7-4639-84fe-a8c91ffaf2d4' before making global git config changes
+2026-12-11T18:18:58.1110067Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T18:18:58.1120718Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\WebRACK\WebRACK
+2026-12-11T18:18:58.1551775Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T18:18:58.1982866Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-11T18:18:58.8621027Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T18:18:58.8972192Z http.https://github.com/.extraheader
+2026-12-11T18:18:58.9023208Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T18:18:58.9425142Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-11T18:18:59.5212062Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T18:18:59.5613916Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-11T18:19:00.1879246Z Cleaning up orphan processes
+2026-12-11T18:19:00.3262353Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

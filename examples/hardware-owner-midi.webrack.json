@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "name": "Physical MIDI and UAC owner evaluator",
+  "tempo": 108,
+  "steps": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+  "nodes": [
+    {
+      "id": "seq",
+      "type": "sequencer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {"x": 30, "y": 120},
+      "params": {"gate": 0.55, "velocity": 0.55, "transpose": 0},
+      "pattern": [48, null, 55, null, 60, null, 55, null, 50, null, 57, null, 62, null, 57, null]
+    },
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {"x": 780, "y": 120},
+      "params": {"level": 0.3}
+    }
+  ],
+  "edges": [],
+  "automation": []
+}

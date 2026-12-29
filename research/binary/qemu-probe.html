@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>WebRACK QEMU x64 guest probe</title>
+<style>body{background:#101714;color:#b2e6cf;font:14px monospace;margin:28px}pre{white-space:pre-wrap}h1{font-size:22px}button{padding:10px;background:#78ddb4;color:#12251e;border:0}</style>
+<h1>QEMU / x86-64 guest probe</h1><p>Prebuilt pinned Alpine guest. No VST or Wine capability is implied by a successful boot.</p><pre id="terminal"></pre>
+<script>
+window.qemuProbe={transcript:'',errors:[],started:performance.now()};
+const callbacks=new Set(),signals=new Set(),input=[];
+function subscription(set,fn){set.add(fn);return {dispose:()=>set.delete(fn)}}
+window.terminalSend=text=>{for(const c of new TextEncoder().encode(text))input.push(c);for(const fn of [...callbacks])fn();};
+window.Module={
+ pty:{get readable(){return input.length>0},writable:true,read:n=>input.splice(0,n),write:bytes=>{const s=new TextDecoder().decode(new Uint8Array(bytes));qemuProbe.transcript+=s;document.getElementById('terminal').textContent=qemuProbe.transcript.slice(-20000)},onReadable:fn=>subscription(callbacks,fn),onSignal:fn=>subscription(signals,fn),ioctl:(op,arg)=>op==='TIOCGWINSZ'?[100,40]:op==='TCGETS'?{iflag:0,oflag:0,cflag:0,lflag:0,cc:Array(32).fill(0)}:0},
+ arguments:['-nographic','-M','pc','-m','512M','-accel','tcg,tb-size=128','-L','/pack-rom/','-nic','none','-kernel','/pack-kernel/vmlinuz-virt','-initrd','/pack-initramfs/initramfs-virt','-append','console=ttyS0 root=/dev/vda noautodetect hostname=webrack-qemu noapic','-drive','id=test,file=/pack-rootfs/disk-rootfs.img,format=raw,if=none','-device','virtio-blk-pci,drive=test'],
+ locateFile:path=>'/optional/qemu-alpine/'+path,mainScriptUrlOrBlob:'/optional/qemu-alpine/out.js',
+ print:s=>{qemuProbe.transcript+='\n'+s;},printErr:s=>{qemuProbe.errors.push(s);},
+ onAbort:s=>{qemuProbe.error=String(s)},
+ onRuntimeInitialized:()=>{const tty=Module.TTY;const poll=tty.stream_ops.poll;tty.stream_ops.poll=(stream,timeout)=>Module.pty.readable?poll(stream,timeout):4;qemuProbe.pollAdapterInstalled=true;}
+};
+</script>
+<script src="/optional/qemu-alpine/load-rootfs.js"></script><script src="/optional/qemu-alpine/load-kernel.js"></script><script src="/optional/qemu-alpine/load-initramfs.js"></script><script src="/optional/qemu-alpine/load-rom.js"></script>
+<script type="module">
+try{const {default:init}=await import('/optional/qemu-alpine/out.js');window.qemuInstance=await init(Module);qemuProbe.moduleReadyMs=performance.now()-qemuProbe.started;}catch(e){qemuProbe.error=e.message;document.getElementById('terminal').textContent=e.stack;}
+</script>

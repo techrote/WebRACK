@@ -1,0 +1,310 @@
+{
+  "version": 2,
+  "name": "Voltage garden",
+  "tempo": 128,
+  "steps": [
+    48,
+    null,
+    55,
+    60,
+    48,
+    null,
+    58,
+    null,
+    51,
+    null,
+    55,
+    63,
+    46,
+    null,
+    53,
+    null
+  ],
+  "nodes": [
+    {
+      "id": "seq",
+      "type": "sequencer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 60
+      },
+      "params": {
+        "gate": 0.45,
+        "velocity": 0.7,
+        "transpose": 0
+      },
+      "pattern": [
+        36,
+        36,
+        null,
+        48,
+        39,
+        null,
+        43,
+        46,
+        36,
+        null,
+        48,
+        43,
+        39,
+        46,
+        43,
+        null
+      ]
+    },
+    {
+      "id": "s1",
+      "type": "synth",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 60
+      },
+      "params": {
+        "level": 0.23,
+        "attack": 0.008,
+        "decay": 0.11,
+        "release": 0.06,
+        "wave": 3,
+        "detune": 0
+      }
+    },
+    {
+      "id": "f1",
+      "type": "filter",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 60
+      },
+      "params": {
+        "cutoff": 800,
+        "q": 4.2
+      }
+    },
+    {
+      "id": "drv1",
+      "type": "drive",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 1040,
+        "y": 200
+      },
+      "params": {
+        "amount": 0.35,
+        "mix": 0.6
+      }
+    },
+    {
+      "id": "d1",
+      "type": "delay",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 270
+      },
+      "params": {
+        "time": 0.234,
+        "feedback": 0.44,
+        "mix": 0.28
+      }
+    },
+    {
+      "id": "fm1",
+      "type": "fm",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 270
+      },
+      "params": {
+        "level": 0.08,
+        "ratio": 2,
+        "index": 5,
+        "decay": 0.55
+      },
+      "pattern": [
+        null,
+        null,
+        72,
+        null,
+        null,
+        null,
+        79,
+        null,
+        null,
+        null,
+        75,
+        null,
+        null,
+        null,
+        70,
+        null
+      ]
+    },
+    {
+      "id": "r1",
+      "type": "reverb",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 270
+      },
+      "params": {
+        "size": 0.55,
+        "damping": 0.5,
+        "mix": 0.22
+      }
+    },
+    {
+      "id": "mod1",
+      "type": "lfo",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 480
+      },
+      "params": {
+        "rate": 0.53,
+        "depth": 0.2
+      }
+    },
+    {
+      "id": "mix",
+      "type": "mixer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 380,
+        "y": 480
+      },
+      "params": {
+        "level": 0.8,
+        "pan": 0
+      }
+    },
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 700,
+        "y": 480
+      },
+      "params": {
+        "level": 0.3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "seq",
+      "output": "notes",
+      "to": "s1",
+      "input": "notes",
+      "kind": "midi"
+    },
+    {
+      "from": "s1",
+      "output": "out",
+      "to": "f1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "d1",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "fm1",
+      "output": "out",
+      "to": "r1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "r1",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "mix",
+      "output": "out",
+      "to": "out",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "mod1",
+      "output": "out",
+      "to": "f1",
+      "input": "cv:cutoff",
+      "kind": "cv"
+    },
+    {
+      "from": "f1",
+      "output": "out",
+      "to": "drv1",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "drv1",
+      "output": "out",
+      "to": "d1",
+      "input": "in",
+      "kind": "audio"
+    }
+  ],
+  "automation": [
+    {
+      "id": "cutoff_motion",
+      "nodeId": "f1",
+      "param": "cutoff",
+      "enabled": true,
+      "values": [
+        400,
+        500,
+        650,
+        1300,
+        600,
+        800,
+        1800,
+        2600,
+        400,
+        500,
+        1400,
+        1000,
+        1800,
+        2600,
+        3200,
+        750
+      ]
+    }
+  ]
+}

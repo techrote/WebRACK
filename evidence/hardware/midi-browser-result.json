@@ -1,0 +1,339 @@
+{
+  "schema": "webrack-event-only-midi-browser/1",
+  "generatedAt": "2026-12-11T18:12:12.036976+00:00",
+  "status": "PASS",
+  "scope": "Actual Chromium UI, sample-indexed AudioWorklet sequencer and clock conversion; injected labelled Web MIDI output, no physical transmission or PCM source",
+  "sourceCommit": "149a4e27a8775d5821fef2df8d170ce3e965d158",
+  "sourceTrackedModifications": [],
+  "sourceFiles": {
+    "src/app.js": "f21d453766d3492277f9dd3000955b7a070099f87672b1e8202de693fdba1512",
+    "src/audio.js": "9474bb6995013f7c44b6a4a4b364594c71d12f1ae4012897547abedab330fb8c",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/dsp/core.js": "a0437d51b5db94daa201fbc112fd47eee91fac110e4a461e817cf727afdc2b44",
+    "src/dsp/worklet.js": "3e82ae71d1e351c3b17835cb44c795cd972fdf3cbe391abc8d1c6143c30e688d",
+    "src/hardware/midi.js": "181e3f403bfbb4b4a751dc380fcd53e9797c4f6dbce7c7ecbf83340b824d919d",
+    "src/hardware/panel.js": "631a1e4626c3c2f23051ef311d77b008fe776cd30c2773ff11e14a44b63dcfb2",
+    "src/runtime/midi-device.js": "6b2ebac6c487469fa5169f4fdabfcdc6dd663ce491c7c727b0f8af4b78bc10b8",
+    "src/runtime/hardware-rack-panel.js": "e3627a66ca64d97de14f7fdfbb7ed0fe65f516146d6e17312c329427cf6ccb24"
+  },
+  "testSha256": "272708b0ea0d2d54d30897ccac63b140328ed75e2b6532d403022c93d809c4c3",
+  "fixtureSha256": "79b61f9af2a2ccc83d6d86f130648c1c8b5df6a3296dcaa0c48bf6c599223bfd",
+  "checks": [
+    "Fixture access enumerates the output without starting audio or creating a live rack device",
+    "Use MIDI output creates a persistent notes-only device and an actual event binding with zero PCM inputs",
+    "The common computer keyboard sends channel-1 note-on and note-off to the selected MIDI rack device",
+    "Actual PULSE events carry future release timestamps; Panic clears queued releases and held notes",
+    "Muting the retained MIDI device suppresses live Note On without deleting its description",
+    "Injected unplug closes the pending output and live binding; replug alone cannot reopen or reactivate it",
+    "Explicit reopen reuses the saved MIDI node; a stale held-key release cannot stop the newer binding's note",
+    "Timing diagnostics expose the actual mapping mode and keep physical response latency explicitly unknown",
+    "Export retains the selected identity without permission handles; Stop clears scheduled MIDI and closes the output",
+    "Reload retains the unavailable MIDI descriptor without requesting permission, opening a port or starting audio"
+  ],
+  "pageErrors": [],
+  "physicalMIDI": "NOT-RUN",
+  "physicalAudio": "NOT-RUN",
+  "audibleListening": "NOT-RUN",
+  "browser": "159.0.8154.59",
+  "pointerTarget": {
+    "x": 440.5625,
+    "y": 957,
+    "tag": "BUTTON",
+    "note": "48"
+  },
+  "adapterDiagnostics": {
+    "status": "connected-unqualified",
+    "generation": 3,
+    "eventGeneration": 10,
+    "output": {
+      "id": "explicit-midi-fixture",
+      "name": "TEST FIXTURE / NOT HARDWARE",
+      "manufacturer": "WebRACK deterministic fixture",
+      "version": "1"
+    },
+    "pendingEvents": 0,
+    "ownedNotes": 0,
+    "maxPending": 256,
+    "maxAheadMs": 1000,
+    "stats": {
+      "messages": 11,
+      "scheduled": 9,
+      "lateEvents": 0,
+      "maxLateMs": 0,
+      "queueDrops": 0,
+      "invalidEvents": 0,
+      "panics": 9,
+      "clearFailures": 0,
+      "sendFailures": 0,
+      "clockFallbacks": 0,
+      "timestampMode": "output-timestamp"
+    },
+    "lastError": "",
+    "channel": 1,
+    "audioConnected": false,
+    "physicalLatencyMs": null,
+    "firmwareIdentity": "not authenticated by Web MIDI"
+  },
+  "exportSha256": "db50a9bca5110ac548c5bc99ba492568004e6c9a1b621f4a9cde14876a0ed2a5",
+  "observations": {
+    "accessCalls": 1,
+    "permissionOptions": [
+      {
+        "sysex": false
+      }
+    ],
+    "opens": 2,
+    "closes": 2,
+    "clears": 11,
+    "pcmSources": 0,
+    "worklets": [
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": []
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": []
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": [
+          "midi_out"
+        ]
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": []
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": [
+          "midi_out"
+        ]
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": []
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": []
+      },
+      {
+        "name": "webrack-dsp",
+        "numberOfInputs": 0,
+        "externalInputs": [],
+        "externalEventIds": [
+          "midi_out"
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 11328,
+        "sampleRate": 48000,
+        "contextTime": 0.232
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 12224,
+        "sampleRate": 48000,
+        "contextTime": 0.25066666666666665
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 12224,
+        "sampleRate": 48000,
+        "contextTime": 0.25066666666666665
+      },
+      {
+        "note": 60,
+        "velocity": 89,
+        "on": true,
+        "frame": 14528,
+        "sampleRate": 48000,
+        "contextTime": 0.312
+      },
+      {
+        "note": 60,
+        "velocity": 0,
+        "on": false,
+        "frame": 20228,
+        "sampleRate": 48000,
+        "contextTime": 0.312
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 26688,
+        "sampleRate": 48000,
+        "contextTime": 0.552
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 32064,
+        "sampleRate": 48000,
+        "contextTime": 0.664
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 64704,
+        "sampleRate": 48000,
+        "contextTime": 1.344
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 69056,
+        "sampleRate": 48000,
+        "contextTime": 1.4346666666666668
+      }
+    ],
+    "messages": [
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 1191.080666666294,
+        "suppliedTimestamp": 1191.080666666294,
+        "sentAt": 1151.5999999996275
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 1209.7336666659216,
+        "suppliedTimestamp": 1209.7336666659216,
+        "sentAt": 1171.0999999996275
+      },
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 1209.7336666659216,
+        "suppliedTimestamp": 1209.7336666659216,
+        "sentAt": 1177.7999999988824
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 1203.7999999988824,
+        "suppliedTimestamp": null,
+        "sentAt": 1203.7999999988824
+      },
+      {
+        "bytes": [
+          144,
+          60,
+          89
+        ],
+        "timestamp": 1257.8746666659217,
+        "suppliedTimestamp": 1257.8746666659217,
+        "sentAt": 1227.2999999988824
+      },
+      {
+        "bytes": [
+          128,
+          60,
+          0
+        ],
+        "timestamp": 1376.6246666659217,
+        "suppliedTimestamp": 1376.6246666659217,
+        "sentAt": 1227.2999999988824
+      },
+      {
+        "bytes": [
+          128,
+          60,
+          0
+        ],
+        "timestamp": 1303.9000000003725,
+        "suppliedTimestamp": null,
+        "sentAt": 1303.9000000003725
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 1511.1769999996275,
+        "suppliedTimestamp": 1511.1769999996275,
+        "sentAt": 1468.4000000003725
+      },
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 1623.0860000003725,
+        "suppliedTimestamp": 1623.0860000003725,
+        "sentAt": 1586.5999999996275
+      },
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 2303.0561666666667,
+        "suppliedTimestamp": 2303.0561666666667,
+        "sentAt": 2265.7999999988824
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 2393.789333332216,
+        "suppliedTimestamp": 2393.789333332216,
+        "sentAt": 2352.5999999996275
+      }
+    ],
+    "physicalCalls": {
+      "serial": 0,
+      "hid": 0,
+      "capture": 0,
+      "output": 0
+    }
+  },
+  "sourceChangedDuringRun": []
+}

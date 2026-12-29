@@ -1,0 +1,101 @@
+{
+  "scope": "Injected binary adapter lifecycle fixture; actual native Web Audio and application UI; no Windows or emulated DSP execution",
+  "evaluatedAtUTC": "2026-12-11T17:45:25.125062+00:00",
+  "sourceCommit": "cf3a4e990a82378a784c6aa48f0d69e36073323b",
+  "sourceFilesSha256": {
+    "src/app.js": "5a3ce40f420c05b10e438e4a57b64d24d05036eeba36a3c2295f140a26732b7d",
+    "src/audio.js": "0082d1ee09734f0d278d6a1adb18036f392bafed41f9740daaea5ed7cc801892",
+    "src/dsp/core.js": "20e3b59f19d46eca87e4bcbdfe1c17ce2140fa97f3aa1119eb6523cae7466277",
+    "src/dsp/worklet.js": "b62f43a7558058443f7c6abd14ba67d787c147f75f2338c81787f33fb5d56798",
+    "src/runtime/plugin-rack-panel.js": "238cac86d09d6f52385bde4bda24491633eb808f94aa9ca2a8bc543f3fb11f6c",
+    "src/runtime/external-devices.js": "fdfbd649330a7b0fe2e5f2df31f34ec517d11b31bcf8ea3893613913e0b94493"
+  },
+  "fixtureSha256": "0b315e8aab2da40d034b97276f9d9efe8de6009ebd58e13b796b3269f3b5da26",
+  "checks": [
+    {
+      "name": "missing runtime requires explicit installation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reopening the idle bay detects a newly installed receipt",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "booting adapter cannot capture state or play test notes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "late cancelled boot cannot overwrite a newer initializing instance",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "newer instance attaches to the actual selected graph",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "staging rejects pattern, automation, preset and layout edits without changing the selected project",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected tempo, name and parameter inputs restore their displayed saved values",
+      "passed": true,
+      "detail": {
+        "tempo": "112",
+        "name": "Copper at midnight",
+        "cutoff": "2200",
+        "preset": "",
+        "pitch": "48",
+        "automation": "2200",
+        "plugin": "0.2",
+        "status": "A rack change is still preparing. This edit was not applied; try it again in a moment.",
+        "panelStatus": "Rack preparation is in progress. This parameter edit was not applied; try again in a moment."
+      }
+    },
+    {
+      "name": "stopped and restarted disabled instrument remains muted in the actual graph",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "parameter failure disposes audio and preserves an explicitly failed saved device",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "late state capture after Stop cannot overwrite saved state or status",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "main Stop fences a late guest boot and leaves controls operable",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "import preserves disabled opaque state without starting an adapter",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no uncaught page errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "pageErrors": [],
+  "browserVersion": "159.0.8154.59",
+  "sourceFilesUnchanged": true,
+  "passed": true,
+  "equivalentCommittedSource": "7507566be9565dc53dbbff49d7481dba46ce92ff",
+  "workingTreeChangesAtStart": [
+    " M src/app.js",
+    " M src/runtime/plugin-rack-panel.js"
+  ],
+  "sourceIdentityNote": "The test preceded the source commit; all captured source-file hashes were subsequently compared exactly with equivalentCommittedSource."
+}

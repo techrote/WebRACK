@@ -1,0 +1,161 @@
+{
+  "evaluatedAtUTC": "2026-12-11T18:17:47.583606+00:00",
+  "sourceCommit": "3c63dbd953c195cbdf2e46bbce83133914625c56",
+  "sourceFilesSha256": {
+    "index.html": "0ecf74f24e9e9196e4f623998df83d1bec7c953579cef0af58e1a4a00b04a253",
+    "style.css": "45f03980889c584340911662823d704bdcd65f8dcff0f804f8877f8dfe1483d0",
+    "src/app.js": "f21d453766d3492277f9dd3000955b7a070099f87672b1e8202de693fdba1512",
+    "src/audio.js": "9474bb6995013f7c44b6a4a4b364594c71d12f1ae4012897547abedab330fb8c"
+  },
+  "scope": "Actual center-pointer interaction and native browser AudioWorklet output; no physical audio qualification",
+  "cases": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pageErrors": [],
+      "passed": false,
+      "hitTest": {
+        "rect": {
+          "x": 411,
+          "y": 949,
+          "width": 59.125,
+          "height": 51
+        },
+        "center": {
+          "x": 440.5625,
+          "y": 974.5
+        },
+        "centerHitsKey": false,
+        "hit": {
+          "tag": "SPAN",
+          "id": "status",
+          "className": ""
+        },
+        "footerPosition": "sticky",
+        "footerRect": {
+          "x": 0,
+          "y": 964,
+          "width": 1440,
+          "height": 36,
+          "top": 964,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 0
+        }
+      },
+      "error": "Piano-key center is occluded"
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "pageErrors": [],
+      "passed": true,
+      "hitTest": {
+        "rect": {
+          "x": 421,
+          "y": 1004,
+          "width": 89.796875,
+          "height": 51
+        },
+        "center": {
+          "x": 465.8984375,
+          "y": 1029.5
+        },
+        "centerHitsKey": true,
+        "hit": {
+          "tag": "BUTTON",
+          "id": "",
+          "className": "piano-key white"
+        },
+        "footerPosition": "sticky",
+        "footerRect": {
+          "x": 0,
+          "y": 1044,
+          "width": 1920,
+          "height": 36,
+          "top": 1044,
+          "right": 1920,
+          "bottom": 1080,
+          "left": 0
+        }
+      },
+      "pressed": {
+        "mode": "AudioWorklet",
+        "state": "running",
+        "sampleRate": 48000,
+        "baseLatency": 0.010020833333333333,
+        "outputLatency": 0.032,
+        "compensationSamples": 0,
+        "stats": {
+          "type": "meter",
+          "step": -1,
+          "peak": 0.014896049619665437,
+          "rms": 0.008125744860048124,
+          "frame": 6016,
+          "frames": 4096,
+          "blocks": 32,
+          "quantum": 128,
+          "oversizedBlocks": 0,
+          "clipped": 0,
+          "voices": 1,
+          "nonFinite": 0,
+          "eventDrops": 0,
+          "nodes": [
+            {
+              "id": "seq",
+              "peak": 0
+            },
+            {
+              "id": "s1",
+              "peak": 0.10368089377880096
+            },
+            {
+              "id": "f1",
+              "peak": 0.11255241185426712
+            },
+            {
+              "id": "d1",
+              "peak": 0.08553983271121979
+            },
+            {
+              "id": "fm1",
+              "peak": 0
+            },
+            {
+              "id": "r1",
+              "peak": 0
+            },
+            {
+              "id": "mod1",
+              "peak": 0.016011808067560196
+            },
+            {
+              "id": "mix",
+              "peak": 0.048388637602329254
+            },
+            {
+              "id": "out",
+              "peak": 0.014516591094434261
+            }
+          ],
+          "externalEventDrops": 0,
+          "externalFaults": 0
+        },
+        "externalMetrics": {
+          "eventDrops": 0,
+          "faults": 0
+        },
+        "bindings": []
+      },
+      "pressedClass": true,
+      "releaseObserved": true,
+      "stopObserved": true
+    }
+  ],
+  "browser": "159.0.8154.59",
+  "passed": false
+}

@@ -1,0 +1,817 @@
+{
+  "schema": "webrack-event-only-midi-browser/1",
+  "generatedAt": "2026-12-11T18:11:29.843063+00:00",
+  "status": "FAIL",
+  "scope": "Actual Chromium UI, sample-indexed AudioWorklet sequencer and clock conversion; injected labelled Web MIDI output, no physical transmission or PCM source",
+  "sourceCommit": "149a4e27a8775d5821fef2df8d170ce3e965d158",
+  "sourceTrackedModifications": [],
+  "sourceFiles": {
+    "src/app.js": "f21d453766d3492277f9dd3000955b7a070099f87672b1e8202de693fdba1512",
+    "src/audio.js": "9474bb6995013f7c44b6a4a4b364594c71d12f1ae4012897547abedab330fb8c",
+    "src/graph.js": "ad08701091e06b95471f86679012bd679438d9db224123cd882a4861ccce0d6c",
+    "src/dsp/core.js": "a0437d51b5db94daa201fbc112fd47eee91fac110e4a461e817cf727afdc2b44",
+    "src/dsp/worklet.js": "3e82ae71d1e351c3b17835cb44c795cd972fdf3cbe391abc8d1c6143c30e688d",
+    "src/hardware/midi.js": "181e3f403bfbb4b4a751dc380fcd53e9797c4f6dbce7c7ecbf83340b824d919d",
+    "src/hardware/panel.js": "631a1e4626c3c2f23051ef311d77b008fe776cd30c2773ff11e14a44b63dcfb2",
+    "src/runtime/midi-device.js": "6b2ebac6c487469fa5169f4fdabfcdc6dd663ce491c7c727b0f8af4b78bc10b8",
+    "src/runtime/hardware-rack-panel.js": "e3627a66ca64d97de14f7fdfbb7ed0fe65f516146d6e17312c329427cf6ccb24"
+  },
+  "testSha256": "1d513c59b8f212b6ddac0f46e0b885373db468c1b8397a9262b0be4c5e7743cf",
+  "fixtureSha256": "79b61f9af2a2ccc83d6d86f130648c1c8b5df6a3296dcaa0c48bf6c599223bfd",
+  "checks": [
+    "Fixture access enumerates the output without starting audio or creating a live rack device",
+    "Use MIDI output creates a persistent notes-only device and an actual event binding with zero PCM inputs",
+    "The common computer keyboard sends channel-1 note-on and note-off to the selected MIDI rack device",
+    "Actual PULSE events carry future release timestamps; Panic clears queued releases and held notes",
+    "Muting the retained MIDI device suppresses live Note On without deleting its description",
+    "Injected unplug closes the pending output and live binding; replug alone cannot reopen or reactivate it"
+  ],
+  "pageErrors": [],
+  "physicalMIDI": "NOT-RUN",
+  "physicalAudio": "NOT-RUN",
+  "audibleListening": "NOT-RUN",
+  "browser": "159.0.8154.59",
+  "pointerTarget": {
+    "box": {
+      "x": 411,
+      "y": 949,
+      "width": 59.125,
+      "height": 51
+    },
+    "tag": "SPAN",
+    "outer": "<span id=\"status\" role=\"status\">TEST FIXTURE / NOT HARDWARE retained in the shared rack.</span>",
+    "track": "midi_out",
+    "frames": [
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 11328,
+        "sampleRate": 48000,
+        "contextTime": 0.232
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 11328,
+        "sampleRate": 48000,
+        "contextTime": 0.232
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 12224,
+        "sampleRate": 48000,
+        "contextTime": 0.25066666666666665
+      },
+      {
+        "note": 60,
+        "velocity": 89,
+        "on": true,
+        "frame": 14912,
+        "sampleRate": 48000,
+        "contextTime": 0.312
+      },
+      {
+        "note": 60,
+        "velocity": 0,
+        "on": false,
+        "frame": 20612,
+        "sampleRate": 48000,
+        "contextTime": 0.312
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 26688,
+        "sampleRate": 48000,
+        "contextTime": 0.552
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 32960,
+        "sampleRate": 48000,
+        "contextTime": 0.6826666666666666
+      }
+    ],
+    "diagnostics": {
+      "project": {
+        "version": 2,
+        "name": "Explicit MIDI browser fixture",
+        "tempo": 120,
+        "steps": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nodes": [
+          {
+            "id": "seq",
+            "type": "sequencer",
+            "backend": "audio-worklet",
+            "enabled": true,
+            "collapsed": false,
+            "position": {
+              "x": 80,
+              "y": 80
+            },
+            "params": {
+              "gate": 0.95,
+              "velocity": 0.7,
+              "transpose": 0
+            },
+            "pattern": [
+              60,
+              null,
+              null,
+              null,
+              64,
+              null,
+              null,
+              null,
+              67,
+              null,
+              null,
+              null,
+              60,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "out",
+            "type": "master",
+            "backend": "audio-worklet",
+            "enabled": true,
+            "collapsed": false,
+            "position": {
+              "x": 80,
+              "y": 80
+            },
+            "params": {
+              "level": 0.3
+            }
+          },
+          {
+            "id": "midi_out",
+            "type": "midi-output",
+            "backend": "web-midi",
+            "name": "TEST FIXTURE / NOT HARDWARE",
+            "description": "Physical MIDI \u00b7 channel 1 \u00b7 audio capture is separate",
+            "color": "#bd9869",
+            "enabled": true,
+            "collapsed": false,
+            "position": {
+              "x": 60,
+              "y": 980
+            },
+            "params": {},
+            "parameterSpecs": {},
+            "ports": {
+              "inputs": [
+                {
+                  "id": "notes",
+                  "kind": "midi",
+                  "maxConnections": 1
+                }
+              ],
+              "outputs": []
+            },
+            "state": {
+              "output": {
+                "id": "explicit-midi-fixture",
+                "name": "TEST FIXTURE / NOT HARDWARE",
+                "manufacturer": "WebRACK deterministic fixture",
+                "version": "1"
+              },
+              "channel": 1,
+              "requiresExplicitSelection": true,
+              "firmwareIdentity": "not authenticated by Web MIDI",
+              "physicalLatencyMs": null,
+              "physicalAudioQualified": false
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "seq",
+            "output": "notes",
+            "to": "midi_out",
+            "input": "notes",
+            "kind": "midi"
+          }
+        ],
+        "automation": []
+      },
+      "view": "front",
+      "editor": "steps",
+      "trackId": "midi_out",
+      "playing": false,
+      "recording": "inactive",
+      "engine": {
+        "mode": "AudioWorklet",
+        "state": "running",
+        "sampleRate": 48000,
+        "baseLatency": 0.010020833333333333,
+        "outputLatency": 0.032,
+        "compensationSamples": 0,
+        "stats": {
+          "type": "meter",
+          "step": -1,
+          "peak": 0,
+          "rms": 0,
+          "frame": 55424,
+          "frames": 10240,
+          "blocks": 80,
+          "quantum": 128,
+          "oversizedBlocks": 0,
+          "clipped": 0,
+          "voices": 0,
+          "nonFinite": 0,
+          "eventDrops": 0,
+          "nodes": [
+            {
+              "id": "seq",
+              "peak": 0
+            },
+            {
+              "id": "out",
+              "peak": 0
+            },
+            {
+              "id": "midi_out",
+              "peak": 0
+            }
+          ],
+          "externalEventDrops": 0,
+          "externalFaults": 0
+        },
+        "externalMetrics": {
+          "eventDrops": 0,
+          "faults": 0
+        },
+        "bindings": [
+          {
+            "id": "midi_out",
+            "label": "ACTIVE MIDI \u00b7 AUDIO SEPARATE",
+            "binding": {
+              "state": "active",
+              "attached": true,
+              "kind": "events",
+              "latencySamples": 0,
+              "physicalLatencyMeasured": false,
+              "generation": 2
+            }
+          }
+        ]
+      },
+      "capabilities": {
+        "secureContext": true,
+        "audio": true,
+        "audioWorklet": true,
+        "wasm": true,
+        "wasmSIMD": true,
+        "sharedMemory": false,
+        "crossOriginIsolated": false,
+        "serial": true,
+        "hid": true,
+        "midi": true,
+        "mediaCapture": true,
+        "outputSelection": true,
+        "mediaOutputSelection": true,
+        "audioRecording": true,
+        "audioContext": true,
+        "webAssembly": true,
+        "sharedArrayBuffer": false,
+        "webSerial": true,
+        "webHID": true,
+        "webMIDI": true,
+        "webUSB": true,
+        "mediaDevices": true,
+        "liveRecording": true
+      },
+      "backends": [
+        {
+          "id": "audio-worklet",
+          "name": "Browser DSP",
+          "available": true,
+          "stage": "implemented",
+          "reason": "Local worklet; shared memory not required"
+        },
+        {
+          "id": "web-audio",
+          "name": "Web Audio reference",
+          "available": true,
+          "stage": "implemented",
+          "reason": "Explicit reduced-feature reference path"
+        },
+        {
+          "id": "boxedwine",
+          "name": "Windows VST experiment",
+          "available": false,
+          "stage": "optional",
+          "reason": "Requires separately installed pinned 32-bit runtime and explicit start"
+        },
+        {
+          "id": "esp32s3",
+          "name": "Physical DSP",
+          "available": true,
+          "stage": "experimental",
+          "reason": "Device permission and matching firmware required; audio transport is separate"
+        },
+        {
+          "id": "web-midi",
+          "name": "Physical MIDI notes",
+          "available": true,
+          "stage": "experimental",
+          "reason": "Explicitly selected output; event-only device with separate audio capture and unmeasured physical latency"
+        },
+        {
+          "id": "wam",
+          "name": "WAM plugins",
+          "available": false,
+          "stage": "planned",
+          "reason": "No WAM adapter installed"
+        },
+        {
+          "id": "webclap",
+          "name": "WebCLAP plugins",
+          "available": false,
+          "stage": "planned",
+          "reason": "No WebCLAP adapter installed"
+        },
+        {
+          "id": "native-bridge",
+          "name": "Native companion",
+          "available": false,
+          "stage": "planned",
+          "reason": "No companion installed"
+        },
+        {
+          "id": "network-dsp",
+          "name": "Network audio",
+          "available": false,
+          "stage": "planned",
+          "reason": "Native UDP is not exposed to this browser app"
+        }
+      ],
+      "hardware": null,
+      "binary": null
+    }
+  },
+  "pointerFailure": {
+    "frames": [
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 11328,
+        "sampleRate": 48000,
+        "contextTime": 0.232
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 11328,
+        "sampleRate": 48000,
+        "contextTime": 0.232
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 12224,
+        "sampleRate": 48000,
+        "contextTime": 0.25066666666666665
+      },
+      {
+        "note": 60,
+        "velocity": 89,
+        "on": true,
+        "frame": 14912,
+        "sampleRate": 48000,
+        "contextTime": 0.312
+      },
+      {
+        "note": 60,
+        "velocity": 0,
+        "on": false,
+        "frame": 20612,
+        "sampleRate": 48000,
+        "contextTime": 0.312
+      },
+      {
+        "note": 48,
+        "velocity": 0,
+        "on": false,
+        "frame": 26688,
+        "sampleRate": 48000,
+        "contextTime": 0.552
+      },
+      {
+        "note": 48,
+        "velocity": 102,
+        "on": true,
+        "frame": 32960,
+        "sampleRate": 48000,
+        "contextTime": 0.6826666666666666
+      }
+    ],
+    "messages": [
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 1162.8956666666666,
+        "suppliedTimestamp": 1162.8956666666666,
+        "sentAt": 1124
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 1162.8956666666666,
+        "suppliedTimestamp": 1162.8956666666666,
+        "sentAt": 1126.5999999996275
+      },
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 1181.6086666659216,
+        "suppliedTimestamp": 1181.6086666659216,
+        "sentAt": 1142.3999999985099
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 1182.5999999996275,
+        "suppliedTimestamp": null,
+        "sentAt": 1182.5999999996275
+      },
+      {
+        "bytes": [
+          144,
+          60,
+          89
+        ],
+        "timestamp": 1237.9056666666668,
+        "suppliedTimestamp": 1237.9056666666668,
+        "sentAt": 1198.8999999985099
+      },
+      {
+        "bytes": [
+          128,
+          60,
+          0
+        ],
+        "timestamp": 1356.6556666666668,
+        "suppliedTimestamp": 1356.6556666666668,
+        "sentAt": 1199
+      },
+      {
+        "bytes": [
+          128,
+          60,
+          0
+        ],
+        "timestamp": 1258.199999999255,
+        "suppliedTimestamp": null,
+        "sentAt": 1258.199999999255
+      },
+      {
+        "bytes": [
+          128,
+          48,
+          0
+        ],
+        "timestamp": 1482.93599999851,
+        "suppliedTimestamp": 1482.93599999851,
+        "sentAt": 1442.5
+      },
+      {
+        "bytes": [
+          144,
+          48,
+          102
+        ],
+        "timestamp": 1613.6498333325883,
+        "suppliedTimestamp": 1613.6498333325883,
+        "sentAt": 1576.0999999996275
+      }
+    ],
+    "diagnostics": {
+      "project": {
+        "version": 2,
+        "name": "Explicit MIDI browser fixture",
+        "tempo": 120,
+        "steps": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nodes": [
+          {
+            "id": "seq",
+            "type": "sequencer",
+            "backend": "audio-worklet",
+            "enabled": true,
+            "collapsed": false,
+            "position": {
+              "x": 80,
+              "y": 80
+            },
+            "params": {
+              "gate": 0.95,
+              "velocity": 0.7,
+              "transpose": 0
+            },
+            "pattern": [
+              60,
+              null,
+              null,
+              null,
+              64,
+              null,
+              null,
+              null,
+              67,
+              null,
+              null,
+              null,
+              60,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "out",
+            "type": "master",
+            "backend": "audio-worklet",
+            "enabled": true,
+            "collapsed": false,
+            "position": {
+              "x": 80,
+              "y": 80
+            },
+            "params": {
+              "level": 0.3
+            }
+          },
+          {
+            "id": "midi_out",
+            "type": "midi-output",
+            "backend": "web-midi",
+            "name": "TEST FIXTURE / NOT HARDWARE",
+            "description": "Physical MIDI \u00b7 channel 1 \u00b7 audio capture is separate",
+            "color": "#bd9869",
+            "enabled": true,
+            "collapsed": false,
+            "position": {
+              "x": 60,
+              "y": 980
+            },
+            "params": {},
+            "parameterSpecs": {},
+            "ports": {
+              "inputs": [
+                {
+                  "id": "notes",
+                  "kind": "midi",
+                  "maxConnections": 1
+                }
+              ],
+              "outputs": []
+            },
+            "state": {
+              "output": {
+                "id": "explicit-midi-fixture",
+                "name": "TEST FIXTURE / NOT HARDWARE",
+                "manufacturer": "WebRACK deterministic fixture",
+                "version": "1"
+              },
+              "channel": 1,
+              "requiresExplicitSelection": true,
+              "firmwareIdentity": "not authenticated by Web MIDI",
+              "physicalLatencyMs": null,
+              "physicalAudioQualified": false
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "seq",
+            "output": "notes",
+            "to": "midi_out",
+            "input": "notes",
+            "kind": "midi"
+          }
+        ],
+        "automation": []
+      },
+      "view": "front",
+      "editor": "steps",
+      "trackId": "midi_out",
+      "playing": false,
+      "recording": "inactive",
+      "engine": {
+        "mode": "AudioWorklet",
+        "state": "running",
+        "sampleRate": 48000,
+        "baseLatency": 0.010020833333333333,
+        "outputLatency": 0.032,
+        "compensationSamples": 0,
+        "stats": {
+          "type": "meter",
+          "step": -1,
+          "peak": 0,
+          "rms": 0,
+          "frame": 202880,
+          "frames": 157696,
+          "blocks": 1232,
+          "quantum": 128,
+          "oversizedBlocks": 0,
+          "clipped": 0,
+          "voices": 0,
+          "nonFinite": 0,
+          "eventDrops": 0,
+          "nodes": [
+            {
+              "id": "seq",
+              "peak": 0
+            },
+            {
+              "id": "out",
+              "peak": 0
+            },
+            {
+              "id": "midi_out",
+              "peak": 0
+            }
+          ],
+          "externalEventDrops": 0,
+          "externalFaults": 0
+        },
+        "externalMetrics": {
+          "eventDrops": 0,
+          "faults": 0
+        },
+        "bindings": [
+          {
+            "id": "midi_out",
+            "label": "ACTIVE MIDI \u00b7 AUDIO SEPARATE",
+            "binding": {
+              "state": "active",
+              "attached": true,
+              "kind": "events",
+              "latencySamples": 0,
+              "physicalLatencyMeasured": false,
+              "generation": 2
+            }
+          }
+        ]
+      },
+      "capabilities": {
+        "secureContext": true,
+        "audio": true,
+        "audioWorklet": true,
+        "wasm": true,
+        "wasmSIMD": true,
+        "sharedMemory": false,
+        "crossOriginIsolated": false,
+        "serial": true,
+        "hid": true,
+        "midi": true,
+        "mediaCapture": true,
+        "outputSelection": true,
+        "mediaOutputSelection": true,
+        "audioRecording": true,
+        "audioContext": true,
+        "webAssembly": true,
+        "sharedArrayBuffer": false,
+        "webSerial": true,
+        "webHID": true,
+        "webMIDI": true,
+        "webUSB": true,
+        "mediaDevices": true,
+        "liveRecording": true
+      },
+      "backends": [
+        {
+          "id": "audio-worklet",
+          "name": "Browser DSP",
+          "available": true,
+          "stage": "implemented",
+          "reason": "Local worklet; shared memory not required"
+        },
+        {
+          "id": "web-audio",
+          "name": "Web Audio reference",
+          "available": true,
+          "stage": "implemented",
+          "reason": "Explicit reduced-feature reference path"
+        },
+        {
+          "id": "boxedwine",
+          "name": "Windows VST experiment",
+          "available": false,
+          "stage": "optional",
+          "reason": "Requires separately installed pinned 32-bit runtime and explicit start"
+        },
+        {
+          "id": "esp32s3",
+          "name": "Physical DSP",
+          "available": true,
+          "stage": "experimental",
+          "reason": "Device permission and matching firmware required; audio transport is separate"
+        },
+        {
+          "id": "web-midi",
+          "name": "Physical MIDI notes",
+          "available": true,
+          "stage": "experimental",
+          "reason": "Explicitly selected output; event-only device with separate audio capture and unmeasured physical latency"
+        },
+        {
+          "id": "wam",
+          "name": "WAM plugins",
+          "available": false,
+          "stage": "planned",
+          "reason": "No WAM adapter installed"
+        },
+        {
+          "id": "webclap",
+          "name": "WebCLAP plugins",
+          "available": false,
+          "stage": "planned",
+          "reason": "No WebCLAP adapter installed"
+        },
+        {
+          "id": "native-bridge",
+          "name": "Native companion",
+          "available": false,
+          "stage": "planned",
+          "reason": "No companion installed"
+        },
+        {
+          "id": "network-dsp",
+          "name": "Network audio",
+          "available": false,
+          "stage": "planned",
+          "reason": "Native UDP is not exposed to this browser app"
+        }
+      ],
+      "hardware": null,
+      "binary": null
+    },
+    "key": "<button class=\"piano-key white held\" data-key-note=\"48\" aria-label=\"Play C3\">C3</button>",
+    "status": "TEST FIXTURE / NOT HARDWARE retained in the shared rack."
+  },
+  "error": "Page.wait_for_function: Timeout 3000ms exceeded.",
+  "errorType": "TimeoutError",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/0fd4b63770c6/WebRACK-hardware/test/hardware-midi-browser.py\", line 134, in <module>\n    page.wait_for_function(\"window.__midiFixture.frames.filter(event=>event.on&&event.note===48).length>=4\", timeout=3000)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py\", line 12761, in wait_for_function\n    self._sync(\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py\", line 115, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py\", line 1151, in wait_for_function\n    return await self._main_frame.wait_for_function(**locals_to_params(locals()))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py\", line 940, in wait_for_function\n    await self._channel.send(\"waitForFunction\", self._timeout, params)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 76, in send\n    return await self._connection.wrap_api_call(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 632, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 3000ms exceeded.\n",
+  "sourceChangedDuringRun": []
+}

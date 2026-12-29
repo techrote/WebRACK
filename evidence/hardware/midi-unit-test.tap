@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: MIDI maps absolute sample frames with the actual output clock pair
+ok 1 - MIDI maps absolute sample frames with the actual output clock pair
+  ---
+  duration_ms: 1.115162
+  type: 'test'
+  ...
+# Subtest: MIDI clock fallback is explicit for missing, zero, stale and invalid anchors
+ok 2 - MIDI clock fallback is explicit for missing, zero, stale and invalid anchors
+  ---
+  duration_ms: 0.247179
+  type: 'test'
+  ...
+# Subtest: MIDI frame conversion reports lateness and refuses invalid or excessive schedules
+ok 3 - MIDI frame conversion reports lateness and refuses invalid or excessive schedules
+  ---
+  duration_ms: 0.426686
+  type: 'test'
+  ...
+# Subtest: scheduled MIDI note-off remains owned until its timestamp and Panic cancels it safely
+ok 4 - scheduled MIDI note-off remains owned until its timestamp and Panic cancels it safely
+  ---
+  duration_ms: 1.333137
+  type: 'test'
+  ...
+# Subtest: future chord events are retained in timestamp order with bounded note ownership
+ok 5 - future chord events are retained in timestamp order with bounded note ownership
+  ---
+  duration_ms: 0.405525
+  type: 'test'
+  ...
+# Subtest: MIDI queue pressure clears scheduled events and releases only session-owned pitches
+ok 6 - MIDI queue pressure clears scheduled events and releases only session-owned pitches
+  ---
+  duration_ms: 0.343622
+  type: 'test'
+  ...
+# Subtest: frame-based sends expose actual clock mode and counted late events
+ok 7 - frame-based sends expose actual clock mode and counted late events
+  ---
+  duration_ms: 0.325996
+  type: 'test'
+  ...
+# Subtest: unplug cancels the pending MIDI port instead of automatically reopening it
+ok 8 - unplug cancels the pending MIDI port instead of automatically reopening it
+  ---
+  duration_ms: 0.722086
+  type: 'test'
+  ...
+# Subtest: invalid MIDI messages cannot reach the output, and uncancellable output cannot accept future work
+ok 9 - invalid MIDI messages cannot reach the output, and uncancellable output cannot accept future work
+  ---
+  duration_ms: 0.340558
+  type: 'test'
+  ...
+# Subtest: a failed MIDI send attempts bounded owned-note cleanup before surfacing the fault
+ok 10 - a failed MIDI send attempts bounded owned-note cleanup before surfacing the fault
+  ---
+  duration_ms: 0.488598
+  type: 'test'
+  ...
+# Subtest: a stale open cannot close a newer explicit selection of the same MIDI port
+ok 11 - a stale open cannot close a newer explicit selection of the same MIDI port
+  ---
+  duration_ms: 6.601529
+  type: 'test'
+  ...
+# Subtest: a stale open cannot close a newer still-opening selection of the same MIDI port
+ok 12 - a stale open cannot close a newer still-opening selection of the same MIDI port
+  ---
+  duration_ms: 2.238736
+  type: 'test'
+  ...
+# Subtest: explicit reselection waits for an older pending close before reopening the same MIDI port
+ok 13 - explicit reselection waits for an older pending close before reopening the same MIDI port
+  ---
+  duration_ms: 1.836036
+  type: 'test'
+  ...
+# Subtest: MIDI rack descriptions persist identity and patterns without any audio ports or executable permission
+ok 14 - MIDI rack descriptions persist identity and patterns without any audio ports or executable permission
+  ---
+  duration_ms: 0.485523
+  type: 'test'
+  ...
+# Subtest: passive MIDI enumeration and connected status never start audio or attach a rack device
+ok 15 - passive MIDI enumeration and connected status never start audio or attach a rack device
+  ---
+  duration_ms: 1.02606
+  type: 'test'
+  ...
+# Subtest: explicit MIDI selection creates one event-only binding and sends sample-indexed notes
+ok 16 - explicit MIDI selection creates one event-only binding and sends sample-indexed notes
+  ---
+  duration_ms: 2.064257
+  type: 'test'
+  ...
+# Subtest: disabled saved MIDI devices suppress note-on while still accepting note-off cleanup
+ok 17 - disabled saved MIDI devices suppress note-on while still accepting note-off cleanup
+  ---
+  duration_ms: 0.689698
+  type: 'test'
+  ...
+# Subtest: an old MIDI binding disposer cannot close or send into a newer explicit selection
+ok 18 - an old MIDI binding disposer cannot close or send into a newer explicit selection
+  ---
+  duration_ms: 0.720514
+  type: 'test'
+  ...
+# Subtest: suspending the audio clock releases queued MIDI immediately and requires explicit reattachment
+ok 19 - suspending the audio clock releases queued MIDI immediately and requires explicit reattachment
+  ---
+  duration_ms: 5.395922
+  type: 'test'
+  ...
+# Subtest: Stop during MIDI project preparation closes the selected port and cannot attach later
+ok 20 - Stop during MIDI project preparation closes the selected port and cannot attach later
+  ---
+  duration_ms: 1.630059
+  type: 'test'
+  ...
+# Subtest: a rejected MIDI project edit stays unbound and never manufactures a PCM route
+ok 21 - a rejected MIDI project edit stays unbound and never manufactures a PCM route
+  ---
+  duration_ms: 0.306847
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.016879

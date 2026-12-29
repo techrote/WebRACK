@@ -1,0 +1,318 @@
+{
+  "schema": "webrack-fx05-native-browser-reference/1",
+  "generatedAt": "2026-12-11T17:20:50.715Z",
+  "status": "PASS",
+  "scope": "Exact PCM16 comparison against pinned scalar native DSP; no physical USB/ESP32 or real-time deadline claim",
+  "donor": {
+    "repository": "https://github.com/techrote/USBaudio-ESP32S3",
+    "commit": "3f659e7c30aada1b6a6c9ab0991878cbc7248a7d",
+    "tree": "8a36906a093a805bfc54a9d01f593761b8ef9fa4",
+    "files": {
+      "specimens/fx/FX-05-stereo-delay/dsp.hpp": {
+        "sha256": "2d3b27d351af466832b6811d334a9ae364d2e570e0349205023e57ab6e9e1614",
+        "bytes": 10616,
+        "gitBlob": "3ae9d8e60e60c8c793c8171ca77b2f6f76a0cd7d"
+      },
+      "specimens/fx/FX-05-stereo-delay/LICENSE": {
+        "sha256": "110e9454f4ac5b85cd9dd785ac2573ac8f2ebbdb81113cb9595c57307601d5b8",
+        "bytes": 1331,
+        "gitBlob": "6d570c0b8babb7d7d7a8eb35ad33fff5a1250f84"
+      }
+    }
+  },
+  "source": {
+    "portSha256": "3d51dacff6700aae0960386e9372dbc703d0263240bd2a017053410b4127a879",
+    "wrapperSha256": "fb97b68d68adc7dad8b3a43624094876046e57435a4fd3a03dfac01f65f0756c",
+    "evaluatorSha256": "3cb0be80e3fe09df64774d5778401d51b575fe6328863a550fb50dfcead89b9e"
+  },
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-ffp-contract=off"
+    ]
+  },
+  "comparison": {
+    "format": "stereo PCM16",
+    "sampleRate": 48000,
+    "tolerancePcmCounts": 0,
+    "controlArithmetic": "explicit float32; native FP contraction disabled"
+  },
+  "cases": [
+    {
+      "name": "silence",
+      "frames": 4096,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
+      "nativeOutputSha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
+      "browserOutputSha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": -1,
+      "nativeStats": {
+        "maximumState": 0,
+        "subnormalState": false,
+        "frames": 4096
+      },
+      "browserMaximumState": 0,
+      "offlineJsElapsedMs": 9.25923499999999,
+      "nativeProcessPlusFileIoMs": 4.540406000000075
+    },
+    {
+      "name": "independent-stereo-impulses",
+      "frames": 96000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "924611b0f4ef42f3a7337ed802dacd9e95f7bf8d23675cd1fed8027660e25598",
+      "nativeOutputSha256": "151917e6eb7ed0ed81a6043f6cc71ad8d1fd5ec9f900cf6197b90ae1b167ae69",
+      "browserOutputSha256": "151917e6eb7ed0ed81a6043f6cc71ad8d1fd5ec9f900cf6197b90ae1b167ae69",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 94117,
+      "nativeStats": {
+        "maximumState": 0.000457764,
+        "subnormalState": false,
+        "frames": 96000
+      },
+      "browserMaximumState": 0.000457763671875,
+      "offlineJsElapsedMs": 33.847172,
+      "nativeProcessPlusFileIoMs": 12.262201000000005
+    },
+    {
+      "name": "sweep-preset-0",
+      "frames": 96000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "791c18ec207409ac6478d46b4845df41cb40c19a10aeb89b87a444a6a9ab792b",
+      "nativeOutputSha256": "1d097f4877b6daa44a0cf1075a8a5cb4cda25364bb920c8ba84cf7528820df65",
+      "browserOutputSha256": "1d097f4877b6daa44a0cf1075a8a5cb4cda25364bb920c8ba84cf7528820df65",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 95999,
+      "nativeStats": {
+        "maximumState": 0.489594,
+        "subnormalState": false,
+        "frames": 96000
+      },
+      "browserMaximumState": 0.489593505859375,
+      "offlineJsElapsedMs": 10.880582000000004,
+      "nativeProcessPlusFileIoMs": 9.495928999999933
+    },
+    {
+      "name": "sweep-preset-1",
+      "frames": 96000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "791c18ec207409ac6478d46b4845df41cb40c19a10aeb89b87a444a6a9ab792b",
+      "nativeOutputSha256": "a51dbcbb72775a759cd6c513840d01a13894f6b0e2143c3ace58761fcf49355d",
+      "browserOutputSha256": "a51dbcbb72775a759cd6c513840d01a13894f6b0e2143c3ace58761fcf49355d",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 95999,
+      "nativeStats": {
+        "maximumState": 0.384613,
+        "subnormalState": false,
+        "frames": 96000
+      },
+      "browserMaximumState": 0.384613037109375,
+      "offlineJsElapsedMs": 6.601065999999946,
+      "nativeProcessPlusFileIoMs": 11.946244999999976
+    },
+    {
+      "name": "sweep-preset-2",
+      "frames": 96000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "791c18ec207409ac6478d46b4845df41cb40c19a10aeb89b87a444a6a9ab792b",
+      "nativeOutputSha256": "e7443c3f0dade29d345cf6a6c770220f375f33f424aa6a89d5df108364cb4216",
+      "browserOutputSha256": "e7443c3f0dade29d345cf6a6c770220f375f33f424aa6a89d5df108364cb4216",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 95999,
+      "nativeStats": {
+        "maximumState": 0.490326,
+        "subnormalState": false,
+        "frames": 96000
+      },
+      "browserMaximumState": 0.490325927734375,
+      "offlineJsElapsedMs": 6.5650210000000015,
+      "nativeProcessPlusFileIoMs": 8.794875000000047
+    },
+    {
+      "name": "automation-and-bypass-128",
+      "frames": 48000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "0469cf59447ad5ce2f30519307b64e3ee4d54d1524c918605b69c3b46a549c28",
+      "nativeOutputSha256": "893365a586bd6ff5cba9b8e6338d0274e9d2a044b7798b70bc9a9bbb9f3eed2d",
+      "browserOutputSha256": "893365a586bd6ff5cba9b8e6338d0274e9d2a044b7798b70bc9a9bbb9f3eed2d",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 47999,
+      "nativeStats": {
+        "maximumState": 0.230194,
+        "subnormalState": false,
+        "frames": 48000
+      },
+      "browserMaximumState": 0.230194091796875,
+      "offlineJsElapsedMs": 22.33919400000002,
+      "nativeProcessPlusFileIoMs": 5.1587169999999105
+    },
+    {
+      "name": "automation-and-bypass-256",
+      "frames": 48000,
+      "blockFrames": 256,
+      "inputFormat": "PCM16",
+      "inputSha256": "0469cf59447ad5ce2f30519307b64e3ee4d54d1524c918605b69c3b46a549c28",
+      "nativeOutputSha256": "893365a586bd6ff5cba9b8e6338d0274e9d2a044b7798b70bc9a9bbb9f3eed2d",
+      "browserOutputSha256": "893365a586bd6ff5cba9b8e6338d0274e9d2a044b7798b70bc9a9bbb9f3eed2d",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 47999,
+      "nativeStats": {
+        "maximumState": 0.230194,
+        "subnormalState": false,
+        "frames": 48000
+      },
+      "browserMaximumState": 0.230194091796875,
+      "offlineJsElapsedMs": 4.4782129999999825,
+      "nativeProcessPlusFileIoMs": 7.7630269999999655
+    },
+    {
+      "name": "automation-and-bypass-512",
+      "frames": 48000,
+      "blockFrames": 512,
+      "inputFormat": "PCM16",
+      "inputSha256": "0469cf59447ad5ce2f30519307b64e3ee4d54d1524c918605b69c3b46a549c28",
+      "nativeOutputSha256": "893365a586bd6ff5cba9b8e6338d0274e9d2a044b7798b70bc9a9bbb9f3eed2d",
+      "browserOutputSha256": "893365a586bd6ff5cba9b8e6338d0274e9d2a044b7798b70bc9a9bbb9f3eed2d",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 47999,
+      "nativeStats": {
+        "maximumState": 0.230194,
+        "subnormalState": false,
+        "frames": 48000
+      },
+      "browserMaximumState": 0.230194091796875,
+      "offlineJsElapsedMs": 4.9190589999999474,
+      "nativeProcessPlusFileIoMs": 5.938246999999933
+    },
+    {
+      "name": "exhaustive-stereo-bypass",
+      "frames": 65536,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "87cdbc7ff2d29eaf0d3094ad3c890f241a82d53b99b66217d7bdc1db9f53f7d5",
+      "nativeOutputSha256": "87cdbc7ff2d29eaf0d3094ad3c890f241a82d53b99b66217d7bdc1db9f53f7d5",
+      "browserOutputSha256": "87cdbc7ff2d29eaf0d3094ad3c890f241a82d53b99b66217d7bdc1db9f53f7d5",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 65535,
+      "nativeStats": {
+        "maximumState": 0,
+        "subnormalState": false,
+        "frames": 65536
+      },
+      "browserMaximumState": 0,
+      "offlineJsElapsedMs": 0.8091660000000047,
+      "nativeProcessPlusFileIoMs": 5.346496000000002
+    },
+    {
+      "name": "invalid-controls-full-scale",
+      "frames": 48000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "eacfb01f2ba612a0b7470885cb030d881c1197d34fdb80500bae1a46017f4c25",
+      "nativeOutputSha256": "97c6ebef524dec54a1d2d6534cb9ea3f63b523960ec3519db8548a2ad9d6db95",
+      "browserOutputSha256": "97c6ebef524dec54a1d2d6534cb9ea3f63b523960ec3519db8548a2ad9d6db95",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 47999,
+      "nativeStats": {
+        "maximumState": 0.97998,
+        "subnormalState": false,
+        "frames": 48000
+      },
+      "browserMaximumState": 0.97998046875,
+      "offlineJsElapsedMs": 4.0480309999999236,
+      "nativeProcessPlusFileIoMs": 6.987400999999977
+    },
+    {
+      "name": "planar-pcm-conversion",
+      "frames": 8192,
+      "blockFrames": 128,
+      "inputFormat": "float32 planar boundary",
+      "inputSha256": "fba219ca8e092ff1d3ecab023e5c29d2802dd2dcc1e603aa1f6cd63516cb6305",
+      "nativeOutputSha256": "9b896014ab505ccab38724b2864bdd52df35c252322042236771af1aabdd70a9",
+      "browserOutputSha256": "9b896014ab505ccab38724b2864bdd52df35c252322042236771af1aabdd70a9",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 8191,
+      "nativeStats": {
+        "maximumState": 0.933441,
+        "subnormalState": false,
+        "frames": 8192
+      },
+      "browserMaximumState": 0.933441162109375,
+      "offlineJsElapsedMs": 2.562248000000068,
+      "nativeProcessPlusFileIoMs": 4.331934000000047
+    },
+    {
+      "name": "maximum-feedback-decay-120s",
+      "frames": 5760000,
+      "blockFrames": 128,
+      "inputFormat": "PCM16",
+      "inputSha256": "e335a808e0e9aa370d1408fb204a81654ac014925c970f8890a508d3c6a9696e",
+      "nativeOutputSha256": "8d32e535d94b1ed28cc35849667d9fd7d3cb34d6eccbe953403e5577298751c2",
+      "browserOutputSha256": "8d32e535d94b1ed28cc35849667d9fd7d3cb34d6eccbe953403e5577298751c2",
+      "mismatchedSamples": 0,
+      "maximumDifferencePcmCounts": 0,
+      "rmsDifferencePcmCounts": 0,
+      "firstMismatches": [],
+      "lastNonzeroFrame": 1116492,
+      "nativeStats": {
+        "maximumState": 0,
+        "subnormalState": false,
+        "frames": 5760000
+      },
+      "browserMaximumState": 0,
+      "offlineJsElapsedMs": 482.90858300000014,
+      "nativeProcessPlusFileIoMs": 535.863214
+    }
+  ],
+  "physicalExecution": "NOT-RUN",
+  "audibleListening": "NOT-RUN"
+}

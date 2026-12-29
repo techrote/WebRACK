@@ -1,0 +1,123 @@
+{
+  "timestampUTC": "2026-12-11T17:25:41Z",
+  "recoveryRerun": true,
+  "browser": "159.0.8154.59",
+  "records": [
+    {
+      "plugin": "PoC Synth VST3",
+      "blockFrames": 128,
+      "latencyFrames": 4096,
+      "sampleRate": 48000,
+      "targetContextFrame": 1146725,
+      "start": 1146469,
+      "end": 1150821,
+      "target": 1146725,
+      "first": 1146725,
+      "peak": 0.13232994079589844,
+      "nonfinite": 0,
+      "nonzeroBeforeTarget": 0,
+      "onsetOffsetFrames": 0,
+      "stream": {
+        "type": "stats",
+        "frames": 48000,
+        "seconds": 1,
+        "underrunFrames": 0,
+        "underrunBlocks": 0,
+        "droppedEvents": 0,
+        "nonfinite": 0,
+        "peak": 0.13232994079589844,
+        "guestBlockFrames": 128,
+        "bufferingFrames": 4096,
+        "lateEventCount": 0,
+        "maxLateFrames": 0,
+        "serviceMicros": {
+          "p50": 75,
+          "p99": 1550,
+          "max": 4365
+        },
+        "skipped": 0,
+        "guestMaxProcessUs": 1000
+      },
+      "pass": true
+    },
+    {
+      "plugin": "PoC Synth VST3",
+      "blockFrames": 256,
+      "latencyFrames": 4096,
+      "sampleRate": 48000,
+      "targetContextFrame": 1243493,
+      "start": 1243237,
+      "end": 1247589,
+      "target": 1243493,
+      "first": 1243493,
+      "peak": 0.13232994079589844,
+      "nonfinite": 0,
+      "nonzeroBeforeTarget": 0,
+      "onsetOffsetFrames": 0,
+      "stream": {
+        "type": "stats",
+        "frames": 48000,
+        "seconds": 1,
+        "underrunFrames": 0,
+        "underrunBlocks": 0,
+        "droppedEvents": 0,
+        "nonfinite": 0,
+        "peak": 0.13232994079589844,
+        "guestBlockFrames": 256,
+        "bufferingFrames": 4096,
+        "lateEventCount": 0,
+        "maxLateFrames": 0,
+        "serviceMicros": {
+          "p50": 125,
+          "p99": 400,
+          "max": 405
+        },
+        "skipped": 0,
+        "guestMaxProcessUs": 1000
+      },
+      "pass": true
+    },
+    {
+      "plugin": "PoC Synth VST3",
+      "blockFrames": 512,
+      "latencyFrames": 4096,
+      "sampleRate": 48000,
+      "targetContextFrame": 1345381,
+      "start": 1345125,
+      "end": 1349477,
+      "target": 1345381,
+      "first": 1345381,
+      "peak": 0.13232994079589844,
+      "nonfinite": 0,
+      "nonzeroBeforeTarget": 0,
+      "onsetOffsetFrames": 0,
+      "stream": {
+        "type": "stats",
+        "frames": 48000,
+        "seconds": 1,
+        "underrunFrames": 0,
+        "underrunBlocks": 0,
+        "droppedEvents": 0,
+        "nonfinite": 0,
+        "peak": 0.13232994079589844,
+        "guestBlockFrames": 512,
+        "bufferingFrames": 4096,
+        "lateEventCount": 0,
+        "maxLateFrames": 0,
+        "serviceMicros": {
+          "p50": 325,
+          "p99": 4550,
+          "max": 4544
+        },
+        "skipped": 0,
+        "guestMaxProcessUs": 2000
+      },
+      "pass": true
+    }
+  ],
+  "allPassed": true,
+  "bootMs": 22387.41500000097,
+  "scope": "Exact internal AudioContext render frames; no physical output or sustained reliability claim",
+  "wallSeconds": 30.276730969999335,
+  "pageErrors": []
+}

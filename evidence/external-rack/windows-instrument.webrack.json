@@ -1,0 +1,232 @@
+{
+  "version": 2,
+  "name": "Actual Windows VST3 through the shared rack",
+  "tempo": 112,
+  "steps": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "nodes": [
+    {
+      "id": "seq",
+      "type": "sequencer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "params": {
+        "gate": 0.65,
+        "velocity": 0.7,
+        "transpose": 0
+      },
+      "pattern": [
+        48,
+        null,
+        55,
+        null,
+        60,
+        null,
+        55,
+        null,
+        46,
+        null,
+        53,
+        null,
+        58,
+        null,
+        53,
+        null
+      ]
+    },
+    {
+      "id": "mix",
+      "type": "mixer",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "params": {
+        "level": 0.7,
+        "pan": 0
+      }
+    },
+    {
+      "id": "filter",
+      "type": "filter",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "params": {
+        "cutoff": 14000,
+        "q": 0.8
+      }
+    },
+    {
+      "id": "echo",
+      "type": "delay",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "params": {
+        "time": 0.2679,
+        "feedback": 0,
+        "mix": 0
+      }
+    },
+    {
+      "id": "out",
+      "type": "master",
+      "backend": "audio-worklet",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "params": {
+        "level": 0.3
+      }
+    },
+    {
+      "id": "vst_1",
+      "type": "vst3",
+      "backend": "boxedwine",
+      "name": "PoC Synth VST3",
+      "description": "Windows 32-bit VST experiment · buffered guest DSP",
+      "color": "#af95c6",
+      "enabled": true,
+      "collapsed": false,
+      "position": {
+        "x": 60,
+        "y": 600
+      },
+      "params": {
+        "p0": 1,
+        "p1": 0.6,
+        "p2": 0.2
+      },
+      "parameterSpecs": {
+        "p0": {
+          "label": "Gain",
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "initial": 0.8,
+          "unit": "",
+          "control": "range"
+        },
+        "p1": {
+          "label": "Cutoff",
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "initial": 0.6,
+          "unit": "",
+          "control": "range"
+        },
+        "p2": {
+          "label": "Release",
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "initial": 0.2,
+          "unit": "",
+          "control": "range"
+        }
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "notes",
+            "kind": "midi",
+            "maxConnections": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "kind": "audio",
+            "channels": 2,
+            "maxConnections": 1
+          }
+        ]
+      },
+      "latencySamples": 5056,
+      "state": {
+        "plugin": "PoCSynth.vst3",
+        "runtimeCommit": "e6e262b3c3b6f2ed23ea7d1e49f29018e6b71a82",
+        "renderAheadFrames": 4096,
+        "controlAllowanceFrames": 960,
+        "architecture": "x86-32",
+        "requiresExplicitStart": true,
+        "opaqueStateBase64": "VlNUMwEAAAAAAAAAAAAAAA=="
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "mix",
+      "output": "out",
+      "to": "filter",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "filter",
+      "output": "out",
+      "to": "echo",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "echo",
+      "output": "out",
+      "to": "out",
+      "input": "in",
+      "kind": "audio"
+    },
+    {
+      "from": "seq",
+      "output": "notes",
+      "to": "vst_1",
+      "input": "notes",
+      "kind": "midi"
+    },
+    {
+      "from": "vst_1",
+      "output": "out",
+      "to": "mix",
+      "input": "in",
+      "kind": "audio"
+    }
+  ],
+  "automation": []
+}

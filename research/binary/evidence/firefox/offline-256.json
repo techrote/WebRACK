@@ -1,0 +1,62 @@
+{
+  "timestampUTC": "2026-12-11T16:23:35Z",
+  "browser": "153.0",
+  "browserEngine": "firefox",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sampleRate": "see each guest report",
+  "block": 256,
+  "latencyFrames": 2048,
+  "scope": "headless browser software execution; no audible monitoring or physical audio loopback",
+  "records": [
+    {
+      "plugin": "PoCSynth.vst3",
+      "mode": "offline",
+      "wallSeconds": 57.243392,
+      "result": {
+        "report": {
+          "ok": true,
+          "plugin": "PoCSynth.vst3",
+          "format": "vst3",
+          "name": "PoC Synth VST3",
+          "vendor": "prometheos",
+          "synth": true,
+          "inputs": 0,
+          "outputs": 2,
+          "sampleRate": 44100,
+          "frames": 88200,
+          "peak": 0.418536,
+          "rms": 0.118343,
+          "nonFinite": 0,
+          "loadMs": 164,
+          "renderMs": 797,
+          "initMs": 1,
+          "processMs": 795,
+          "realtimeFactor": 2.516,
+          "wav": "c:\\vstpoc-out\\render1.wav",
+          "error": "",
+          "params": [
+            {
+              "name": "Gain",
+              "display": "80 %",
+              "value": 0.8
+            },
+            {
+              "name": "Cutoff",
+              "display": "60 %",
+              "value": 0.6
+            },
+            {
+              "name": "Release",
+              "display": "20 %",
+              "value": 0.2
+            }
+          ]
+        },
+        "wavBytes": 352844,
+        "wallSeconds": 2.5379199999999984,
+        "bootSeconds": 52.88688
+      }
+    }
+  ],
+  "pageErrors": []
+}

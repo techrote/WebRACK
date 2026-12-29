@@ -1,0 +1,61 @@
+{
+  "repository": "https://github.com/ktock/qemu-wasm-demo-images",
+  "commit": "b7c549b5e6f4c376f76483a03e983214421434ad",
+  "files": [
+    {
+      "path": "alpine-x86_64/load-initramfs.data",
+      "size": 9699151,
+      "gitBlobSha1": "fb860d70281427f7a287ab622c1c5c2c3d151ce6"
+    },
+    {
+      "path": "alpine-x86_64/load-initramfs.js",
+      "size": 7045,
+      "gitBlobSha1": "cf103d7a34f8961b204f7fe5a2aeeb5f7227a6d5"
+    },
+    {
+      "path": "alpine-x86_64/load-kernel.data",
+      "size": 11666432,
+      "gitBlobSha1": "1715a152ddb657019e2d6028c8d246a93b0d80ad"
+    },
+    {
+      "path": "alpine-x86_64/load-kernel.js",
+      "size": 7027,
+      "gitBlobSha1": "747b9b6fe3d6c111c93150298179b74f63a10262"
+    },
+    {
+      "path": "alpine-x86_64/load-rom.data",
+      "size": 473088,
+      "gitBlobSha1": "8208b999407a360c481870616b74215e7490320d"
+    },
+    {
+      "path": "alpine-x86_64/load-rom.js",
+      "size": 7307,
+      "gitBlobSha1": "85c31dbef0b5d163047804fb7ddb08e449664274"
+    },
+    {
+      "path": "alpine-x86_64/load-rootfs.data",
+      "size": 82611515,
+      "gitBlobSha1": "f1a80a2106cdb1abdcd8ed415c9e77eddb7cf104"
+    },
+    {
+      "path": "alpine-x86_64/load-rootfs.js",
+      "size": 1167089,
+      "gitBlobSha1": "ca87197d5eb0026549ea45f3e68229425a65f14f"
+    },
+    {
+      "path": "alpine-x86_64/out.js",
+      "size": 240815,
+      "gitBlobSha1": "d86c79eda8acfdf4fdd13ba5545bcbbfece8b6d1"
+    },
+    {
+      "path": "alpine-x86_64/qemu-system-x86_64.wasm",
+      "size": 40799480,
+      "gitBlobSha1": "fef74e9681c75a5828c071c69069a1e82dc61dd5"
+    },
+    {
+      "path": "alpine-x86_64/qemu-system-x86_64.worker.js",
+      "size": 6000,
+      "gitBlobSha1": "b9dbfeda73d1739e5ee90ed13f43253f8b13fcb7"
+    }
+  ]
+}

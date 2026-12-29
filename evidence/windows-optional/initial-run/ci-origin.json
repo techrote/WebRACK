@@ -1,0 +1,12 @@
+{
+  "runId": 48836989855,
+  "jobId": 150166511810,
+  "artifactId": 16553268557,
+  "sourceCommit": "481368dcf7659fbf9165849c7430a4334ee5affb",
+  "runUrl": "https://github.com/techrote/WebRACK/actions/runs/48836989855",
+  "artifactZipSha256": "2b42cde521bbc0a8dc2c69fb4a01a9ef1f3ae1d912e6b4447d0ee1f0df1faa29",
+  "jobConclusion": "cancelled",
+  "probePassed": true,
+  "observed": "Actual Windows-hosted PoCSynth VST3 playback and Stop passed. The PowerShell qualification step then failed to return before its 20-minute job deadline; the aggregate helper completion receipt was not produced.",
+  "notEstablished": "The first job does not identify the exact post-probe wait that remained pending. It is not an installer failure or failed guest playback."
+}

@@ -1,0 +1,2325 @@
+{
+  "schema": "webrack-hardware-qualification/1",
+  "generatedAt": "2026-12-11T16:20:49.585Z",
+  "status": "PASS",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.24.0",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "logicalCpus": 9
+  },
+  "sourceFiles": {
+    "src/hardware/audio-devices.js": {
+      "bytes": 9384,
+      "sha256": "4f7eebf4583f45810957aa0bda7681c170befa46897bc2f1df0a7f8c1e5890e2"
+    },
+    "src/hardware/buffering.js": {
+      "bytes": 4747,
+      "sha256": "863cf26fe4bae9d80df3c82b731f82f8826ec2c99d46451dbc210e4d6cbe49d1"
+    },
+    "src/hardware/controller.js": {
+      "bytes": 4014,
+      "sha256": "0bb1d676b7a81304c08fb389fcd0bf0d47144061ea601df03d06abde5ddf032b"
+    },
+    "src/hardware/hardware.css": {
+      "bytes": 3347,
+      "sha256": "949e569dec57cd5952e46107775d7f7247e22ad6d467346e8d0a65248132afde"
+    },
+    "src/hardware/hid.js": {
+      "bytes": 9877,
+      "sha256": "67e2e30340395847992947c939de4aa68ec51e3b9eb5eb30a293da1567bc88fc"
+    },
+    "src/hardware/index.js": {
+      "bytes": 307,
+      "sha256": "a0df751a0eb9da1a14fb91904e8ef8a79e330bf1b6e80b532234a75787f0c769"
+    },
+    "src/hardware/manifest.js": {
+      "bytes": 6446,
+      "sha256": "4f8d580f9ec04865f35eef450f939c077f311a9cfc1d1168e2eda6ac328c7169"
+    },
+    "src/hardware/midi.js": {
+      "bytes": 2389,
+      "sha256": "c54db9a8cb660e6f1d192dbbd1074484d70740ddad7c1b362347bd54c97f9095"
+    },
+    "src/hardware/panel.js": {
+      "bytes": 15928,
+      "sha256": "f393acef8d6c16576d6da76e96a43687105851b35002e354e0d1d28399962651"
+    },
+    "src/hardware/protocol.js": {
+      "bytes": 4973,
+      "sha256": "bed6177f5a34a324cf74acc5c85a220a8b7ec1c8ac50554236a9d95f5cf610be"
+    },
+    "src/hardware/serial.js": {
+      "bytes": 4622,
+      "sha256": "d07436ad8c9bab5c0d45ec6ac14be247194501d677597e2b6fc5ade1cef3d316"
+    },
+    "src/hardware/simulator.js": {
+      "bytes": 2727,
+      "sha256": "3a2e875ce503382dd7ca2d8a553460ee978d4d54d727191d5d275268e09eca26"
+    }
+  },
+  "timing": [
+    {
+      "blockFrames": 128,
+      "channels": 2,
+      "iterations": 10000,
+      "warmupIterations": 500,
+      "operation": "ring push plus pull",
+      "clockMs": "host performance.now",
+      "p50Ms": 0.0010919999999998709,
+      "p95Ms": 0.0013320000000049959,
+      "p99Ms": 0.0022739999999998872,
+      "maximumMs": 0.13788600000000173,
+      "budgetAt48kMs": 2.6666666666666665,
+      "exceededNominalBudget": 0,
+      "scope": "Node host microbenchmark; not an AudioWorklet or USB deadline observation",
+      "counters": {
+        "acceptedFrames": 1344000,
+        "droppedFrames": 0,
+        "underrunFrames": 0,
+        "nonFiniteSamples": 0,
+        "highWaterFrames": 128
+      }
+    },
+    {
+      "blockFrames": 256,
+      "channels": 2,
+      "iterations": 10000,
+      "warmupIterations": 500,
+      "operation": "ring push plus pull",
+      "clockMs": "host performance.now",
+      "p50Ms": 0.0020630000000068094,
+      "p95Ms": 0.0023039999999951988,
+      "p99Ms": 0.003966000000005465,
+      "maximumMs": 0.06269400000000758,
+      "budgetAt48kMs": 5.333333333333333,
+      "exceededNominalBudget": 0,
+      "scope": "Node host microbenchmark; not an AudioWorklet or USB deadline observation",
+      "counters": {
+        "acceptedFrames": 2688000,
+        "droppedFrames": 0,
+        "underrunFrames": 0,
+        "nonFiniteSamples": 0,
+        "highWaterFrames": 256
+      }
+    },
+    {
+      "blockFrames": 512,
+      "channels": 2,
+      "iterations": 10000,
+      "warmupIterations": 500,
+      "operation": "ring push plus pull",
+      "clockMs": "host performance.now",
+      "p50Ms": 0.004046000000016647,
+      "p95Ms": 0.004647000000005619,
+      "p99Ms": 0.008752999999984468,
+      "maximumMs": 0.08041000000000054,
+      "budgetAt48kMs": 10.666666666666666,
+      "exceededNominalBudget": 0,
+      "scope": "Node host microbenchmark; not an AudioWorklet or USB deadline observation",
+      "counters": {
+        "acceptedFrames": 5376000,
+        "droppedFrames": 0,
+        "underrunFrames": 0,
+        "nonFiniteSamples": 0,
+        "highWaterFrames": 512
+      }
+    }
+  ],
+  "clockCases": [
+    {
+      "truthPpm": -200,
+      "timestampJitterMs": 0,
+      "simulatedDurationSeconds": 600,
+      "final": {
+        "ready": true,
+        "observations": 64,
+        "epoch": 1,
+        "sampleRate": 47990.4,
+        "ppm": -199.99999999997797,
+        "residualFramesRms": 0.28055469663272414
+      },
+      "rows": [
+        {
+          "i": 0,
+          "hostMs": 0,
+          "deviceCounter": 4294901760,
+          "ready": false,
+          "observations": 1,
+          "epoch": 1
+        },
+        {
+          "i": 20,
+          "hostMs": 20000,
+          "deviceCounter": 894272,
+          "ready": true,
+          "observations": 21,
+          "epoch": 1,
+          "sampleRate": 47990.40519480519,
+          "ppm": -199.89177489176944,
+          "residualFramesRms": 0.2742279881645827
+        },
+        {
+          "i": 40,
+          "hostMs": 40000,
+          "deviceCounter": 1854080,
+          "ready": true,
+          "observations": 41,
+          "epoch": 1,
+          "sampleRate": 47990.40139372822,
+          "ppm": -199.97096399537728,
+          "residualFramesRms": 0.27888498258636457
+        },
+        {
+          "i": 60,
+          "hostMs": 60000,
+          "deviceCounter": 2813888,
+          "ready": true,
+          "observations": 61,
+          "epoch": 1,
+          "sampleRate": 47990.400634584876,
+          "ppm": -199.98677948174225,
+          "residualFramesRms": 0.2802921479844882
+        },
+        {
+          "i": 80,
+          "hostMs": 80000,
+          "deviceCounter": 3773696,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469605187944
+        },
+        {
+          "i": 100,
+          "hostMs": 100000,
+          "deviceCounter": 4733504,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469602554
+        },
+        {
+          "i": 120,
+          "hostMs": 120000,
+          "deviceCounter": 5693312,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469599425675
+        },
+        {
+          "i": 140,
+          "hostMs": 140000,
+          "deviceCounter": 6653120,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546959735094
+        },
+        {
+          "i": 160,
+          "hostMs": 160000,
+          "deviceCounter": 7612928,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546959584352
+        },
+        {
+          "i": 180,
+          "hostMs": 180000,
+          "deviceCounter": 8572736,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546959895562
+        },
+        {
+          "i": 200,
+          "hostMs": 200000,
+          "deviceCounter": 9532544,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546961140403
+        },
+        {
+          "i": 220,
+          "hostMs": 220000,
+          "deviceCounter": 10492352,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546962385244
+        },
+        {
+          "i": 240,
+          "hostMs": 240000,
+          "deviceCounter": 11452160,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 260,
+          "hostMs": 260000,
+          "deviceCounter": 12411968,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 280,
+          "hostMs": 280000,
+          "deviceCounter": 13371776,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 300,
+          "hostMs": 300000,
+          "deviceCounter": 14331584,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 320,
+          "hostMs": 320000,
+          "deviceCounter": 15291392,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 340,
+          "hostMs": 340000,
+          "deviceCounter": 16251200,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 360,
+          "hostMs": 360000,
+          "deviceCounter": 17211008,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469640515157
+        },
+        {
+          "i": 380,
+          "hostMs": 380000,
+          "deviceCounter": 18170816,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546964881411
+        },
+        {
+          "i": 400,
+          "hostMs": 400000,
+          "deviceCounter": 19130624,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469657113047
+        },
+        {
+          "i": 420,
+          "hostMs": 420000,
+          "deviceCounter": 20090432,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.2805546966327241
+        },
+        {
+          "i": 440,
+          "hostMs": 440000,
+          "deviceCounter": 21050240,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 460,
+          "hostMs": 460000,
+          "deviceCounter": 22010048,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 480,
+          "hostMs": 480000,
+          "deviceCounter": 22969856,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 500,
+          "hostMs": 500000,
+          "deviceCounter": 23929664,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 520,
+          "hostMs": 520000,
+          "deviceCounter": 24889472,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 540,
+          "hostMs": 540000,
+          "deviceCounter": 25849280,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 560,
+          "hostMs": 560000,
+          "deviceCounter": 26809088,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 580,
+          "hostMs": 580000,
+          "deviceCounter": 27768896,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 600,
+          "hostMs": 600000,
+          "deviceCounter": 28728704,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4,
+          "ppm": -199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        }
+      ]
+    },
+    {
+      "truthPpm": -200,
+      "timestampJitterMs": 2,
+      "simulatedDurationSeconds": 600,
+      "final": {
+        "ready": true,
+        "observations": 64,
+        "epoch": 1,
+        "sampleRate": 47990.39271964408,
+        "ppm": -200.15167408171664,
+        "residualFramesRms": 67.84258422566255
+      },
+      "rows": [
+        {
+          "i": 0,
+          "hostMs": 0,
+          "deviceCounter": 4294901760,
+          "ready": false,
+          "observations": 1,
+          "epoch": 1
+        },
+        {
+          "i": 20,
+          "hostMs": 20001.619907748336,
+          "deviceCounter": 894272,
+          "ready": true,
+          "observations": 21,
+          "epoch": 1,
+          "sampleRate": 47990.79279521664,
+          "ppm": -191.81676631996325,
+          "residualFramesRms": 67.2575771228936
+        },
+        {
+          "i": 40,
+          "hostMs": 40001.900130995644,
+          "deviceCounter": 1854080,
+          "ready": true,
+          "observations": 41,
+          "epoch": 1,
+          "sampleRate": 47990.3439905189,
+          "ppm": -201.16686418958363,
+          "residualFramesRms": 67.72966060226476
+        },
+        {
+          "i": 60,
+          "hostMs": 60000.60892151945,
+          "deviceCounter": 2813888,
+          "ready": true,
+          "observations": 61,
+          "epoch": 1,
+          "sampleRate": 47990.37985969351,
+          "ppm": -200.4195897186145,
+          "residualFramesRms": 67.33350723714513
+        },
+        {
+          "i": 80,
+          "hostMs": 79998.81412613054,
+          "deviceCounter": 3773696,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.390922263134,
+          "ppm": -200.18911951802386,
+          "residualFramesRms": 67.80010679687207
+        },
+        {
+          "i": 100,
+          "hostMs": 99998.00006365357,
+          "deviceCounter": 4733504,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39408266069,
+          "ppm": -200.12327790219774,
+          "residualFramesRms": 67.84969699052638
+        },
+        {
+          "i": 120,
+          "hostMs": 119998.8399742063,
+          "deviceCounter": 5693312,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.401904406914,
+          "ppm": -199.96032485591897,
+          "residualFramesRms": 67.88649363491383
+        },
+        {
+          "i": 140,
+          "hostMs": 140000.63924098053,
+          "deviceCounter": 6653120,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.407919316516,
+          "ppm": -199.835014239258,
+          "residualFramesRms": 67.81997060122009
+        },
+        {
+          "i": 160,
+          "hostMs": 160001.90984725856,
+          "deviceCounter": 7612928,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40715182661,
+          "ppm": -199.8510036124168,
+          "residualFramesRms": 67.8443007586521
+        },
+        {
+          "i": 180,
+          "hostMs": 180001.60098533894,
+          "deviceCounter": 8572736,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40023688306,
+          "ppm": -199.9950649361759,
+          "residualFramesRms": 67.91260480681692
+        },
+        {
+          "i": 200,
+          "hostMs": 199999.96808799377,
+          "deviceCounter": 9532544,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.392894249955,
+          "ppm": -200.14803645929112,
+          "residualFramesRms": 67.84597769365548
+        },
+        {
+          "i": 220,
+          "hostMs": 219998.36158228735,
+          "deviceCounter": 10492352,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39119552251,
+          "ppm": -200.18342661431987,
+          "residualFramesRms": 67.80261037942215
+        },
+        {
+          "i": 240,
+          "hostMs": 239998.1100690601,
+          "deviceCounter": 11452160,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39654508776,
+          "ppm": -200.07197733840076,
+          "residualFramesRms": 67.876525614437
+        },
+        {
+          "i": 260,
+          "hostMs": 259999.42155297927,
+          "deviceCounter": 12411968,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40451994423,
+          "ppm": -199.90583449513989,
+          "residualFramesRms": 67.86714051465502
+        },
+        {
+          "i": 280,
+          "hostMs": 280001.21142000955,
+          "deviceCounter": 13371776,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40852454311,
+          "ppm": -199.82240535187935,
+          "residualFramesRms": 67.81113418292598
+        },
+        {
+          "i": 300,
+          "hostMs": 300001.99942714215,
+          "deviceCounter": 14331584,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.405246022,
+          "ppm": -199.89070787507222,
+          "residualFramesRms": 67.87622337595842
+        },
+        {
+          "i": 320,
+          "hostMs": 320001.1338823635,
+          "deviceCounter": 15291392,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.397396628934,
+          "ppm": -200.0542368971736,
+          "residualFramesRms": 67.90387448277261
+        },
+        {
+          "i": 340,
+          "hostMs": 339999.3306023157,
+          "deviceCounter": 16251200,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39146837818,
+          "ppm": -200.17774212133244,
+          "residualFramesRms": 67.81520389374185
+        },
+        {
+          "i": 360,
+          "hostMs": 359998.0809227452,
+          "deviceCounter": 17211008,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.392362849685,
+          "ppm": -200.15910729820342,
+          "residualFramesRms": 67.82317058311598
+        },
+        {
+          "i": 380,
+          "hostMs": 379998.41834469774,
+          "deviceCounter": 18170816,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.399340562246,
+          "ppm": -200.0137382865974,
+          "residualFramesRms": 67.89008260776197
+        },
+        {
+          "i": 400,
+          "hostMs": 400000.0638158874,
+          "deviceCounter": 19130624,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40663185645,
+          "ppm": -199.8618363239224,
+          "residualFramesRms": 67.84038341104085
+        },
+        {
+          "i": 420,
+          "hostMs": 420001.656510519,
+          "deviceCounter": 20090432,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40820585696,
+          "ppm": -199.82904464665995,
+          "residualFramesRms": 67.82129803214757
+        },
+        {
+          "i": 440,
+          "hostMs": 440001.8792496884,
+          "deviceCounter": 21050240,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40276039689,
+          "ppm": -199.94249173138633,
+          "residualFramesRms": 67.90260819807308
+        },
+        {
+          "i": 460,
+          "hostMs": 460000.54782524344,
+          "deviceCounter": 22010048,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39480010277,
+          "ppm": -200.10833119232797,
+          "residualFramesRms": 67.87724931341116
+        },
+        {
+          "i": 480,
+          "hostMs": 479998.76334229024,
+          "deviceCounter": 22969856,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39090796362,
+          "ppm": -200.18941742450113,
+          "residualFramesRms": 67.79943191756593
+        },
+        {
+          "i": 500,
+          "hostMs": 499998.00159113674,
+          "deviceCounter": 23929664,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39430183983,
+          "ppm": -200.11871167024964,
+          "residualFramesRms": 67.8526353711217
+        },
+        {
+          "i": 520,
+          "hostMs": 519998.8925497648,
+          "deviceCounter": 24889472,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.402175845586,
+          "ppm": -199.95466988365075,
+          "residualFramesRms": 67.88521748143549
+        },
+        {
+          "i": 540,
+          "hostMs": 540000.6993839525,
+          "deviceCounter": 25849280,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.40801850815,
+          "ppm": -199.83294774694738,
+          "residualFramesRms": 67.81834146808444
+        },
+        {
+          "i": 560,
+          "hostMs": 560001.9278186343,
+          "deviceCounter": 26809088,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.4069967082,
+          "ppm": -199.8542352457111,
+          "residualFramesRms": 67.84731332614007
+        },
+        {
+          "i": 580,
+          "hostMs": 580001.56192256,
+          "deviceCounter": 27768896,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39995578174,
+          "ppm": -200.00092121386092,
+          "residualFramesRms": 67.91268362090459
+        },
+        {
+          "i": 600,
+          "hostMs": 599999.9042964797,
+          "deviceCounter": 28728704,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47990.39271964408,
+          "ppm": -200.15167408171664,
+          "residualFramesRms": 67.84258422566255
+        }
+      ]
+    },
+    {
+      "truthPpm": 0,
+      "timestampJitterMs": 0,
+      "simulatedDurationSeconds": 600,
+      "final": {
+        "ready": true,
+        "observations": 64,
+        "epoch": 1,
+        "sampleRate": 48000,
+        "ppm": 0,
+        "residualFramesRms": 0
+      },
+      "rows": [
+        {
+          "i": 0,
+          "hostMs": 0,
+          "deviceCounter": 4294901760,
+          "ready": false,
+          "observations": 1,
+          "epoch": 1
+        },
+        {
+          "i": 20,
+          "hostMs": 20000,
+          "deviceCounter": 894464,
+          "ready": true,
+          "observations": 21,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 40,
+          "hostMs": 40000,
+          "deviceCounter": 1854464,
+          "ready": true,
+          "observations": 41,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 60,
+          "hostMs": 60000,
+          "deviceCounter": 2814464,
+          "ready": true,
+          "observations": 61,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 80,
+          "hostMs": 80000,
+          "deviceCounter": 3774464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 100,
+          "hostMs": 100000,
+          "deviceCounter": 4734464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 120,
+          "hostMs": 120000,
+          "deviceCounter": 5694464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 140,
+          "hostMs": 140000,
+          "deviceCounter": 6654464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 160,
+          "hostMs": 160000,
+          "deviceCounter": 7614464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 180,
+          "hostMs": 180000,
+          "deviceCounter": 8574464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 200,
+          "hostMs": 200000,
+          "deviceCounter": 9534464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 220,
+          "hostMs": 220000,
+          "deviceCounter": 10494464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 240,
+          "hostMs": 240000,
+          "deviceCounter": 11454464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 260,
+          "hostMs": 260000,
+          "deviceCounter": 12414464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 280,
+          "hostMs": 280000,
+          "deviceCounter": 13374464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 300,
+          "hostMs": 300000,
+          "deviceCounter": 14334464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 320,
+          "hostMs": 320000,
+          "deviceCounter": 15294464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 340,
+          "hostMs": 340000,
+          "deviceCounter": 16254464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 360,
+          "hostMs": 360000,
+          "deviceCounter": 17214464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 380,
+          "hostMs": 380000,
+          "deviceCounter": 18174464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 400,
+          "hostMs": 400000,
+          "deviceCounter": 19134464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 420,
+          "hostMs": 420000,
+          "deviceCounter": 20094464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 440,
+          "hostMs": 440000,
+          "deviceCounter": 21054464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 460,
+          "hostMs": 460000,
+          "deviceCounter": 22014464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 480,
+          "hostMs": 480000,
+          "deviceCounter": 22974464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 500,
+          "hostMs": 500000,
+          "deviceCounter": 23934464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 520,
+          "hostMs": 520000,
+          "deviceCounter": 24894464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 540,
+          "hostMs": 540000,
+          "deviceCounter": 25854464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 560,
+          "hostMs": 560000,
+          "deviceCounter": 26814464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 580,
+          "hostMs": 580000,
+          "deviceCounter": 27774464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        },
+        {
+          "i": 600,
+          "hostMs": 600000,
+          "deviceCounter": 28734464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000,
+          "ppm": 0,
+          "residualFramesRms": 0
+        }
+      ]
+    },
+    {
+      "truthPpm": 0,
+      "timestampJitterMs": 2,
+      "simulatedDurationSeconds": 600,
+      "final": {
+        "ready": true,
+        "observations": 64,
+        "epoch": 1,
+        "sampleRate": 47999.99271819499,
+        "ppm": -0.15170427103416984,
+        "residualFramesRms": 67.85381931061298
+      },
+      "rows": [
+        {
+          "i": 0,
+          "hostMs": 0,
+          "deviceCounter": 4294901760,
+          "ready": false,
+          "observations": 1,
+          "epoch": 1
+        },
+        {
+          "i": 20,
+          "hostMs": 20001.619907748336,
+          "deviceCounter": 894464,
+          "ready": true,
+          "observations": 21,
+          "epoch": 1,
+          "sampleRate": 48000.38767817735,
+          "ppm": 8.076628694730914,
+          "residualFramesRms": 67.26334066845078
+        },
+        {
+          "i": 40,
+          "hostMs": 40001.900130995644,
+          "deviceCounter": 1854464,
+          "ready": true,
+          "observations": 41,
+          "epoch": 1,
+          "sampleRate": 47999.94258536053,
+          "ppm": -1.196138322279161,
+          "residualFramesRms": 67.73755986716463
+        },
+        {
+          "i": 60,
+          "hostMs": 60000.60892151945,
+          "deviceCounter": 2814464,
+          "ready": true,
+          "observations": 61,
+          "epoch": 1,
+          "sampleRate": 47999.97922095819,
+          "ppm": -0.4328967044830989,
+          "residualFramesRms": 67.34526870994839
+        },
+        {
+          "i": 80,
+          "hostMs": 79998.81412613054,
+          "deviceCounter": 3774464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.990920424454,
+          "ppm": -0.18915782384887336,
+          "residualFramesRms": 67.81859095039388
+        },
+        {
+          "i": 100,
+          "hostMs": 99998.00006365357,
+          "deviceCounter": 4734464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99408142523,
+          "ppm": -0.12330364096424518,
+          "residualFramesRms": 67.875178077069
+        },
+        {
+          "i": 120,
+          "hostMs": 119998.8399742063,
+          "deviceCounter": 5694464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00190474997,
+          "ppm": 0.039682291008702464,
+          "residualFramesRms": 67.90864033157528
+        },
+        {
+          "i": 140,
+          "hostMs": 140000.63924098053,
+          "deviceCounter": 6654464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00792090796,
+          "ppm": 0.16501891586528927,
+          "residualFramesRms": 67.83120166159475
+        },
+        {
+          "i": 160,
+          "hostMs": 160001.90984725856,
+          "deviceCounter": 7614464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00715330369,
+          "ppm": 0.14902716016784723,
+          "residualFramesRms": 67.84608026912568
+        },
+        {
+          "i": 180,
+          "hostMs": 180001.60098533894,
+          "deviceCounter": 8574464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00023697766,
+          "ppm": 0.004937034558949449,
+          "residualFramesRms": 67.91422523502501
+        },
+        {
+          "i": 200,
+          "hostMs": 199999.96808799377,
+          "deviceCounter": 9534464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.992892837436,
+          "ppm": -0.14806588677362953,
+          "residualFramesRms": 67.85681335970877
+        },
+        {
+          "i": 220,
+          "hostMs": 219998.36158228735,
+          "deviceCounter": 10494464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99119372453,
+          "ppm": -0.18346407237856965,
+          "residualFramesRms": 67.82446457364999
+        },
+        {
+          "i": 240,
+          "hostMs": 239998.1100690601,
+          "deviceCounter": 11454464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99654434463,
+          "ppm": -0.07199282026082443,
+          "residualFramesRms": 67.9020731254504
+        },
+        {
+          "i": 260,
+          "hostMs": 259999.42155297927,
+          "deviceCounter": 12414464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00452082409,
+          "ppm": 0.09418383517534323,
+          "residualFramesRms": 67.88599643541689
+        },
+        {
+          "i": 280,
+          "hostMs": 280001.21142000955,
+          "deviceCounter": 13374464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.0085262719,
+          "ppm": 0.17763066462173072,
+          "residualFramesRms": 67.81843514088727
+        },
+        {
+          "i": 300,
+          "hostMs": 300001.99942714215,
+          "deviceCounter": 14334464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00524712328,
+          "ppm": 0.10931506833067317,
+          "residualFramesRms": 67.87670100271019
+        },
+        {
+          "i": 320,
+          "hostMs": 320001.1338823635,
+          "deviceCounter": 15294464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99739614548,
+          "ppm": -0.0542469691389158,
+          "residualFramesRms": 67.9078742409331
+        },
+        {
+          "i": 340,
+          "hostMs": 339999.3306023157,
+          "deviceCounter": 16254464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99146666341,
+          "ppm": -0.17777784566685995,
+          "residualFramesRms": 67.8301449468011
+        },
+        {
+          "i": 360,
+          "hostMs": 359998.0809227452,
+          "deviceCounter": 17214464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99236127511,
+          "ppm": -0.1591401018741223,
+          "residualFramesRms": 67.84746459413043
+        },
+        {
+          "i": 380,
+          "hostMs": 379998.41834469774,
+          "deviceCounter": 18174464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.999340383496,
+          "ppm": -0.013742010529504967,
+          "residualFramesRms": 67.9143800212547
+        },
+        {
+          "i": 400,
+          "hostMs": 400000.0638158874,
+          "deviceCounter": 19134464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.006633175006,
+          "ppm": 0.13819114585977843,
+          "residualFramesRms": 67.85533026621495
+        },
+        {
+          "i": 420,
+          "hostMs": 420001.656510519,
+          "deviceCounter": 20094464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00820753581,
+          "ppm": 0.17099032922907043,
+          "residualFramesRms": 67.82527050843272
+        },
+        {
+          "i": 440,
+          "hostMs": 440001.8792496884,
+          "deviceCounter": 21054464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00276100097,
+          "ppm": 0.05752085363575077,
+          "residualFramesRms": 67.90309598622345
+        },
+        {
+          "i": 460,
+          "hostMs": 460000.54782524344,
+          "deviceCounter": 22014464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99479908612,
+          "ppm": -0.10835237251871632,
+          "residualFramesRms": 67.88456844677943
+        },
+        {
+          "i": 480,
+          "hostMs": 479998.76334229024,
+          "deviceCounter": 22974464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.990906120576,
+          "ppm": -0.18945582136442596,
+          "residualFramesRms": 67.81827841918059
+        },
+        {
+          "i": 500,
+          "hostMs": 499998.00159113674,
+          "deviceCounter": 23934464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.994300647966,
+          "ppm": -0.11873650074267772,
+          "residualFramesRms": 67.87818212706132
+        },
+        {
+          "i": 520,
+          "hostMs": 519998.8925497648,
+          "deviceCounter": 24894464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.002176244096,
+          "ppm": 0.04533841857501386,
+          "residualFramesRms": 67.90707903765004
+        },
+        {
+          "i": 540,
+          "hostMs": 540000.6993839525,
+          "deviceCounter": 25854464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.008020121095,
+          "ppm": 0.16708585603986137,
+          "residualFramesRms": 67.82917176181451
+        },
+        {
+          "i": 560,
+          "hostMs": 560001.9278186343,
+          "deviceCounter": 26814464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48000.00699815503,
+          "ppm": 0.14579489659993783,
+          "residualFramesRms": 67.84890974406197
+        },
+        {
+          "i": 580,
+          "hostMs": 580001.56192256,
+          "deviceCounter": 27774464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99995581934,
+          "ppm": -0.0009204305095877885,
+          "residualFramesRms": 67.91448808392138
+        },
+        {
+          "i": 600,
+          "hostMs": 599999.9042964797,
+          "deviceCounter": 28734464,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 47999.99271819499,
+          "ppm": -0.15170427103416984,
+          "residualFramesRms": 67.85381931061298
+        }
+      ]
+    },
+    {
+      "truthPpm": 200,
+      "timestampJitterMs": 0,
+      "simulatedDurationSeconds": 600,
+      "final": {
+        "ready": true,
+        "observations": 64,
+        "epoch": 1,
+        "sampleRate": 48009.6,
+        "ppm": 199.99999999997797,
+        "residualFramesRms": 0.28055469663272414
+      },
+      "rows": [
+        {
+          "i": 0,
+          "hostMs": 0,
+          "deviceCounter": 4294901760,
+          "ready": false,
+          "observations": 1,
+          "epoch": 1
+        },
+        {
+          "i": 20,
+          "hostMs": 20000,
+          "deviceCounter": 894656,
+          "ready": true,
+          "observations": 21,
+          "epoch": 1,
+          "sampleRate": 48009.59480519481,
+          "ppm": 199.89177489176944,
+          "residualFramesRms": 0.2742279881645827
+        },
+        {
+          "i": 40,
+          "hostMs": 40000,
+          "deviceCounter": 1854848,
+          "ready": true,
+          "observations": 41,
+          "epoch": 1,
+          "sampleRate": 48009.59860627178,
+          "ppm": 199.97096399548832,
+          "residualFramesRms": 0.27888498258636457
+        },
+        {
+          "i": 60,
+          "hostMs": 60000,
+          "deviceCounter": 2815040,
+          "ready": true,
+          "observations": 61,
+          "epoch": 1,
+          "sampleRate": 48009.599365415124,
+          "ppm": 199.98677948174225,
+          "residualFramesRms": 0.2802921479844882
+        },
+        {
+          "i": 80,
+          "hostMs": 80000,
+          "deviceCounter": 3775232,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469605187944
+        },
+        {
+          "i": 100,
+          "hostMs": 100000,
+          "deviceCounter": 4735424,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469602554
+        },
+        {
+          "i": 120,
+          "hostMs": 120000,
+          "deviceCounter": 5695616,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469599425675
+        },
+        {
+          "i": 140,
+          "hostMs": 140000,
+          "deviceCounter": 6655808,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546959735094
+        },
+        {
+          "i": 160,
+          "hostMs": 160000,
+          "deviceCounter": 7616000,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546959584352
+        },
+        {
+          "i": 180,
+          "hostMs": 180000,
+          "deviceCounter": 8576192,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546959895562
+        },
+        {
+          "i": 200,
+          "hostMs": 200000,
+          "deviceCounter": 9536384,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546961140403
+        },
+        {
+          "i": 220,
+          "hostMs": 220000,
+          "deviceCounter": 10496576,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546962385244
+        },
+        {
+          "i": 240,
+          "hostMs": 240000,
+          "deviceCounter": 11456768,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 260,
+          "hostMs": 260000,
+          "deviceCounter": 12416960,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 280,
+          "hostMs": 280000,
+          "deviceCounter": 13377152,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 300,
+          "hostMs": 300000,
+          "deviceCounter": 14337344,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 320,
+          "hostMs": 320000,
+          "deviceCounter": 15297536,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 340,
+          "hostMs": 340000,
+          "deviceCounter": 16257728,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546963630085
+        },
+        {
+          "i": 360,
+          "hostMs": 360000,
+          "deviceCounter": 17217920,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469640515157
+        },
+        {
+          "i": 380,
+          "hostMs": 380000,
+          "deviceCounter": 18178112,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546964881411
+        },
+        {
+          "i": 400,
+          "hostMs": 400000,
+          "deviceCounter": 19138304,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469657113047
+        },
+        {
+          "i": 420,
+          "hostMs": 420000,
+          "deviceCounter": 20098496,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.2805546966327241
+        },
+        {
+          "i": 440,
+          "hostMs": 440000,
+          "deviceCounter": 21058688,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 460,
+          "hostMs": 460000,
+          "deviceCounter": 22018880,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 480,
+          "hostMs": 480000,
+          "deviceCounter": 22979072,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 500,
+          "hostMs": 500000,
+          "deviceCounter": 23939264,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 520,
+          "hostMs": 520000,
+          "deviceCounter": 24899456,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 540,
+          "hostMs": 540000,
+          "deviceCounter": 25859648,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 560,
+          "hostMs": 560000,
+          "deviceCounter": 26819840,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 580,
+          "hostMs": 580000,
+          "deviceCounter": 27780032,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        },
+        {
+          "i": 600,
+          "hostMs": 600000,
+          "deviceCounter": 28740224,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6,
+          "ppm": 199.99999999997797,
+          "residualFramesRms": 0.28055469663272414
+        }
+      ]
+    },
+    {
+      "truthPpm": 200,
+      "timestampJitterMs": 2,
+      "simulatedDurationSeconds": 600,
+      "final": {
+        "ready": true,
+        "observations": 64,
+        "epoch": 1,
+        "sampleRate": 48009.5927167459,
+        "ppm": 199.8482655396483,
+        "residualFramesRms": 67.86621435271336
+      },
+      "rows": [
+        {
+          "i": 0,
+          "hostMs": 0,
+          "deviceCounter": 4294901760,
+          "ready": false,
+          "observations": 1,
+          "epoch": 1
+        },
+        {
+          "i": 20,
+          "hostMs": 20001.619907748336,
+          "deviceCounter": 894656,
+          "ready": true,
+          "observations": 21,
+          "epoch": 1,
+          "sampleRate": 48009.982561138066,
+          "ppm": 207.97002370964714,
+          "residualFramesRms": 67.27022146356441
+        },
+        {
+          "i": 40,
+          "hostMs": 40001.900130995644,
+          "deviceCounter": 1854848,
+          "ready": true,
+          "observations": 41,
+          "epoch": 1,
+          "sampleRate": 48009.54118020218,
+          "ppm": 198.77458754535837,
+          "residualFramesRms": 67.74660695577627
+        },
+        {
+          "i": 60,
+          "hostMs": 60000.60892151945,
+          "deviceCounter": 2815040,
+          "ready": true,
+          "observations": 61,
+          "epoch": 1,
+          "sampleRate": 48009.57858222286,
+          "ppm": 199.5537963095373,
+          "residualFramesRms": 67.35819673961272
+        },
+        {
+          "i": 80,
+          "hostMs": 79998.81412613054,
+          "deviceCounter": 3775232,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59091858577,
+          "ppm": 199.81080387010408,
+          "residualFramesRms": 67.8382352629466
+        },
+        {
+          "i": 100,
+          "hostMs": 99998.00006365357,
+          "deviceCounter": 4735424,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59408018978,
+          "ppm": 199.87667062038028,
+          "residualFramesRms": 67.90181650476504
+        },
+        {
+          "i": 120,
+          "hostMs": 119998.8399742063,
+          "deviceCounter": 5695616,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60190509298,
+          "ppm": 200.0396894370482,
+          "residualFramesRms": 67.93194486313867
+        },
+        {
+          "i": 140,
+          "hostMs": 140000.63924098053,
+          "deviceCounter": 6655808,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6079224994,
+          "ppm": 200.16505207087755,
+          "residualFramesRms": 67.84359306596693
+        },
+        {
+          "i": 160,
+          "hostMs": 160001.90984725856,
+          "deviceCounter": 7616000,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6071547808,
+          "ppm": 200.14905793330763,
+          "residualFramesRms": 67.84901806208178
+        },
+        {
+          "i": 180,
+          "hostMs": 180001.60098533894,
+          "deviceCounter": 8576192,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60023707224,
+          "ppm": 200.00493900496076,
+          "residualFramesRms": 67.91700272579139
+        },
+        {
+          "i": 200,
+          "hostMs": 199999.96808799377,
+          "deviceCounter": 9536384,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59289142495,
+          "ppm": 199.85190468641002,
+          "residualFramesRms": 67.8688089086968
+        },
+        {
+          "i": 220,
+          "hostMs": 219998.36158228735,
+          "deviceCounter": 10496576,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59119192657,
+          "ppm": 199.81649847022885,
+          "residualFramesRms": 67.84747811328198
+        },
+        {
+          "i": 240,
+          "hostMs": 239998.1100690601,
+          "deviceCounter": 11456768,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59654360148,
+          "ppm": 199.92799169754605,
+          "residualFramesRms": 67.92877749689121
+        },
+        {
+          "i": 260,
+          "hostMs": 259999.42155297927,
+          "deviceCounter": 12416960,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.604521703994,
+          "ppm": 200.09420216648977,
+          "residualFramesRms": 67.90601130339057
+        },
+        {
+          "i": 280,
+          "hostMs": 280001.21142000955,
+          "deviceCounter": 13377152,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60852800067,
+          "ppm": 200.17766668045667,
+          "residualFramesRms": 67.82689623023423
+        },
+        {
+          "i": 300,
+          "hostMs": 300001.99942714215,
+          "deviceCounter": 14337344,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60524822458,
+          "ppm": 200.10933801217766,
+          "residualFramesRms": 67.87833593191223
+        },
+        {
+          "i": 320,
+          "hostMs": 320001.1338823635,
+          "deviceCounter": 15297536,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.597395662066,
+          "ppm": 199.94574295978396,
+          "residualFramesRms": 67.91303188453529
+        },
+        {
+          "i": 340,
+          "hostMs": 339999.3306023157,
+          "deviceCounter": 16257728,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59146494864,
+          "ppm": 199.8221864298877,
+          "residualFramesRms": 67.84624635079575
+        },
+        {
+          "i": 360,
+          "hostMs": 359998.0809227452,
+          "deviceCounter": 17217920,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59235970053,
+          "ppm": 199.84082709445516,
+          "residualFramesRms": 67.87291683275556
+        },
+        {
+          "i": 380,
+          "hostMs": 379998.41834469774,
+          "deviceCounter": 18178112,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59934020475,
+          "ppm": 199.98625426564942,
+          "residualFramesRms": 67.93983452475378
+        },
+        {
+          "i": 400,
+          "hostMs": 400000.0638158874,
+          "deviceCounter": 19138304,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60663449351,
+          "ppm": 200.13821861475378,
+          "residualFramesRms": 67.87143704165743
+        },
+        {
+          "i": 420,
+          "hostMs": 420001.656510519,
+          "deviceCounter": 20098496,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.6082092146,
+          "ppm": 200.1710253041189,
+          "residualFramesRms": 67.83040227800568
+        },
+        {
+          "i": 440,
+          "hostMs": 440001.8792496884,
+          "deviceCounter": 21058688,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60276160505,
+          "ppm": 200.0575334384358,
+          "residualFramesRms": 67.90474062817165
+        },
+        {
+          "i": 460,
+          "hostMs": 460000.54782524344,
+          "deviceCounter": 22018880,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59479806947,
+          "ppm": 199.8916264471795,
+          "residualFramesRms": 67.89304658232025
+        },
+        {
+          "i": 480,
+          "hostMs": 479998.76334229024,
+          "deviceCounter": 22979072,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59090427752,
+          "ppm": 199.81050578166128,
+          "residualFramesRms": 67.83828502432468
+        },
+        {
+          "i": 500,
+          "hostMs": 499998.00159113674,
+          "deviceCounter": 23939264,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59429945607,
+          "ppm": 199.88123866809815,
+          "residualFramesRms": 67.90488614965895
+        },
+        {
+          "i": 520,
+          "hostMs": 519998.8925497648,
+          "deviceCounter": 24899456,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.60217664259,
+          "ppm": 200.04534672057872,
+          "residualFramesRms": 67.93009853079074
+        },
+        {
+          "i": 540,
+          "hostMs": 540000.6993839525,
+          "deviceCounter": 25859648,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.608021734035,
+          "ppm": 200.16711945913812,
+          "residualFramesRms": 67.84116241208311
+        },
+        {
+          "i": 560,
+          "hostMs": 560001.9278186343,
+          "deviceCounter": 26819840,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.606999601856,
+          "ppm": 200.14582503868894,
+          "residualFramesRms": 67.85166433522407
+        },
+        {
+          "i": 580,
+          "hostMs": 580001.56192256,
+          "deviceCounter": 27780032,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.59995585695,
+          "ppm": 199.9990803531748,
+          "residualFramesRms": 67.91744966564086
+        },
+        {
+          "i": 600,
+          "hostMs": 599999.9042964797,
+          "deviceCounter": 28740224,
+          "ready": true,
+          "observations": 64,
+          "epoch": 1,
+          "sampleRate": 48009.5927167459,
+          "ppm": 199.8482655396483,
+          "residualFramesRms": 67.86621435271336
+        }
+      ]
+    }
+  ],
+  "transportCases": [
+    {
+      "chunkSize": 1,
+      "parameterRoundTrips": 1000,
+      "elapsedMs": 11.689037000000013,
+      "roundTripsPerSecond": 85550.24678251929,
+      "scope": "In-process deterministic transport; not serial throughput",
+      "rpc": {
+        "sent": 1004,
+        "replies": 1004,
+        "stale": 0,
+        "malformed": 0,
+        "timeouts": 0,
+        "queueRefused": 0
+      },
+      "framing": {
+        "lines": 1004,
+        "oversized": 0,
+        "invalidUtf8": 0,
+        "discardedBytes": 0
+      }
+    },
+    {
+      "chunkSize": 17,
+      "parameterRoundTrips": 1000,
+      "elapsedMs": 5.219752,
+      "roundTripsPerSecond": 191579.9831103087,
+      "scope": "In-process deterministic transport; not serial throughput",
+      "rpc": {
+        "sent": 1004,
+        "replies": 1004,
+        "stale": 0,
+        "malformed": 0,
+        "timeouts": 0,
+        "queueRefused": 0
+      },
+      "framing": {
+        "lines": 1004,
+        "oversized": 0,
+        "invalidUtf8": 0,
+        "discardedBytes": 0
+      }
+    },
+    {
+      "chunkSize": 4096,
+      "parameterRoundTrips": 1000,
+      "elapsedMs": 4.948457999999988,
+      "roundTripsPerSecond": 202083.15398453467,
+      "scope": "In-process deterministic transport; not serial throughput",
+      "rpc": {
+        "sent": 1004,
+        "replies": 1004,
+        "stale": 0,
+        "malformed": 0,
+        "timeouts": 0,
+        "queueRefused": 0
+      },
+      "framing": {
+        "lines": 1004,
+        "oversized": 0,
+        "invalidUtf8": 0,
+        "discardedBytes": 0
+      }
+    }
+  ],
+  "payloadBudget": {
+    "oneWayBytesPerSecond": 192000,
+    "totalBytesPerSecond": 384000,
+    "framingAndBusOverheadIncluded": false
+  },
+  "physicalSerial": "NOT-RUN",
+  "physicalHid": "NOT-RUN",
+  "physicalUsbAudio": "NOT-RUN",
+  "latencyCompensation": "not physically measured",
+  "activeAsrc": "not implemented; browser/OS owns UAC resampling"
+}

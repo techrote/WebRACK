@@ -1,0 +1,43 @@
+name: WebRACK extended Chromium soak
+on:
+  push:
+    branches:
+      - integration/heterogeneous-audio-renaissance-001
+    paths:
+      - .github/workflows/extended-qualification.yml
+      - tools/qualify-browser.py
+      - src/audio.js
+      - src/hardware/midi.js
+      - test/hardware-midi.test.js
+      - docs/qualification.md
+  workflow_dispatch:
+
+concurrency:
+  group: webrack-soak-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium and Playwright
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Exercise real AudioWorklet for ten minutes with sampled progress
+        run: python tools/qualify-browser.py --browser chromium --output evidence/ci-soak --seconds 600
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webrack-chromium-600s-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: evidence/ci-soak/
