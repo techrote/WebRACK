@@ -41,7 +41,8 @@ export class BrowserAudioDevices {
         if(record.released&&record.routedExternally)this.notifyAudioRelease(record);
         throw Error("Audio input routing cancelled or rack context stopped");
       }
-      record.routingRequested=record.routedExternally;this.routedExternally=record.routedExternally;
+      this.routedExternally=record.routedExternally;
+      if(record.routingRequested&&!record.routedExternally)throw Error("Rack rejected audio input routing; direct monitoring is disabled");
       if(!record.routedExternally)record.monitor.connect(ctx.destination);
       record.ready=true;
       this.onChange({status:"capturing-muted",label:this.inputLabel,settings:this.inputSettings,source:this.source,level:0});
