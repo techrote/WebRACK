@@ -209,7 +209,7 @@ test("audio capture requests unprocessed input, starts muted and releases tracks
 });
 test("cancelled audio chooser cannot attach a late stream",async()=>{
   let resolveCapture,stopped=0;const stream={getTracks:()=>[{stop(){stopped++;}}]};const route=new BrowserAudioDevices({mediaDevices:{getUserMedia:()=>new Promise(r=>resolveCapture=r)},getAudioContext:()=>({state:"running"})});
-  const capture=route.capture();route.disconnect();resolveCapture(stream);await assert.rejects(capture,/cancelled/);assert.equal(stopped,1);assert.equal(route.stream,null);
+  const capture=route.capture();route.disconnect();resolveCapture(stream);await assert.rejects(capture,/cancelled/);await tick();assert.equal(stopped,1);assert.equal(route.stream,null);
 });
 test("rack routing hook owns the monitor source and context stop releases capture",async()=>{
   let stopped=0,directConnections=0;const callbacks=[];const track=new EventTarget();Object.assign(track,{label:"Fixture UAC",getSettings:()=>({sampleRate:48000}),stop(){stopped++;}});const stream={getAudioTracks:()=>[track],getTracks:()=>[track]};
