@@ -44,12 +44,16 @@ try {
             $rackClient.SendTimeout = 15000
             $rackStream = $rackClient.GetStream()
             $rackRequest = [System.Text.StringBuilder]::new()
+            $rackRequestClock = [Diagnostics.Stopwatch]::StartNew()
             while ($rackRequest.Length -lt 16384) {
+                if ($rackRequestClock.ElapsedMilliseconds -ge 5000) { throw 'HTTP request deadline exceeded' }
+                $rackClient.ReceiveTimeout = [Math]::Max(1, [Math]::Min(3000, 5000 - [int]$rackRequestClock.ElapsedMilliseconds))
                 $rackByte = $rackStream.ReadByte()
                 if ($rackByte -lt 0) { break }
                 [void]$rackRequest.Append([char]$rackByte)
                 if ($rackRequest.Length -ge 4 -and $rackRequest.ToString($rackRequest.Length - 4, 4) -eq "`r`n`r`n") { break }
             }
+            if (-not $rackRequest.ToString().EndsWith("`r`n`r`n")) { Write-RackReply $rackStream 400 'Bad Request' 'Incomplete or oversized HTTP headers'; continue }
             $rackLine = ($rackRequest.ToString() -split "`r`n")[0]
             if ($rackLine -notmatch '^(GET|HEAD) (/\S*) HTTP/1\.[01]$') {
                 Write-RackReply $rackStream 400 'Bad Request' 'GET or HEAD with a relative URL required'
