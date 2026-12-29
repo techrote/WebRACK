@@ -39,7 +39,10 @@ export class BrowserAudioDevices {
     this.pendingCaptureAbort=abort;
     // An uncancellable browser permission prompt must not hold the app forever.
     // A stream produced after cancellation/timeout is immediately retired.
-    Promise.resolve(requested).then(late=>{if(aborted)for(const track of late.getTracks())track.stop();}).catch(()=>{});
+    Promise.resolve(requested).then(late=>{
+      if(aborted||generation!==this.generation||ctx.state!=="running"||this.getAudioContext()!==ctx)
+        for(const track of late.getTracks())track.stop();
+    }).catch(()=>{});
     let stream;
     try{stream=await Promise.race([withDeadline(requested,this.permissionTimeoutMs,"Audio input permission"),cancellation]);}
     catch(error){aborted=true;throw error;}
