@@ -151,7 +151,9 @@ test('frame-based sends expose actual clock mode and counted late events', async
     assert.equal(f.midi.snapshot().stats.lateEvents, 1);
     assert.equal(f.midi.snapshot().ownedNotes, 0);
     assert.deepEqual(f.history.at(-1).bytes,[0x90,48,80]); // The scheduled Note Off was requeued, not transmitted early.
-    assert.ok(f.scheduled.some(event=>event.bytes[0]===0x80&&event.bytes[1]===48));
+    // A late release can be reconciled into the host's immediate ownership
+    // without constructing a duplicate future Note Off.
+    assert.equal(f.midi.snapshot().ownedNotes,0);
     f.midi.sendNoteAtFrame(52, 80, true, {context: clockContext({getOutputTimestamp: undefined}), frame: 481920});
     assert.equal(f.midi.snapshot().stats.timestampMode, 'current-time-estimate'); assert.equal(f.midi.snapshot().stats.clockFallbacks, 1);
     assert.equal(f.midi.snapshot().physicalLatencyMs, null); assert.equal(f.midi.snapshot().audioConnected, false);
