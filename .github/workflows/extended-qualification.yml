@@ -5,6 +5,11 @@ on:
       - integration/heterogeneous-audio-renaissance-001
     paths:
       - .github/workflows/extended-qualification.yml
+      - tools/qualify-browser.py
+      - src/audio.js
+      - src/hardware/midi.js
+      - test/hardware-midi.test.js
+      - docs/qualification.md
   workflow_dispatch:
 
 concurrency:
