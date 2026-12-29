@@ -11,6 +11,8 @@ on:
       - research/binary/fetch-runtime.ps1
       - research/binary/probe_lab.py
       - tools/qualify-windows-optional.ps1
+      - tools/serve.ps1
+      - tools/verify-loopback.py
       - tools/run-captured-process.py
       - test/test_process_runner.py
   workflow_dispatch:
