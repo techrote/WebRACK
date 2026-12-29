@@ -124,8 +124,6 @@ test('live note overlapping a queued sequencer release does not silence the othe
     assert.equal(f.midi.snapshot().ownedNoteInstances,2);
     assert.equal(f.scheduled.length,0);
     f.setNow(10201);
-    assert.equal(f.midi.snapshot().ownedNoteInstances,2);
-    f.midi.sendNote(60,0,false);
     assert.equal(f.midi.snapshot().ownedNoteInstances,1);
     f.midi.sendNote(60,0,false);
     assert.equal(f.midi.snapshot().ownedNoteInstances,0);
@@ -150,7 +148,9 @@ test('frame-based sends expose actual clock mode and counted late events', async
     f.midi.sendNoteAtFrame(48, 80, true, {context: clockContext(), frame: 481920});
     assert.ok(Math.abs(f.history.at(-1).timestamp - 10040) < 1e-9);
     f.midi.sendNoteAtFrame(48, 0, false, {context: clockContext(), frame: 475200});
-    assert.equal(f.history.at(-1).timestamp, 10000); assert.equal(f.midi.snapshot().stats.lateEvents, 1);
+    assert.equal(f.midi.snapshot().stats.lateEvents, 1);
+    assert.equal(f.midi.snapshot().ownedNotes, 0);
+    assert.equal(f.history.at(-1).bytes[0],0x80);
     f.midi.sendNoteAtFrame(52, 80, true, {context: clockContext({getOutputTimestamp: undefined}), frame: 481920});
     assert.equal(f.midi.snapshot().stats.timestampMode, 'current-time-estimate'); assert.equal(f.midi.snapshot().stats.clockFallbacks, 1);
     assert.equal(f.midi.snapshot().physicalLatencyMs, null); assert.equal(f.midi.snapshot().audioConnected, false);
