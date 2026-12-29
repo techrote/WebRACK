@@ -23,8 +23,14 @@ def build(output, compact_evidence=False):
         if not record:
             continue
         metadata, name = record.split("\t", 1)
+        mode = int(metadata.split()[0], 8)
         if not name.startswith(("optional/", "dist/", ".git/")):
-            modes[name] = int(metadata.split()[0], 8)
+            parts = pathlib.PurePosixPath(name).parts
+            if not parts or ".." in parts or pathlib.PurePosixPath(name).is_absolute() or "\\" in name:
+                raise SystemExit("Unsafe evaluator source path: " + name)
+            if mode not in (0o100644, 0o100755):
+                raise SystemExit("Evaluator refuses symlinks, submodules or nonregular tracked files: " + name)
+            modes[name] = mode
     files = sorted(modes)
     image_extensions = {".png", ".webp", ".jpg", ".jpeg", ".gif"}
     omitted = {name for name in files if compact_evidence and
