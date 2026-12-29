@@ -94,7 +94,7 @@ test('overlapping immediate notes share one physical pitch until the last owner 
   } finally { await f.midi.destroy(); }
 });
 
-test('overlapping scheduled notes retain pitch ownership and refuse unsafe reordering', async () => {
+test('overlapping scheduled notes reconcile earlier insertions on the bounded host queue', async () => {
   const f = await midiFixture();
   try {
     f.midi.sendNote(60, 90, true, {timestamp: 10100});
@@ -102,9 +102,33 @@ test('overlapping scheduled notes retain pitch ownership and refuse unsafe reord
     f.midi.sendNote(60, 0, false, {timestamp: 10300});
     f.midi.sendNote(60, 0, false, {timestamp: 10400});
     assert.deepEqual(f.scheduled.map(e=>e.bytes), [[0x90, 60, 90], [0x80, 60, 0]]);
-    assert.throws(()=>f.midi.sendNote(60, 70, true, {timestamp: 10250}),/Out-of-order/);
-    f.setNow(10350);assert.equal(f.midi.snapshot().ownedNoteInstances,1);
-    f.midi.panic();assert.equal(f.scheduled.length,0);
+    const clears = f.output.clears;
+    f.midi.sendNote(60, 70, true, {timestamp: 10250});
+    assert.equal(f.output.clears, clears + 1);
+    assert.deepEqual(f.scheduled.map(e=>e.bytes), [[0x90, 60, 90]]);
+    f.setNow(10350);assert.equal(f.midi.snapshot().ownedNoteInstances,2);
+    f.setNow(10450);assert.equal(f.midi.snapshot().ownedNoteInstances,1);
+    f.midi.sendNote(60, 0, false);
+    assert.equal(f.midi.snapshot().ownedNoteInstances,0);
+    assert.deepEqual(f.history.at(-1).bytes,[0x80,60,0]);
+  } finally { await f.midi.destroy(); }
+});
+
+test('live note overlapping a queued sequencer release does not silence the other owner', async () => {
+  const f = await midiFixture();
+  try {
+    f.midi.sendNote(60,100,true);
+    f.midi.sendNote(60,0,false,{timestamp:10200});
+    assert.equal(f.scheduled.length,1);
+    f.midi.sendNote(60,110,true);
+    assert.equal(f.midi.snapshot().ownedNoteInstances,2);
+    assert.equal(f.scheduled.length,0);
+    f.setNow(10201);
+    assert.equal(f.midi.snapshot().ownedNoteInstances,2);
+    f.midi.sendNote(60,0,false);
+    assert.equal(f.midi.snapshot().ownedNoteInstances,1);
+    f.midi.sendNote(60,0,false);
+    assert.equal(f.midi.snapshot().ownedNoteInstances,0);
     assert.deepEqual(f.history.at(-1).bytes,[0x80,60,0]);
   } finally { await f.midi.destroy(); }
 });
