@@ -99,6 +99,36 @@ test("serial open/write/close releases stream locks and never manipulates reset 
   let received,opened,closed=false;const writes=[];const port={readable:new ReadableStream({start(c){received=c;}}),writable:new WritableStream({write(bytes){writes.push([...bytes]);}}),async open(options){opened=options;},async close(){assert.equal(this.readable.locked,false);assert.equal(this.writable.locked,false);closed=true;},setSignals(){throw Error("Reset manipulation forbidden");}};
   const transport=new WebSerialTransport(port);const incoming=[];transport.onData=x=>incoming.push([...x]);await transport.open();received.enqueue(new Uint8Array([1,2]));await tick();await transport.write(new Uint8Array([3,4]));await transport.close();assert.equal(opened.baudRate,115200);assert.deepEqual(writes,[[3,4]]);assert.deepEqual(incoming,[[1,2]]);assert.equal(closed,true);
 });
+test("serial open deadline rejects without retaining a late acquired stream",async()=>{
+  let finishOpen,closed=0,locked=0;
+  const port={open:()=>new Promise(resolve=>finishOpen=resolve),async close(){closed++;},
+    readable:{getReader(){locked++;throw Error("Stale reader");}},
+    writable:{getWriter(){locked++;throw Error("Stale writer");}}};
+  const transport=new WebSerialTransport(port,{timeoutMs:15});
+  await assert.rejects(transport.open(),/open timed out/);
+  finishOpen();await tick();assert.equal(closed,1);assert.equal(locked,0);
+  assert.equal(transport.opened,false);assert.equal(transport.closing,true);
+});
+test("serial disconnect stays bounded even if host cancellation and port close hang",async()=>{
+  const reader={read:()=>new Promise(()=>{}),cancel:()=>new Promise(()=>{}),releaseLock(){}};
+  const writer={write:()=>new Promise(()=>{}),abort:()=>new Promise(()=>{}),releaseLock(){}};
+  const port={async open(){},close:()=>new Promise(()=>{}),
+    readable:{getReader:()=>reader},writable:{getWriter:()=>writer}};
+  const transport=new WebSerialTransport(port,{timeoutMs:15});
+  await transport.open();await transport.close();
+  assert.equal(transport.closing,true);assert.equal(transport.opened,false);
+  assert.ok(transport.cleanupErrors.some(e=>/timed out/.test(e)));
+  await transport.close();
+});
+test("serial stalled write fails within its deadline and retires the session",async()=>{
+  const reader={read:()=>new Promise(()=>{}),cancel:async()=>{},releaseLock(){}};
+  const writer={write:()=>new Promise(()=>{}),abort:async()=>{},releaseLock(){}};
+  const port={async open(){},async close(){},
+    readable:{getReader:()=>reader},writable:{getWriter:()=>writer}};
+  const transport=new WebSerialTransport(port,{timeoutMs:15});
+  await transport.open();await assert.rejects(transport.write(new Uint8Array([1])),/write timed out/);
+  await transport.close();assert.equal(transport.closing,true);
+});
 test("serial open completing after cancellation closes without acquiring stream locks",async()=>{
   let finishOpen,closed=0;const port={readable:{getReader(){throw Error("Stale reader acquired");}},writable:{getWriter(){throw Error("Stale writer acquired");}},open:()=>new Promise(resolve=>finishOpen=resolve),async close(){closed++;}};
   const transport=new WebSerialTransport(port),opening=transport.open();await transport.close();finishOpen();await assert.rejects(opening,/cancelled/);assert.equal(closed,1);assert.equal(transport.opened,false);
