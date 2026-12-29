@@ -157,6 +157,36 @@ export class HardwareMidiOutput {
     if (!this.output || this.output.state !== 'connected') throw Error('Select a connected MIDI output');
     return this.output;
   }
+  requeueWith(output, added, now) {
+    // A live note may overlap an already timestamped sequencer release.
+    // Rebuild the bounded host queue in chronological order instead of either
+    // prematurely sending Note Off or refusing a legitimate live performance.
+    const candidate = [...this.pending, added].sort((a,b)=>a.timestamp-b.timestamp);
+    const counts = new Map(this.noteCounts);
+    for (const event of candidate) {
+      const count = counts.get(event.note) || 0;
+      if (event.on && count >= MIDI_MAX_OWNERS_PER_PITCH) throw Error('MIDI per-pitch ownership limit reached');
+      event.transmitted = event.on ? count === 0 : count <= 1;
+      const next = event.on ? count + 1 : Math.max(0,count - 1);
+      if(next) counts.set(event.note,next); else counts.delete(event.note);
+    }
+    try {
+      output.clear();
+      for (const event of candidate) if(event.transmitted) {
+        output.send([event.on ? 0x90 : 0x80,event.note,event.on ? event.velocity : 0],
+          event.timestamp > now ? event.timestamp : undefined);
+        this.stats.messages++;
+        if(event.timestamp>now)this.stats.scheduled++;
+      }
+    }catch(error){
+      if(added.on)this.notes.add(added.note);
+      this.stats.sendFailures++;this.lastError=error.message;
+      try{this.panic();}catch{}
+      throw error;
+    }
+    if(added.timestamp<=now)this.applyNoteCount(added.note,added.on);
+    this.pending=candidate.filter(event=>event.timestamp>now);
+  }
   sendNote(note, velocity = 100, on = true, {timestamp} = {}) {
     const output = this.checkOutput();
     if (!Number.isInteger(note) || note < 0 || note > 127 || !Number.isInteger(velocity) || velocity < 0 || velocity > 127 || typeof on !== 'boolean') {
@@ -173,15 +203,18 @@ export class HardwareMidiOutput {
     }
     // Web MIDI does not identify note instances. Aggregate repeated pitches so
     // an earlier note-off cannot prematurely silence a second owned note.
-    // Already submitted host timestamps cannot be reordered without clearing
-    // the whole port, so this session accepts monotone events per pitch.
+    // Timed batches may require a bounded host clear/requeue on overlap.
     let projected = this.noteCounts.get(note) || 0;
     let lastPitchTime = -Infinity;
     for (const event of this.pending) if (event.note === note) {
       projected = event.on ? projected + 1 : Math.max(0, projected - 1);
       lastPitchTime = event.timestamp;
     }
-    if (when < lastPitchTime) throw Error('Out-of-order MIDI timestamp for an already scheduled pitch');
+    if (when < lastPitchTime) {
+      if (typeof output.clear !== 'function') throw Error('This MIDI output cannot reconcile scheduled pitch overlap');
+      this.requeueWith(output,{timestamp:when,note,on:noteOn,velocity:noteOn?velocity:0},now);
+      return when;
+    }
     if (noteOn && projected >= MIDI_MAX_OWNERS_PER_PITCH) throw Error('MIDI per-pitch ownership limit reached');
     const transmit = noteOn ? projected === 0 : projected <= 1;
     if (transmit) {
@@ -197,7 +230,7 @@ export class HardwareMidiOutput {
       this.stats.messages++;
     }
     if (when > now) {
-      const event = {timestamp: when, note, on: noteOn, transmitted: transmit};
+      const event = {timestamp: when, note, on: noteOn, velocity: noteOn ? velocity : 0, transmitted: transmit};
       let index = this.pending.length;
       while (index > 0 && this.pending[index - 1].timestamp > when) index--;
       this.pending.splice(index, 0, event);
