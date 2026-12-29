@@ -72,6 +72,10 @@ jobs:
           python-version: '3.12'
       - run: python tools/package.py
       - run: python tools/package.py --compact-evidence --output dist/WebRACK-001-portable.zip
+      - name: Verify complete evaluator and independent byte-identical rebuild
+        run: python tools/verify-evaluator.py dist/WebRACK-001-evaluator.zip --rebuild
+      - name: Verify compact evaluator and independent byte-identical rebuild
+        run: python tools/verify-evaluator.py dist/WebRACK-001-portable.zip --rebuild
       - uses: actions/upload-artifact@v4
         with:
           name: WebRACK-001-${{ github.sha }}
